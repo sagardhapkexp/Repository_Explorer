@@ -7,6 +7,7 @@
  * Changed by : SagarD
  * Project Name : TopTeam-Automation Repository Explorer
  * Changes log : Wired accessibility checks from accessibilityMenus + accessibilityRunner
+ *  - Import runAccessibilityCheck from accessibilityActions (setup/runner merged)
  * Status : Pending
  * Review Dt :
  */
@@ -16,7 +17,7 @@ const {
 } = require('./accessibilityMenus');
 const {
   runAccessibilityCheck,
-} = require('./accessibilityRunner');
+} = require('./accessibilityActions');
 
 const ACCESSIBILITY_CHECKS = PROJECT_TOOLBAR_CHECKS;
 

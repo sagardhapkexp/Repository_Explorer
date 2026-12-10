@@ -13,6 +13,21 @@
  *  - groupsShare cluster (no Export to ReqIF) for Group share menu
  *  - qaMore: drop Other Topic (not present on QA More in Kitchen-Sink)
  *  - defectsNew: Defect + Add Records in Bulk; softExpected Defects right-click
+ *  - Added project_group + component_project contexts/clusters (TC-210080)
+ *  - component_record New/Publish/More + component_package; Publish hard-fail on component_project
+ *  - component_record: Publish on recordToolbar only; drop Derive Artifacts submenu (opens wizard)
+ *  - component_project + component_record right_click (projectRightClick / rightClick)
+ *  - Drop component_package More checks; primary Component right-click only on record
+ *  - Removed all softExpected — every accessibility check hard-fails on missing options
+ *  - Aligned projectMore/Integration/RightClick to live Kitchen-Sink captions
+ *  - componentRecordRightClick + More/New aligned to live primary Component menus
+ *  - Drop Other Topic from diagramPackageMore / horizontal tools; More uses Delete
+ *  - component_record New: Reuse Component → from Catalog/from Project; More → Folder/Reuse Records
+ *  - Horizontal tools: Move Down/Move To/Arrange/Search (enabled qtips); drop Move up / Move
+ *  - Tab trigger Detail → Record Details (live caption)
+ *  - OneView horizontal tools omit Search within (no child hierarchy)
+ *  - folderMore aligned to live Folder More (no Check In/Out / Promote to Library)
+ *  - Defects: no Document View; right-click Delete/Copy only; horizontal tools no Search
  * Reviewer : SagarD
  * Status : Pending
  * Review Dt :

@@ -15,7 +15,13 @@ function escapeRegExp(text) {
  * Changes log : Retry OK once and assert dialog closed so project select does not leave the shell blocked
  *  - Added dialog-scoped refresh() so newly created projects appear in Switch Project list
  *  - Clear search, refresh dialog list, then search (refresh while filtered hides new projects)
- * Approver : SagarD
+ *  - Extra refresh retries for newly created Component / Catalog projects
+ *  - Search alone is not enough: click row to select, press dialog OK, wait until closed/loaded
+ *  - Row/OK clicks use force (Ext dialog mask intercepts normal clicks)
+ *  - maxFindAttempts + isProjectListed/dismiss so missing projects are not re-searched 4x
+ *  - Switch Recent → All (or View All Projects) so search box is visible
+ *  - Simplified: search shows results — no expand/collapse catalog trees
+ * Reviewer : SagarD
  * Status : Pending
  * Review Dt :
  */
@@ -26,26 +32,82 @@ class ProjectSelectPage {
       name: 'Select a Project',
       exact: true,
     });
-    this.projectSelectSearch = page.getByPlaceholder('Search for a project');
-    this.projectSelectOk = page.getByRole('button', { name: 'OK', exact: true });
-    this.allSegment = page
-      .locator('.ui-segment_blue .option')
-      .filter({ hasText: 'All' });
-    // Refresh belongs to this dialog toolbar — not Repository Explorer.
+    // Prefer the visible dialog search — Ext keeps a hidden duplicate in the DOM.
+    this.projectSelectSearch = this.projectSelectDialog
+      .getByPlaceholder('Search for a project')
+      .filter({ visible: true })
+      .or(page.getByPlaceholder('Search for a project').filter({ visible: true }))
+      .first();
+    // OK must be the dialog footer button — never a page-wide OK.
+    this.projectSelectOk = this.projectSelectDialog
+      .getByRole('button', { name: 'OK', exact: true })
+      .or(
+        this.projectSelectDialog.locator('a.x-btn').filter({
+          has: page.locator('.x-btn-inner', { hasText: /^OK$/ }),
+        }),
+      )
+      .filter({ visible: true })
+      .first();
+    this.allSegment = this.projectSelectDialog
+      .locator('.ui-segment_blue .option, .x-tab-inner, a.x-tab')
+      .filter({ hasText: /^All$/ })
+      .or(page.locator('.ui-segment_blue .option').filter({ hasText: 'All' }))
+      .filter({ visible: true })
+      .first();
+    this.viewAllProjects = this.projectSelectDialog
+      .getByText(/View All Projects/i)
+      .filter({ visible: true })
+      .first();
     this.refreshButton = this.projectSelectDialog.getByRole('button', {
       name: 'Refresh',
       exact: true,
     });
   }
 
-  projectSelectGridCell(projectName) {
-    return this.page.getByRole('gridcell', {
-      name: projectName,
-      exact: true,
+  /**
+   * Recent tab has no usable search — open All / View All Projects first.
+   */
+  async ensureAllProjectsView() {
+    await this.projectSelectDialog.waitFor({
+      state: 'visible',
+      timeout: Timeouts.PROJECT_SELECT,
     });
+    if (await this.viewAllProjects.isVisible().catch(() => false)) {
+      await this.viewAllProjects
+        .click({ force: true })
+        .catch(() => clickRobust(this.viewAllProjects));
+      await this.page.waitForTimeout(Timeouts.MEDIUM_WAIT_MS);
+    }
+    if (await this.allSegment.isVisible().catch(() => false)) {
+      await this.allSegment
+        .click({ force: true })
+        .catch(() => clickRobust(this.allSegment));
+      await this.page.waitForTimeout(Timeouts.SHORT_WAIT_MS);
+    }
+  }
+
+  projectSelectGridCell(projectName) {
+    return this.projectSelectDialog
+      .getByRole('gridcell', {
+        name: projectName,
+        exact: true,
+      })
+      .or(
+        this.page.getByRole('gridcell', {
+          name: projectName,
+          exact: true,
+        }),
+      )
+      .filter({ visible: true })
+      .first();
   }
 
   async waitUntilOpen() {
+    await this.projectSelectDialog.waitFor({
+      state: 'visible',
+      timeout: Timeouts.PROJECT_SELECT,
+    });
+    await this.ensureAllProjectsView();
     await this.projectSelectSearch.waitFor({
       state: 'visible',
       timeout: Timeouts.PROJECT_SELECT,
@@ -54,16 +116,13 @@ class ProjectSelectPage {
 
   async isOpen() {
     return (
-      (await this.projectSelectSearch.isVisible().catch(() => false)) ||
-      (await this.projectSelectDialog.isVisible().catch(() => false))
+      (await this.projectSelectDialog.isVisible().catch(() => false)) ||
+      (await this.projectSelectSearch.isVisible().catch(() => false))
     );
   }
 
   /**
-   * Refresh the project list inside the Select a Project dialog so newly
-   * created projects show up (do not refresh Repository Explorer).
-   * Clears the search box first — refreshing while a no-match filter is
-   * active keeps the empty result set.
+   * Refresh the project list inside the Select a Project dialog.
    */
   async refresh() {
     await this.projectSelectDialog.waitFor({
@@ -82,47 +141,94 @@ class ProjectSelectPage {
     if (await refresh.isVisible().catch(() => false)) {
       await clickRobust(refresh);
     } else {
-      // Icon-only control in the dialog search toolbar.
       const byTitle = this.projectSelectDialog
         .locator('a[title="Refresh"], button[title="Refresh"]')
         .first();
       await clickRobust(byTitle);
     }
 
-    // Wait for the list to repopulate (no-match banner gone / rows present).
     await this.page.waitForTimeout(Timeouts.AFTER_ACTION_MS);
-    const noMatch = this.projectSelectDialog.getByText(/did not match any project/i);
+    const noMatch = this.projectSelectDialog.getByText(
+      /did not match any project/i,
+    );
     await noMatch.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
-    await this.projectSelectDialog
-      .getByRole('gridcell')
-      .first()
-      .waitFor({ state: 'visible', timeout: Timeouts.PROJECT_SELECT })
-      .catch(() => {});
   }
 
   /**
-   * Choose a project by exact gridcell name, confirm OK, and wait for the
-   * dialog to close (the proof the project was accepted).
-   * Falls back to the "All" segment if the search box is not visible yet.
-   * Retries the confirm once if the dialog stays open.
+   * Type in search — results appear automatically (no tree expand/collapse).
+   * @param {string} projectName
+   */
+  async #searchFor(projectName) {
+    const search = this.projectSelectSearch;
+    await search.waitFor({ state: 'visible', timeout: Timeouts.PROJECT_SELECT });
+    await search.click({ force: true });
+    await search.fill('');
+    await search.fill(projectName);
+    await this.page.waitForTimeout(Timeouts.MEDIUM_WAIT_MS);
+  }
+
+  /**
+   * Search once. True if an exact gridcell is visible.
+   * @param {string} projectName
+   */
+  async isProjectListed(projectName) {
+    await this.waitUntilOpen();
+    await this.#searchFor(projectName);
+    const row = await this.#findProjectRow(projectName);
+    return row.isVisible().catch(() => false);
+  }
+
+  /** Close Select a Project without switching (Cancel / X). */
+  async dismiss() {
+    const cancel = this.projectSelectDialog
+      .getByRole('button', { name: 'Cancel', exact: true })
+      .or(
+        this.projectSelectDialog.locator('a.x-btn').filter({
+          has: this.page.locator('.x-btn-inner', { hasText: /^Cancel$/ }),
+        }),
+      )
+      .filter({ visible: true })
+      .first();
+    if (await cancel.isVisible().catch(() => false)) {
+      await cancel.click({ force: true }).catch(() => clickRobust(cancel));
+    } else {
+      const close = this.projectSelectDialog
+        .locator('a.x-tool-close')
+        .filter({ visible: true })
+        .first();
+      await close.click({ force: true }).catch(() => {});
+    }
+    await this.#waitUntilClosed().catch(() => {});
+  }
+
+  /**
+   * Search → click result → OK → wait until dialog closes.
+   * @param {string} projectName
+   * @param {{ refreshFirst?: boolean, maxFindAttempts?: number }} [opts]
    */
   async selectProject(projectName, opts = {}) {
     if (opts.refreshFirst) {
       await this.refresh();
     }
 
-    await this.#chooseAndConfirm(projectName);
+    await this.#chooseAndConfirm(projectName, opts);
 
     if (await this.isOpen()) {
-      await this.refresh();
-      await this.#chooseAndConfirm(projectName);
+      await this.#chooseAndConfirm(projectName, {
+        ...opts,
+        maxFindAttempts: 0,
+      });
     }
 
-    await this.projectSelectSearch.waitFor({
+    await this.#waitUntilClosed();
+  }
+
+  async #waitUntilClosed() {
+    await this.projectSelectDialog.waitFor({
       state: 'hidden',
-      timeout: Timeouts.PROJECT_SELECT,
+      timeout: Timeouts.PROJECT_SELECT * 2,
     });
-    await this.projectSelectDialog
+    await this.projectSelectSearch
       .waitFor({ state: 'hidden', timeout: Timeouts.PROJECT_SELECT })
       .catch(() => {});
   }
@@ -132,41 +238,74 @@ class ProjectSelectPage {
     if (await projectRow.isVisible().catch(() => false)) {
       return projectRow;
     }
-    return this.page
+    return this.projectSelectDialog
       .getByRole('gridcell')
       .filter({ hasText: new RegExp(`^${escapeRegExp(projectName)}$`) })
-      .first();
+      .filter({ visible: true })
+      .first()
+      .or(
+        this.page
+          .getByRole('gridcell')
+          .filter({ hasText: new RegExp(`^${escapeRegExp(projectName)}$`) })
+          .filter({ visible: true })
+          .first(),
+      );
   }
 
-  async #chooseAndConfirm(projectName) {
+  /**
+   * Search, click the matching row, press OK. No expand/collapse of trees.
+   * @param {string} projectName
+   * @param {{ maxFindAttempts?: number }} [opts]
+   */
+  async #chooseAndConfirm(projectName, opts = {}) {
+    const maxFindAttempts =
+      opts.maxFindAttempts === undefined ? 1 : opts.maxFindAttempts;
+
     if (!(await this.projectSelectSearch.isVisible().catch(() => false))) {
-      if (await this.allSegment.isVisible().catch(() => false)) {
-        await this.allSegment.click();
-      }
       await this.waitUntilOpen();
     }
 
-    await this.projectSelectSearch.fill('');
-    await this.projectSelectSearch.fill(projectName);
-    await this.page.waitForTimeout(Timeouts.SHORT_WAIT_MS);
-
+    await this.#searchFor(projectName);
     let projectRow = await this.#findProjectRow(projectName);
 
-    // Still missing: clear filter, refresh dialog list, search again.
-    if (!(await projectRow.isVisible().catch(() => false))) {
+    for (let attempt = 0; attempt < maxFindAttempts; attempt++) {
+      if (await projectRow.isVisible().catch(() => false)) break;
       await this.refresh();
-      await this.projectSelectSearch.fill('');
-      await this.projectSelectSearch.fill(projectName);
-      await this.page.waitForTimeout(Timeouts.MEDIUM_WAIT_MS);
+      await this.ensureAllProjectsView();
+      await this.#searchFor(projectName);
       projectRow = await this.#findProjectRow(projectName);
+    }
+
+    if (!(await projectRow.isVisible().catch(() => false))) {
+      throw new Error(
+        `Project "${projectName}" not found in Select a Project list`,
+      );
     }
 
     await projectRow.waitFor({
       state: 'visible',
       timeout: Timeouts.PROJECT_SELECT,
     });
-    await clickRobust(projectRow);
-    await clickRobust(this.projectSelectOk);
+    await projectRow.scrollIntoViewIfNeeded().catch(() => {});
+    await projectRow
+      .click({ force: true, timeout: 10000 })
+      .catch(() => clickRobust(projectRow));
+    await this.page.waitForTimeout(Timeouts.SHORT_WAIT_MS);
+
+    const ok = this.projectSelectOk;
+    await ok.waitFor({ state: 'visible', timeout: Timeouts.PROJECT_SELECT });
+    await ok.click({ force: true, timeout: 10000 }).catch(() => clickRobust(ok));
+
+    if (await this.isOpen()) {
+      await projectRow
+        .click({ force: true, timeout: 5000 })
+        .catch(() => clickRobust(projectRow));
+      await ok
+        .click({ force: true, timeout: 10000 })
+        .catch(() => clickRobust(ok));
+    }
+
+    await this.#waitUntilClosed();
   }
 }
 

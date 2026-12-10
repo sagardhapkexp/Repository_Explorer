@@ -1,157 +1,112 @@
 /**
- * Accessibility menu checks for Repository Explorer.
- * One shared session: Project verify first, then each next node prepare → verify.
+ * TC-210080 — Verify Info Screen actions on Repository Explorer nodes.
+ * Spec shows the test-case flow only; implementation lives in accessibilityActions.
  *
- * ChangeId : 2026-12-10-13-35-00
- * Changed Dt : 10-12-2026
- * Changed by : ShubhamB
- * Project Name : TopTeam-Automation Repository Explorer
- * Changes log : Lazy prepare-per-context (no upfront create-all); Project verification runs first
- *  - Create-if-missing via prepareContextNode when remembered/search captions are absent
- * Reviewer : SourabhR
- * Status : Pending
- * Review Dt :
- *
- * ChangeId : 2026-12-10-11-15-00
+ * ChangeId : 2026-12-10-15-05-00
  * Changed Dt : 10-12-2026
  * Changed by : SagarD
  * Project Name : TopTeam-Automation Repository Explorer
- * Changes log : Serial shared page; reuse unique packages when they still exist
- *  - If reuse smoke fails, recreate fixtures instead of failing the suite
- *  - Smoke/existence uses treeSearchHasHit (no select); skip duplicate smoke when reused
- * Approver : SagarD
+ * Changes log : Explicit TC-210080 serial flow (select → verify) with no inline implementation
+ *  - Project Group + Component Project (create: true); verifySelectedProject + Switch Project
+ *  - Create leaves Kitchen-Sink selected; must Switch Project to Component before verify
+ *  - Component project root (not Wiki) + Component record + package node verifies
+ *  - Component: project + primary record only (no package More loop)
+ * Reviewer : SourabhR
  * Status : Pending
  * Review Dt :
  */
 const { test, expect, ensureRepositoryExplorerReady } = require('./fixtures/test');
 const { loadTestData } = require('../../config/testData');
-const { env, failIfScriptErrorPresent } = require('../../shared');
 const {
-  ACCESSIBILITY_CONTEXTS,
-} = require('../../helpers/repository-explorer/accessibilityMenus');
-const {
-  runAccessibilityContext,
-  recover,
-} = require('../../helpers/repository-explorer/accessibilityRunner');
-const {
-  prepareContextNode,
-} = require('../../helpers/repository-explorer/accessibilitySetup');
-const { AUTH_STATE_PATH } = require('../../helpers/repository-explorer/authState');
-const fs = require('fs');
-const path = require('path');
-
-const UNIQUE_DATA_PATH = path.join(__dirname, '.accessibility-unique.json');
+  accessibility,
+} = require('../../helpers/repository-explorer/accessibilityActions');
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('Repository Explorer accessibility menus', () => {
+test.describe('TC-210080 Verify Info Screen actions on Repository Explorer nodes', () => {
   const baseData = loadTestData();
-  const projectName =
-    baseData.project_to_select || env.projectName || 'Kitchen-Sink';
-
-  /** @type {import('@playwright/test').Page} */
-  let sharedPage;
-  /** @type {import('../../pages/repository-explorer/RepositoryExpPage').RepositoryExpPage} */
-  let repo;
-  /** @type {Record<string, string>} */
-  let uniqueData;
 
   test.beforeAll(async ({ browser }) => {
-    const context = await browser.newContext({
-      storageState: AUTH_STATE_PATH,
-    });
-    sharedPage = await context.newPage();
-    repo = await ensureRepositoryExplorerReady(sharedPage, baseData);
-    uniqueData = fs.existsSync(UNIQUE_DATA_PATH)
-      ? {
-          ...baseData,
-          ...JSON.parse(fs.readFileSync(UNIQUE_DATA_PATH, 'utf8')),
-        }
-      : { ...baseData, project_to_select: projectName };
-    uniqueData.project_to_select = projectName;
+    await accessibility.openSharedSession({ browser, baseData });
   });
 
   test.afterEach(async ({}, testInfo) => {
-    if (sharedPage) {
-      await failIfScriptErrorPresent(sharedPage, testInfo, {
-        allowTimeoutError: true,
-      });
-    }
+    await accessibility.failIfScriptError(testInfo);
   });
 
   test.afterAll(async () => {
-    if (uniqueData) {
-      fs.writeFileSync(UNIQUE_DATA_PATH, JSON.stringify(uniqueData, null, 2));
-    }
-    await sharedPage?.context()?.close();
+    await accessibility.closeSharedSession();
   });
 
-  for (const context of ACCESSIBILITY_CONTEXTS) {
-    test(`accessibility: ${context.id}`, async () => {
-      test.setTimeout(600_000);
+  test('Verify Info Screen actions when Project is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectProject();
+    await accessibility.verifyInfoScreenActionsWhenProjectIsSelected();
+  });
 
-      await prepareContextNode(repo, context, uniqueData);
-      fs.writeFileSync(UNIQUE_DATA_PATH, JSON.stringify(uniqueData, null, 2));
+  test('Verify Info Screen actions when Project Group is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectProjectGroup({ create: true });
+    await accessibility.verifyInfoScreenActionsWhenProjectGroupIsSelected();
+  });
 
-      const result = await runAccessibilityContext(repo, context, uniqueData);
-
-      const reportLines = [
-        `Accessibility report for '${context.id}'`,
-        '',
-      ];
-
-      for (const check of result.checkResults || []) {
-        reportLines.push(`Check '${check.id}':`);
-        if (check.triggerOnly) {
-          reportLines.push(
-            `  Visible (expected trigger present): ` +
-              `${check.visible.join(', ') || '(none)'}`,
-          );
-          reportLines.push(
-            `  Not visible (expected trigger missing): ` +
-              `${check.notVisible.join(', ') || '(none)'}`,
-          );
-        } else {
-          reportLines.push(
-            `  Visible (in expected and present): ` +
-              `${check.visible.join(', ') || '(none)'}`,
-          );
-          reportLines.push(
-            `  Not visible (in expected but missing): ` +
-              `${check.notVisible.join(', ') || '(none)'}`,
-          );
-          reportLines.push(
-            `  Unexpected (present but not in expected): ` +
-              `${(check.unexpected || []).join(', ') || '(none)'}`,
-          );
-        }
-        for (const warning of check.warnings || []) {
-          reportLines.push(`  WARNING: ${warning}`);
-        }
-        reportLines.push('');
-      }
-
-      if (result.warnings?.length) {
-        reportLines.push('Context WARNINGS (exact reason):');
-        for (const warning of result.warnings) {
-          reportLines.push(`  - ${warning}`);
-        }
-        reportLines.push('');
-      }
-
-      const notVisibleSummary = (result.checkResults || [])
-        .filter((c) => c.notVisible?.length)
-        .map((c) => `'${c.id}': ${c.notVisible.join(', ')}`);
-
-      if (result.failures.length) {
-        await recover(repo);
-        reportLines.push(
-          `FAILED — expected options not visible: ` +
-            `${notVisibleSummary.join(' | ') || '(see checks above)'}`,
-        );
-      }
-
-      expect(result.failures, reportLines.join('\n')).toEqual([]);
+  test('Verify Info Screen actions when Component Project is selected', async () => {
+    test.setTimeout(900_000);
+    const componentName = await accessibility.selectComponentProject({
+      create: true,
     });
-  }
+    await accessibility.verifySelectedProject(componentName);
+    // Project root toolbar + right-click (Publish hard-fail if missing)
+    await accessibility.verifyInfoScreenActionsWhenComponentProjectIsSelected();
+    // Primary Component record: New / Publish / More + right-click (not project root)
+    await accessibility.selectComponentRecord();
+    await accessibility.verifyInfoScreenActionsWhenComponentRecordIsSelected();
+    // Switch Project back to Kitchen-Sink
+    await accessibility.selectProject();
+    await accessibility.verifySelectedProject(
+      baseData.project_to_select || 'Kitchen-Sink',
+    );
+  });
+
+  test('Verify Info Screen actions when Mind Map Package is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectOrCreateMindMapPackage();
+    await accessibility.verifyInfoScreenActionsWhenMindMapPackageIsSelected();
+  });
+
+  test('Verify Info Screen actions when Ideas package is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectIdeasPackage();
+    await accessibility.verifyInfoScreenActionsWhenIdeasPackageIsSelected();
+  });
+
+  test('Verify Info Screen actions when OneView Document is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectOrCreateOneViewDocument();
+    await accessibility.verifyInfoScreenActionsWhenOneViewDocumentIsSelected();
+  });
+
+  test('Verify Info Screen actions when Folder is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectOrCreateFolder();
+    await accessibility.verifyInfoScreenActionsWhenFolderIsSelected();
+  });
+
+  test('Verify Info Screen actions when Group is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectOrCreateGroupUnderMindMapPackage();
+    await accessibility.verifyInfoScreenActionsWhenGroupIsSelected();
+  });
+
+  test('Verify Info Screen actions when Quality Assurance is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectQualityAssurance();
+    await accessibility.verifyInfoScreenActionsWhenQualityAssuranceIsSelected();
+  });
+
+  test('Verify Info Screen actions when Defects is selected', async () => {
+    test.setTimeout(600_000);
+    await accessibility.selectDefects();
+    await accessibility.verifyInfoScreenActionsWhenDefectsIsSelected();
+  });
 });

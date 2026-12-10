@@ -6,6 +6,8 @@
  * Changed by : SagarD
  * Project Name : TopTeam-Automation Repository Explorer
  * Changes log : Added selectNodeByName and rightClickNode for accessibility menu checks
+ *  - selectProjectNode uses exact caption (no :has-text substring)
+ *  - rightClickNode prefers the selected row (level-2 Component vs project same caption)
  * Status : Pending
  * Review Dt :
  */
@@ -64,24 +66,23 @@ class TreeNavigator {
   }
 
   async clickNodeByText(nodeText, timeoutMs = Timeouts.ELEMENT_VISIBLE) {
-    const node = this.page
-      .locator(`span.x-tree-node-text:has-text("${nodeText}")`)
-      .filter({ visible: true })
-      .first();
+    // Exact caption only — :has-text() substring can hit the wrong node.
+    const { byCell, bySpan } = this.nodeByName(nodeText);
+    const node = (await byCell.isVisible().catch(() => false)) ? byCell : bySpan;
     await node.waitFor({ state: 'visible', timeout: timeoutMs });
     await node.scrollIntoViewIfNeeded();
     await node.click();
   }
 
   /**
-   * Selects a project node. Callers that need toolbar readiness should wait
-   * for the toolbar themselves (no fixed post-click sleep).
+   * Selects a project node by exact caption. Callers that need toolbar readiness
+   * should wait for the toolbar themselves (no fixed post-click sleep).
    */
   async selectProjectNode(projectName, timeoutMs = 10000) {
     const name = projectName === 'Kitchen' ? 'Kitchen-Sink' : projectName;
     await this.waitTreeVisible(timeoutMs);
     await this.scrollToTop();
-    await this.clickNodeByText(name, timeoutMs);
+    await this.selectNodeByName(name, timeoutMs);
   }
 
   /**
@@ -111,6 +112,26 @@ class TreeNavigator {
    */
   async rightClickNode(nodeName, timeoutMs = 15000) {
     await this.waitTreeVisible(timeoutMs);
+    // Prefer the already-selected row so duplicate captions (project root vs
+    // level-2 primary Component with the same name) do not always hit level-1.
+    const selectedRow = this.page
+      .locator(
+        '.x-tree-view [role="row"].x-grid-item-selected, .x-tree-view [role="row"][aria-selected="true"], .tsIntroExplorerTree [role="row"].x-grid-item-selected, .tsIntroExplorerTree [role="row"][aria-selected="true"]',
+      )
+      .filter({
+        has: this.page.getByRole('gridcell', {
+          name: nodeName,
+          exact: true,
+        }),
+      })
+      .filter({ visible: true })
+      .first();
+    if (await selectedRow.isVisible().catch(() => false)) {
+      await selectedRow.scrollIntoViewIfNeeded();
+      await selectedRow.click({ button: 'right' });
+      return;
+    }
+
     const { byCell, bySpan } = this.nodeByName(nodeName);
     const target = (await byCell.isVisible().catch(() => false))
       ? byCell

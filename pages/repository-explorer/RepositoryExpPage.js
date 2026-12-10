@@ -1,24 +1,25 @@
 /**
  * Repository Explorer toolbar, project create, package wizards, and menu checks.
  *
- * ChangeId : 2026-12-09-21-00-00
- * Changed Dt : 09-12-2026
+ * ChangeId : 2026-12-10-16-00-00
+ * Changed Dt : 10-12-2026
  * Changed by : SagarD
  * Project Name : TopTeam-Automation Repository Explorer
- * Changes log : Distinguish Info Panel (New/Edit/Configure actions) from Detail Editor
- *  - Project Info Panel toolbar: .tsIntroActionsToolbar
- *  - Record Info Panel toolbar: .tsIntroDetailedEditorActionToolBar (name is product CSS)
- *  - Detail Editor form: .tsIntroDetailedEditorFieldArea + Package Properties header
- *  - Helpers isInfoPanelVisible / isDetailEditorVisible for TC-210305 style asserts
- *  - Faster menu open/read/close; skip package editor settle when waitForEditor is false
- *  - Refresh Explorer then retry search when a newly created node is missing from results
- *  - After create: return to RE, expand parent, Refresh Child Records before search retry
- *  - Post-create locate ladder: wait 1s → visible → search → refresh+search
- *  - Action primitives: runMoreMenuAction, runRightClickAction, runToolbarTrigger, confirmVisibleDialog
- *  - waitForTreeNode no longer scrollToBottom (Ext selection followed scroll → package hop)
- *  - treeSearchHasHit checks Search Result popup without selecting / scrolling the tree
- *  - selectNodeByName toolbar fallback does not throw when neither bar is ready yet
- *  - Project Share / record Import triggers broadened; openMenu waits longer for Ext menus
+ * Changes log : Added createProjectGroup + createComponentCatalogProject wizard completers
+ *  - Added switchProject (header Switch Project → Select a Project dialog)
+ *  - getSelectedProjectName / verifySelectedProject for active project check
+ *  - getSelectedProjectName reads only .tsHeader7 (header project label; near .tsIntroProjectLink)
+ *  - refreshCompleteBrowser + verifyHeaderMatchesTreeProject after Component switch
+ *  - switchProject waits for dialog close + mask/load after Select a Project OK
+ *  - trySwitchProject: one search, dismiss if missing (no 4x retry on stale names)
+ *  - createComponentCatalogProject requires success text + project listed in Switch Project
+ *  - Set Project Administrator to display name "Test User Author" so creator can view Component
+ *  - Project Admin + team member from TOPTEAM_DISPLAY_NAME (add current user only, not Add-all)
+ *  - After Component load re-select project root (exact); Publish hard-fail for component_project
+ *  - closeOpenMenus uses Escape / safe chrome click — not Wiki empty-page body
+ *  - _closeDropdownClickElsewhere Escape-only (no .tsHeader7 click → Switch Project/mask)
+ *  - Menu dismiss: Escape then safe tree-header click (not Wiki/.tsHeader7); dismiss Select a Project
+ *  - getVisibleContextMenuHorizontalToolNames reads context-menu toolbar qtips (not vertical items)
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -43,6 +44,14 @@ class RepositoryExpPage {
     // tsIntroDetailedEditorActionToolBar for the same Info Panel actions.
     this.actionToolbar = page.locator('.tsIntroActionsToolbar');
     this.projectInfoPanelToolbar = this.actionToolbar;
+
+    // System header project name label (class tsHeader7; id tsWtLblAppHdrProjectName).
+    // Lives beside .tsIntroProjectLink / Switch Project — not nested under it.
+    // Never use Select a Project dialog or RE tree for “currently set project.”
+    this.headerProjectName = page
+      .locator('.tsHeader7')
+      .filter({ visible: true })
+      .first();
     this.recordActionToolbar = page.locator(
       '.tsIntroDetailedEditorActionToolBar',
     );
@@ -190,12 +199,18 @@ class RepositoryExpPage {
     this.prjAdmin = page.getByRole('combobox', {
       name: 'Project Administrator:',
     });
+    // Display name from TOPTEAM_DISPLAY_NAME (Project Administrator / team member).
+    this.projectAdminDisplayName = env.displayName || '';
     this.adminOption = page.getByRole('option', {
-      name: 'Admin',
+      name: this.projectAdminDisplayName || 'Admin',
+      exact: true,
     });
     this.availableUsers = page.locator('.x-grid-cell-tsGrdColAvailable');
     this.addAllUsersBtn = page.locator(
       "[data-qtip='Add all users and groups to the Project as Team Members']",
+    );
+    this.addSelectedUsersBtn = page.locator(
+      "[data-qtip*='Add the selected'], [data-qtip*='Add selected users'], a[data-qtip*='Add the selected users and groups']",
     );
     this.reposIntro = page.locator(INTRO_SKIP_BUTTON);
     this.featureList = this.createProjectWizardScope.locator(
@@ -489,23 +504,49 @@ class RepositoryExpPage {
   }
 
   async _closeDropdownClickElsewhere() {
-    const visibleMenu = this.page.locator('.x-menu').filter({ visible: true }).first();
-    try {
-      const main = this.page.locator('.x-panel-body').filter({ visible: true }).first();
-      if ((await main.count()) > 0 && (await main.isVisible())) {
-        await main.click({ force: true });
-        await visibleMenu
-          .waitFor({ state: 'hidden', timeout: 800 })
-          .catch(() => {});
-        return;
-      }
-    } catch {
-      /* ignore */
-    }
+    const visibleMenu = this.page
+      .locator('.x-menu')
+      .filter({ visible: true })
+      .first();
+    // Escape first — Ext often needs a real outside click to finish closing.
     await this.page.keyboard.press('Escape');
-    await visibleMenu
-      .waitFor({ state: 'hidden', timeout: 800 })
-      .catch(() => {});
+    if (!(await visibleMenu.isVisible().catch(() => false))) {
+      await this.#dismissSelectProjectIfOpen();
+      return;
+    }
+
+    // Safe outside click: explorer tree panel header / app title.
+    // Never Wiki .x-panel-body (editor) or .tsHeader7 (Switch Project + mask).
+    const safe = this.page
+      .locator(
+        '.tsIntroExplorerTree .x-panel-header, .x-tree-panel .x-panel-header',
+      )
+      .filter({ visible: true })
+      .first()
+      .or(
+        this.page
+          .getByText('Repository Explorer', { exact: true })
+          .filter({ visible: true })
+          .first(),
+      );
+    if (await safe.isVisible().catch(() => false)) {
+      await safe.click({ force: true }).catch(() => {});
+    } else {
+      await this.page.keyboard.press('Escape');
+    }
+    await visibleMenu.waitFor({ state: 'hidden', timeout: 800 }).catch(() => {});
+    await this.#dismissSelectProjectIfOpen();
+    await this.waitForMaskToDisappear().catch(() => {});
+  }
+
+  /** If menu-dismiss accidentally opened Select a Project, close it. */
+  async #dismissSelectProjectIfOpen() {
+    const { ProjectSelectPage } = require('../common/ProjectSelectPage');
+    const projectSelect = new ProjectSelectPage(this.page);
+    if (await projectSelect.isOpen()) {
+      await projectSelect.dismiss().catch(() => {});
+      await this.waitForMaskToDisappear().catch(() => {});
+    }
   }
 
   /**
@@ -716,6 +757,8 @@ class RepositoryExpPage {
    */
   async openMenu(triggerLocator) {
     await this.closeOpenMenus();
+    await this.#dismissSelectProjectIfOpen();
+    await this.waitForMaskToDisappear().catch(() => {});
     await triggerLocator.waitFor({ state: 'visible', timeout: 8000 });
     try {
       await triggerLocator.click({ timeout: 5000 });
@@ -771,6 +814,47 @@ class RepositoryExpPage {
     return toNames(
       await this.visibleMenuItemTexts().allInnerTexts().catch(() => []),
     );
+  }
+
+  /**
+   * Icon tool strip inside an open context menu (Move Down / Move To / Search…).
+   * Labels come from data-qtip/title — not .x-menu-item-text.
+   * @returns {Promise<string[]>}
+   */
+  async getVisibleContextMenuHorizontalToolNames() {
+    const menu = this.page.locator('.x-menu').filter({ visible: true }).last();
+    if (!(await menu.isVisible().catch(() => false))) return [];
+
+    const buttons = menu
+      .locator('.x-toolbar .x-btn')
+      .filter({ visible: true });
+    const raw = await buttons
+      .evaluateAll((els) =>
+        els
+          .filter(
+            (el) =>
+              !el.classList.contains('x-item-disabled') &&
+              !el.classList.contains('x-btn-disabled') &&
+              el.getAttribute('aria-disabled') !== 'true',
+          )
+          .map((el) => {
+            let tip =
+              el.getAttribute('data-qtip') ||
+              el.getAttribute('title') ||
+              (el.innerText || '');
+            tip = String(tip)
+              .replace(/<br[\s\S]*/i, '')
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+            return tip;
+          })
+          .filter(Boolean)
+          .filter((t) => !/^help$/i.test(t)),
+      )
+      .catch(() => []);
+
+    return [...new Set(raw)];
   }
 
   /**
@@ -1237,15 +1321,37 @@ class RepositoryExpPage {
 
   /**
    * Dismiss Ext Information / message-box overlays that block wizards.
+   * Throws if the message says the current user cannot view the project
+   * (Project Administrator was not set to the creating user).
+   * @returns {Promise<string|null>} dismissed message text, if any
    */
   async dismissInfoDialogIfPresent() {
-    for (let i = 0; i < 3; i++) {
+    let lastText = null;
+    for (let i = 0; i < 5; i++) {
       const box = this.page
         .locator('.x-message-box, .x-window')
         .filter({ visible: true })
-        .filter({ hasText: /Information|No templates available/i })
+        .filter({
+          hasText:
+            /Information|No templates available|not able to view|product administrator|system admin/i,
+        })
         .last();
-      if (!(await box.isVisible().catch(() => false))) return;
+      if (!(await box.isVisible().catch(() => false))) return lastText;
+      const text = (await box.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+      lastText = text;
+      if (/not able to view|product administrator|system admin/i.test(text)) {
+        const ok = box
+          .getByRole('button', { name: 'OK', exact: true })
+          .or(box.locator('a.x-btn').filter({ hasText: /^OK$/i }))
+          .filter({ visible: true })
+          .first();
+        if (await ok.isVisible().catch(() => false)) {
+          await ok.click({ force: true });
+        }
+        throw new Error(
+          `Component create left the project unviewable (set Project Administrator to the login user). Info: ${text.slice(0, 300)}`,
+        );
+      }
       const ok = box
         .getByRole('button', { name: 'OK', exact: true })
         .or(box.locator('a.x-btn').filter({ hasText: /^OK$/i }))
@@ -1255,9 +1361,116 @@ class RepositoryExpPage {
         await ok.click({ force: true });
         await this.waitForMaskToDisappear();
       } else {
-        return;
+        return lastText;
       }
     }
+    return lastText;
+  }
+
+  /**
+   * Require TOPTEAM_DISPLAY_NAME for Component create (Project Admin / team member).
+   * @returns {string}
+   */
+  requireDisplayName() {
+    const displayName = (env.displayName || this.projectAdminDisplayName || '').trim();
+    if (!displayName) {
+      throw new Error(
+        'TOPTEAM_DISPLAY_NAME is missing in .env — set it to your TopTeam UI display name (e.g. Test User Author).',
+      );
+    }
+    return displayName;
+  }
+
+  /**
+   * Project Administrator step: select TOPTEAM_DISPLAY_NAME so the creator can
+   * see the new Component in Switch Project.
+   */
+  async ensureProjectAdministratorSelected() {
+    const admin = this.page
+      .getByRole('combobox', { name: /Project Administrator/i })
+      .filter({ visible: true })
+      .first();
+    if (!(await admin.isVisible().catch(() => false))) return false;
+
+    const displayName = this.requireDisplayName();
+    await admin.click({ force: true });
+    await this.page.waitForTimeout(Timeouts.SHORT_WAIT_MS);
+
+    await admin.fill('').catch(() => {});
+    await this.page.keyboard.type(displayName, { delay: 40 }).catch(() => {});
+    await this.page.waitForTimeout(Timeouts.MEDIUM_WAIT_MS);
+
+    const opt = this.page
+      .getByRole('option', { name: displayName, exact: true })
+      .or(
+        this.page
+          .locator('.x-boundlist-item, .x-list-plain li, [role="option"]')
+          .filter({
+            hasText: new RegExp(
+              `^${displayName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+            ),
+          })
+          .first(),
+      )
+      .filter({ visible: true })
+      .first();
+
+    await opt.waitFor({ state: 'visible', timeout: 10000 });
+    await opt.click({ force: true });
+    this.log(`Project Administrator set to: ${displayName}`);
+    return true;
+  }
+
+  /**
+   * Add only the current user (TOPTEAM_DISPLAY_NAME) as a team member.
+   * Does not click "Add all users and groups".
+   */
+  async addCurrentUserAsTeamMember() {
+    const displayName = this.requireDisplayName();
+    const available = this.page
+      .locator('.x-grid-cell-tsGrdColAvailable, .x-grid-cell')
+      .filter({ hasText: new RegExp(`^\\s*${displayName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) })
+      .filter({ visible: true })
+      .first();
+
+    if (!(await available.isVisible().catch(() => false))) {
+      // Already on the selected/team side — OK.
+      const selected = this.page
+        .getByText(displayName, { exact: true })
+        .filter({ visible: true })
+        .first();
+      if (await selected.isVisible().catch(() => false)) {
+        this.log(`Team member already present: ${displayName}`);
+        return true;
+      }
+      this.log(
+        `WARNING: Could not find "${displayName}" in available team members list`,
+      );
+      return false;
+    }
+
+    await available.click({ force: true });
+    const addSelected = this.addSelectedUsersBtn.filter({ visible: true }).first();
+    if (await addSelected.isVisible().catch(() => false)) {
+      await addSelected.click({ force: true });
+    } else {
+      // Single-add arrow near Add-all (not the Add-all control).
+      const singleAdd = this.page
+        .locator(
+          "a[data-qtip*='Add the selected'], a[data-qtip*='Add selected'], button[data-qtip*='Add the selected']",
+        )
+        .filter({ visible: true })
+        .first();
+      if (await singleAdd.isVisible().catch(() => false)) {
+        await singleAdd.click({ force: true });
+      } else {
+        throw new Error(
+          `Found "${displayName}" in available users but no Add-selected control (refusing Add-all).`,
+        );
+      }
+    }
+    this.log(`Added team member (current user only): ${displayName}`);
+    return true;
   }
 
   /**
@@ -1989,6 +2202,441 @@ class RepositoryExpPage {
     await this.forceCloseAllWindows().catch(() => {});
     await this.returnToRepositoryExplorer();
     await this.ensureCreatedNodeVisible(groupName, { parentName: packageName });
+  }
+
+  /**
+   * Currently set project from system header label (.tsHeader7).
+   * Never uses Select a Project dialog or RE tree.
+   * @returns {Promise<string>}
+   */
+  async getSelectedProjectName() {
+    await this.headerProjectName.waitFor({ state: 'visible', timeout: 15000 });
+    return (await this.headerProjectName.innerText())
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /**
+   * Assert the currently set project via system header only.
+   * @param {string} expectedName
+   */
+  async verifySelectedProject(expectedName) {
+    await expect
+      .poll(async () => this.getSelectedProjectName(), {
+        timeout: 20000,
+        message: `Expected selected project "${expectedName}" (from .tsHeader7)`,
+      })
+      .toBe(expectedName);
+    this.log(`Verified selected project (header): ${expectedName}`);
+  }
+
+  /**
+   * Tree root project caption (aria-level=1 row).
+   * @returns {Promise<string>}
+   */
+  async getTreeRootProjectName() {
+    const rootCell = this.page
+      .locator(
+        '.x-tree-view [role="row"][aria-level="1"] [role="gridcell"], .tsIntroExplorerTree [role="row"][aria-level="1"] [role="gridcell"]',
+      )
+      .filter({ visible: true })
+      .first();
+    await rootCell.waitFor({ state: 'visible', timeout: 20000 });
+    return (await rootCell.innerText()).replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * Full browser reload (not RE Refresh). Caller must re-settle RE afterward.
+   */
+  async refreshCompleteBrowser() {
+    this.log('Full browser refresh (page.reload)');
+    await this.page.reload({ waitUntil: 'domcontentloaded' });
+    await this.dismissIntroTourIfPresent();
+    await dismissScriptErrorIfPresent(this.page).catch(() => {});
+  }
+
+  /**
+   * After reload / Switch Project: header (.tsHeader7) and tree root must match expected.
+   * @param {string} expectedName
+   */
+  async verifyHeaderMatchesTreeProject(expectedName) {
+    await this.verifySelectedProject(expectedName);
+    await expect
+      .poll(async () => this.getTreeRootProjectName(), {
+        timeout: 20000,
+        message: `Expected tree root project "${expectedName}"`,
+      })
+      .toBe(expectedName);
+    const header = await this.getSelectedProjectName();
+    const treeRoot = await this.getTreeRootProjectName();
+    expect(
+      header,
+      `App header "${header}" must match tree root "${treeRoot}"`,
+    ).toBe(treeRoot);
+    this.log(
+      `Verified header and tree project match: ${expectedName}`,
+    );
+  }
+
+  /**
+   * Open system-header Switch Project → Select a Project dialog.
+   * @returns {Promise<import('../common/ProjectSelectPage').ProjectSelectPage>}
+   */
+  async openSwitchProjectDialog() {
+    await this.forceCloseAllWindows().catch(() => {});
+    await this.waitForMaskToDisappear().catch(() => {});
+    await this.dismissIntroTourIfPresent();
+    const headerSwitch = this.page
+      .locator('.tsIntroProjectLink')
+      .getByRole('link', { name: 'Switch Project', exact: true })
+      .filter({ visible: true })
+      .first();
+    const switchLink = (await headerSwitch.isVisible().catch(() => false))
+      ? headerSwitch
+      : this.page
+          .getByRole('link', { name: 'Switch Project', exact: true })
+          .filter({ visible: true })
+          .first();
+    await switchLink.waitFor({ state: 'visible', timeout: 15000 });
+    await switchLink.click();
+    const { ProjectSelectPage } = require('../common/ProjectSelectPage');
+    const projectSelect = new ProjectSelectPage(this.page);
+    await projectSelect.waitUntilOpen();
+    return projectSelect;
+  }
+
+  /**
+   * After Select a Project OK: wait for mask/header/toolbar, then verify header.
+   * @param {string} projectName
+   */
+  async waitForProjectLoadAfterSwitch(projectName) {
+    await this.waitForMaskToDisappear().catch(() => {});
+    await settleBusy(this.page, 20000).catch(() => {});
+    await this.dismissIntroTourIfPresent();
+    await this.headerProjectName.waitFor({ state: 'visible', timeout: 30000 });
+    await this.actionToolbar
+      .filter({ visible: true })
+      .first()
+      .waitFor({ state: 'visible', timeout: 30000 });
+    await this.verifySelectedProject(projectName);
+  }
+
+  /**
+   * Switch Project via header link → Select a Project dialog (never RE tree search).
+   * selectProject must click the row + OK; we then wait for load (mask / header).
+   * @param {string} projectName
+   * @param {{ refreshFirst?: boolean, maxFindAttempts?: number }} [opts]
+   */
+  async switchProject(projectName, opts = {}) {
+    this.log(`Switch Project → ${projectName}`);
+    const projectSelect = await this.openSwitchProjectDialog();
+    await projectSelect.selectProject(projectName, {
+      refreshFirst: opts.refreshFirst !== false,
+      maxFindAttempts: opts.maxFindAttempts,
+    });
+    await this.waitForProjectLoadAfterSwitch(projectName);
+  }
+
+  /**
+   * One search in Switch Project. If missing, dismiss dialog and return false
+   * (does not refresh/search repeatedly).
+   * @param {string} projectName
+   * @returns {Promise<boolean>}
+   */
+  async trySwitchProject(projectName) {
+    this.log(`Try Switch Project → ${projectName} (single search)`);
+    const projectSelect = await this.openSwitchProjectDialog();
+    const listed = await projectSelect.isProjectListed(projectName);
+    if (!listed) {
+      this.log(`Project not in list: ${projectName} — dismiss`);
+      await projectSelect.dismiss();
+      return false;
+    }
+    await projectSelect.selectProject(projectName, {
+      refreshFirst: false,
+      maxFindAttempts: 0,
+    });
+    await this.waitForProjectLoadAfterSwitch(projectName);
+    return true;
+  }
+
+  /**
+   * Click a visible Ext wizard button by exact inner text (force past masks when needed).
+   * @param {string[]} names
+   * @returns {Promise<string|null>}
+   */
+  async clickWizardButton(names) {
+    const win = this.visibleDialog();
+    await this.waitForMaskToDisappear();
+    for (const name of names) {
+      const btn = win
+        .locator('a.x-btn')
+        .filter({ visible: true })
+        .filter({
+          has: this.page.locator('.x-btn-inner', {
+            hasText: new RegExp(
+              `^${String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+            ),
+          }),
+        })
+        .first();
+      if (!(await btn.isVisible().catch(() => false))) continue;
+      try {
+        await btn.click({ timeout: 5000 });
+      } catch {
+        await btn.click({ force: true });
+      }
+      return name;
+    }
+    return null;
+  }
+
+  /**
+   * Create a Project Group via New → Project Group wizard.
+   * Flow (captured): name → Next > → Create → Finish.
+   * @param {string} groupName
+   */
+  async createProjectGroup(groupName) {
+    this.log(`Creating Project Group: ${groupName}`);
+    await this.selectNewMenuOption('Project Group');
+    const wizard = this.visibleDialog(/Create Project Group Wizard/i);
+    await wizard.waitFor({ state: 'visible', timeout: 15000 });
+    const nameInput = wizard.getByPlaceholder('Enter name').filter({ visible: true }).first();
+    await nameInput.waitFor({ state: 'visible', timeout: 10000 });
+    await nameInput.fill(groupName);
+    const next = await this.clickWizardButton(['Next >', 'Next']);
+    if (!next) {
+      throw new Error('Create Project Group Wizard: Next button not found.');
+    }
+    await this.waitForMaskToDisappear();
+    const created = await this.clickWizardButton(['Create', 'Finish', 'OK']);
+    if (!created) {
+      throw new Error('Create Project Group Wizard: Create/Finish not found.');
+    }
+    await this.waitForMaskToDisappear();
+    await this.page.waitForTimeout(1000);
+    if (await this.clickWizardButton(['Finish', 'Close', 'OK'])) {
+      await this.waitForMaskToDisappear();
+    }
+    await this.forceCloseAllWindows().catch(() => {});
+    await this.returnToRepositoryExplorer();
+    // After create, RE often focuses the new Project Group — select in tree (no search).
+    if (await this.isTreeNodeVisible(groupName)) {
+      await this.selectNodeByName(groupName, 15000, { waitForEditor: false });
+    }
+  }
+
+  /**
+   * Create a Component / Catalog Project via New menu wizard.
+   * Prefer "Create and Configure new Component Project", then name/code path.
+   * Requires visible "created successfully" (or Finish after Create) — does not
+   * force-close mid-wizard. Caller should Switch Project afterward.
+   * @param {string} projectName
+   * @param {string} [projectDesc]
+   * @param {string} [projectCode]
+   */
+  async createComponentCatalogProject(
+    projectName,
+    projectDesc = 'Component project for accessibility',
+    projectCode = '',
+  ) {
+    this.log(`Creating Component / Catalog Project: ${projectName}`);
+    await this.selectNewMenuOption('Component / Catalog Project');
+    await this.waitForMaskToDisappear();
+    const wizard = this.visibleDialog(
+      /Create (Component )?Project Wizard|Create Project Wizard/i,
+    );
+    await wizard.waitFor({ state: 'visible', timeout: 20000 });
+
+    const configureOpt = this.page
+      .getByText(/Create and Configure new Component Project/i)
+      .filter({ visible: true })
+      .first();
+    if (await configureOpt.isVisible().catch(() => false)) {
+      await configureOpt.click({ force: true });
+      await this.page.waitForTimeout(300);
+      await this.clickWizardButton(['Next']);
+      await this.waitForMaskToDisappear();
+    }
+    await dismissScriptErrorIfPresent(this.page);
+
+    // "What type of Primary Component you want to create?"
+    const typeBox = this.visibleDialog()
+      .getByPlaceholder(/Select a Component Type/i)
+      .filter({ visible: true })
+      .first();
+    if (await typeBox.isVisible().catch(() => false)) {
+      await typeBox.click({ force: true });
+      await this.page.waitForTimeout(1000);
+      const typeOption = this.page
+        .getByText(/Block\s*\[BLOCK\]/i)
+        .filter({ visible: true })
+        .first()
+        .or(this.page.getByText(/^Block\b/i).filter({ visible: true }).first());
+      try {
+        await typeOption.click({ force: true, timeout: 8000 });
+      } catch {
+        await typeBox.press('ArrowDown').catch(() => {});
+        await this.page.keyboard.press('Enter').catch(() => {});
+      }
+      await this.waitForMaskToDisappear();
+      await this.clickWizardButton(['Next >', 'Next']);
+      await this.waitForMaskToDisappear();
+    }
+
+    const nameInput = this.visibleDialog()
+      .getByPlaceholder('Enter name')
+      .filter({ visible: true })
+      .first();
+    if (!(await nameInput.isVisible().catch(() => false))) {
+      await this.clickWizardButton(['Next >', 'Next']);
+      await this.waitForMaskToDisappear();
+    }
+    const nameField = this.visibleDialog()
+      .getByPlaceholder('Enter name')
+      .filter({ visible: true })
+      .first()
+      .or(
+        this.page
+          .getByRole('textbox', { name: /Name/i })
+          .filter({ visible: true })
+          .first(),
+      );
+    await nameField.waitFor({ state: 'visible', timeout: 20000 });
+    await nameField.fill(projectName);
+    if (projectCode) {
+      const code = this.page
+        .getByRole('textbox', { name: /Project Code|Code/i })
+        .filter({ visible: true })
+        .first();
+      if (await code.isVisible().catch(() => false)) await code.fill(projectCode);
+    }
+    const desc = this.page
+      .getByRole('textbox', { name: /Description/i })
+      .filter({ visible: true })
+      .first();
+    if (await desc.isVisible().catch(() => false)) await desc.fill(projectDesc);
+
+    const successMsg = this.page
+      .getByText(/created successfully|successfully created/i)
+      .filter({ visible: true })
+      .first();
+
+    let clickedCreate = false;
+    let sawSuccess = false;
+
+    for (let i = 0; i < 16; i++) {
+      await dismissScriptErrorIfPresent(this.page);
+      await this.dismissInfoDialogIfPresent().catch((e) => {
+        throw e;
+      });
+      await this.waitForMaskToDisappear();
+
+      if (await successMsg.isVisible().catch(() => false)) {
+        sawSuccess = true;
+        await this.clickWizardButton(['Finish', 'Close', 'OK']);
+        await this.waitForMaskToDisappear();
+        break;
+      }
+
+      // Must set Project Administrator before Create — otherwise Info says
+      // the login user cannot view the project and it never shows in Switch Project.
+      await this.ensureProjectAdministratorSelected().catch((e) => {
+        if (/Project Administrator|TOPTEAM_DISPLAY_NAME/.test(String(e.message || e)))
+          throw e;
+      });
+      // Add only the current display-name user — never "Add all users".
+      await this.addCurrentUserAsTeamMember().catch((e) => {
+        if (/TOPTEAM_DISPLAY_NAME|Add-selected|refusing Add-all/.test(String(e.message || e)))
+          throw e;
+      });
+
+      // Never Finish before Create — that abandons an incomplete wizard.
+      if (!clickedCreate && (await this.clickWizardButton(['Create']))) {
+        clickedCreate = true;
+        const deadline = Date.now() + 60000;
+        while (Date.now() < deadline) {
+          await dismissScriptErrorIfPresent(this.page);
+          await this.dismissInfoDialogIfPresent();
+          if (await successMsg.isVisible().catch(() => false)) {
+            sawSuccess = true;
+            break;
+          }
+          await this.page.waitForTimeout(1000);
+        }
+        if (sawSuccess) {
+          await this.clickWizardButton(['Finish', 'Close', 'OK']);
+          await this.waitForMaskToDisappear();
+          break;
+        }
+        throw new Error(
+          `Component / Catalog Project '${projectName}': Create clicked but no success message within 60s.`,
+        );
+      }
+
+      if (clickedCreate && (await this.clickWizardButton(['Finish', 'Close', 'OK']))) {
+        await this.waitForMaskToDisappear();
+        break;
+      }
+
+      if (!(await this.clickWizardButton(['Next', 'Next >']))) {
+        break;
+      }
+      await this.page.waitForTimeout(800);
+    }
+
+    if (!clickedCreate && !sawSuccess) {
+      throw new Error(
+        `Component / Catalog Project '${projectName}': Create was never clicked / no success UI.`,
+      );
+    }
+    if (clickedCreate && !sawSuccess) {
+      // Finish may have closed without success text — still require list proof below.
+      this.log(
+        `WARNING: No explicit success text for '${projectName}' after Create/Finish`,
+      );
+    }
+
+    // Do not force-close until wizard is gone — avoid killing an in-progress create.
+    const wizardStill = this.visibleDialog(
+      /Create (Component )?Project Wizard|Create Project Wizard/i,
+    );
+    if (await wizardStill.isVisible().catch(() => false)) {
+      await this.clickWizardButton(['Finish', 'Close', 'OK']);
+      await this.waitForMaskToDisappear();
+    }
+    if (await wizardStill.isVisible().catch(() => false)) {
+      throw new Error(
+        `Component / Catalog Project '${projectName}': wizard still open after Finish — create incomplete.`,
+      );
+    }
+
+    await this.forceCloseAllWindows().catch(() => {});
+    await this.returnToRepositoryExplorer();
+    await this.waitForMaskToDisappear().catch(() => {});
+
+    // Proof of create: project must appear in Select a Project (single open + refresh).
+    const listed = await this.#assertProjectListedInSwitchDialog(projectName);
+    if (!listed) {
+      throw new Error(
+        `Component / Catalog Project '${projectName}' was not created successfully — not found in Select a Project after wizard.`,
+      );
+    }
+    this.log(`Component / Catalog Project '${projectName}' created and listed`);
+  }
+
+  /**
+   * Open Switch Project, refresh once, search once — true if project row exists.
+   * Always dismisses the dialog afterward (does not switch).
+   * @param {string} projectName
+   * @returns {Promise<boolean>}
+   */
+  async #assertProjectListedInSwitchDialog(projectName) {
+    const projectSelect = await this.openSwitchProjectDialog();
+    await projectSelect.refresh();
+    const listed = await projectSelect.isProjectListed(projectName);
+    await projectSelect.dismiss();
+    return listed;
   }
 }
 

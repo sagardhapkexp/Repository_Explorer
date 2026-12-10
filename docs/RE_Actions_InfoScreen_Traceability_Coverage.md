@@ -7,8 +7,8 @@
 | **Covered** | **0** (0.0%) |
 | **Partial** | **76** (46.3%) |
 | **Not Covered** | **88** (53.7%) |
-| **Weighted avg coverage** | **22.3%** per TC (intent overlap, not pass rate) |
-| **Validated against** | accessibility contexts/clusters, accessibility.spec, setup fixtures, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, TreeNavigator, sysadmin auth only |
+| **Weighted avg coverage** | **22.6%** per TC (intent overlap, not pass rate) |
+| **Validated against** | accessibility contexts/clusters, accessibility.spec, accessibilityActions, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, TreeNavigator, sysadmin auth only |
 
 ## Coverage rules used
 
@@ -54,10 +54,16 @@
   - checks: edit_button, explore_360, help_button, more_menu, open_in_new_window, print_customize, right_click, right_click_horizontal_tools, share_menu
 - `defects` — Defects system package: New/Review/Edit/More/tabs/right-click
   - checks: edit_button, explore_360, help_button, more_menu, new_menu, open_in_new_window, print_customize, review_menu, right_click, right_click_horizontal_tools, share_menu, tab_detail, tab_document_view, tab_more_options, tab_traceability_diagram
+- `project_group` — created Project Group: New/Configure/Branch/More/Tools/Share
+  - checks: new_menu, configure_project, branch_menu, more_menu, tools_menu, share_menu
+- `component_project` — created Component Project (tree select only): project-like toolbar + Publish
+  - checks: new_menu, reuse_button, configure_project, branch_menu, integration_menu, baseline_menu, more_menu, tools_menu, import_menu, publish, share_menu
 
 ### Create / wizard methods on RepositoryExpPage
 
 - `createProject`
+- `createProjectGroup`
+- `createComponentCatalogProject`
 - `createSingleRecordPackage`
 - `createMultipleRecordPackage`
 - `createNewFolder`
@@ -72,10 +78,9 @@
 - Ctrl+F / Ctrl+Shift+F assertions
 - Detail Editor negative asserts for Project/Group
 - Package Properties assertions
-- Project Group / Component Project contexts
 - Quick Add assertions
 - SearchPage
-- System Folder dedicated context
+- System Folder dedicated context (waived for TC-210080 — same as Folder)
 - baseline mode suite
 - delete/lock/rename/drag-drop outcome helpers
 - empty-package Reuse-hidden negative check
@@ -89,7 +94,7 @@
 |---|---|---:|---|---|---|
 | TC-210305 | Not Covered | 5 | Verify repository explorer will not show Detail Editor for Project record and Project Group record | pages/repository-explorer/DetailEditorPage.js; tests/repository-explorer/e2e.spec.js | No assert that Detail Editor is hidden for Project / Project Group — `DetailEditorPage` only has navigateToPackage/createUserStory; e2e uses it to create a user story. Nothing selects Project/Project Group and asserts Detail Editor absence + Info panel presence. |
 | TC-483449 | Not Covered | 5 | Verify that Detail Editor displays Package Proprties for the Packages belong to Oneview Document. | pages/repository-explorer/DetailEditorPage.js; contexts: oneview_document | No Package Properties field assertions for OneView package sections — OneView node menus are checked in accessibility context `oneview_document`, but TC-483449 needs Package Properties content per section type (single/multi/structure/queried/permissions). No such assertions exist. |
-| TC-210080 | Partial | 60 | Verify that Info Screen is available for following nodes | contexts: project, package, folder, oneview_document, groups, system_package, defects, quality_assurance; tests/repository-explorer/accessibility.spec.js; helpers/repository-explorer/accessibilitySetup.js | Missing Component Project, Project Group, System Folder; Info panel action lists not 1:1 with TC-210080 text — TC-210080 is the master Info Screen checklist. Framework runs toolbar/menu checks for project + several artifact nodes created in accessibility setup. Gaps: Component/Catalog Project, Project Group, System Folder, and exact New/More/Baselines/Branch lists from the TC prose are not formally tagged to this TC ID. |
+| TC-210080 | Partial | 85 | Verify that Info Screen is available for following nodes | contexts: project, project_group, component_project, package, folder, oneview_document, groups, system_package, defects, quality_assurance; tests/repository-explorer/accessibility.spec.js; helpers/repository-explorer/accessibilityActions.js; RepositoryExpPage#createProjectGroup; createComponentCatalogProject | System Folder waived (same as Folder). Exact TC prose 1:1 tagging still partial; Component Publish softExpected until hardened — Project Group + Component Project create/select/verify added; Kitchen-Sink reset after Component via tree only. |
 | TC-210082 | Not Covered | 0 | Verify the options available with info screen when External user logs in to TopTeam Web | tests/repository-explorer/auth.setup.js | No role-specific storageState / expected menu sets for non-sysadmin users — TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist. |
 | TC-210083 | Not Covered | 0 | Verify the options available with info screen when user who is just a team member logs in to TopTeam Web | tests/repository-explorer/auth.setup.js | No role-specific storageState / expected menu sets for non-sysadmin users — TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist. |
 | TC-210081 | Not Covered | 0 | Verify the options available with info screen when viewer user logs in to TopTeam Web | tests/repository-explorer/auth.setup.js | No role-specific storageState / expected menu sets for non-sysadmin users — TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist. |

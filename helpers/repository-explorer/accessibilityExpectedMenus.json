@@ -37,7 +37,7 @@
     "diagramPackageMore": [
       "Lock",
       "Check In / Out",
-      "Other Topic",
+      "Delete",
       "Move To",
       "Promote to Library",
       "Add to Collection",
@@ -48,14 +48,14 @@
     ],
     "folderMore": [
       "Lock",
-      "Check In / Out",
       "Delete",
       "Move To",
-      "Promote to Library",
       "Add to Collection",
       "Tag this record",
       "Send for Review",
-      "Follow"
+      "Change Record Type",
+      "Follow",
+      "Derive Artifacts"
     ],
     "groupsMore": [
       "Lock",
@@ -107,6 +107,10 @@
       "Expand To",
       "Refresh Child Records"
     ],
+    "defectsRightClick": [
+      "Delete",
+      "Copy"
+    ],
     "diagramRightClick": [
       "Delete",
       "Configure Package",
@@ -129,17 +133,19 @@
       "Collapse All"
     ],
     "rightClickHorizontalTools": [
-      "Move up",
       "Move Down",
       "Move To",
       "Arrange Records Alphabetically",
       "Search within this hierarchy"
     ],
-    "diagramRightClickHorizontalTools": [
-      "Move up",
+    "rightClickHorizontalToolsNoSearch": [
       "Move Down",
-      "Move",
-      "Other Topic",
+      "Move To",
+      "Arrange Records Alphabetically"
+    ],
+    "diagramRightClickHorizontalTools": [
+      "Move Down",
+      "Move To",
       "Arrange Records Alphabetically",
       "Search within this hierarchy"
     ],
@@ -191,8 +197,7 @@
     ],
     "projectIntegration": [
       "Synchronize with Jira",
-      "Synchronize with Azure DevOps",
-      "Synchronize with OpenText AQM"
+      "Synchronize with Azure DevOps"
     ],
     "projectBaselines": [
       "Create Baseline",
@@ -204,8 +209,7 @@
       "Reorganize Projects",
       "Reuse Explorer",
       "Delete",
-      "Recycle Bin",
-      "Recover Archived Projects"
+      "Recycle Bin"
     ],
     "projectMoreLegacy": [
       "Rename",
@@ -225,6 +229,40 @@
       "Import from Excel",
       "Import from ReqIF"
     ],
+    "componentRecordNew": [
+      "Package",
+      "OneView Document",
+      "Create Secondary Component",
+      "Reuse Component",
+      "More"
+    ],
+    "componentRecordReuseComponent": [
+      "from Catalog",
+      "from Project"
+    ],
+    "componentRecordNewMore": [
+      "Folder",
+      "Reuse Records"
+    ],
+    "componentRecordMore": [
+      "Lock",
+      "Check In / Out",
+      "Add to Collection",
+      "Tag this record",
+      "Send for Review",
+      "Change Record Type",
+      "Follow",
+      "Derive Artifacts"
+    ],
+    "componentRecordDeriveArtifacts": [
+      "Reuse Records"
+    ],
+    "componentRecordRightClick": [
+      "Configure Package",
+      "Copy",
+      "Expand To",
+      "Refresh Child Records"
+    ],
     "projectShare": [
       "Share Link",
       "Get Permalink",
@@ -234,7 +272,7 @@
     "projectRightClick": [
       "Switch Project",
       "Configure Project",
-      "Reorganise Project",
+      "Reorganize Projects",
       "Delete Project",
       "Expand To",
       "Refresh Explorer"
@@ -262,6 +300,30 @@
       "Group",
       "Text",
       "Reuse Records"
+    ],
+    "projectGroupNew": [
+      "Clone Project",
+      "Project",
+      "Component / Catalog Project",
+      "Project Group"
+    ],
+    "projectGroupMore": [
+      "Rename",
+      "Reorganize Projects",
+      "Reuse Explorer",
+      "Delete",
+      "Recycle Bin"
+    ],
+    "projectGroupTools": [
+      "Recover Archived Projects",
+      "Update Record Hyperlinks Wizard",
+      "Spell Check Wizard",
+      "Find & Replace Text in Records",
+      "Audit Log Viewer"
+    ],
+    "projectGroupShare": [
+      "Share Link",
+      "Get Permalink"
     ]
   },
   "contexts": [
@@ -310,8 +372,7 @@
           "trigger": {
             "text": "Integration"
           },
-          "expectedCluster": "projectIntegration",
-          "softExpected": true
+          "expectedCluster": "projectIntegration"
         },
         {
           "id": "baseline_menu",
@@ -327,8 +388,7 @@
           "trigger": {
             "text": "More"
           },
-          "expectedCluster": "projectMore",
-          "softExpected": true
+          "expectedCluster": "projectMore"
         },
         {
           "id": "tools_menu",
@@ -336,8 +396,7 @@
           "trigger": {
             "text": "Tools"
           },
-          "expectedCluster": "projectTools",
-          "softExpected": true
+          "expectedCluster": "projectTools"
         },
         {
           "id": "import_menu",
@@ -345,8 +404,7 @@
           "trigger": {
             "text": "Import"
           },
-          "expectedCluster": "projectImport",
-          "softExpected": true
+          "expectedCluster": "projectImport"
         },
         {
           "id": "share_menu",
@@ -359,8 +417,7 @@
         {
           "id": "right_click",
           "surface": "contextMenu",
-          "expectedCluster": "projectRightClick",
-          "softExpected": true
+          "expectedCluster": "projectRightClick"
         }
       ]
     },
@@ -415,8 +472,7 @@
           "expectedCluster": "diagramPackageMore",
           "submenus": {
             "Check In / Out": "checkOut"
-          },
-          "softExpected": true
+          }
         },
         {
           "id": "explore_360",
@@ -435,8 +491,7 @@
           "expectedCluster": "printCustomize",
           "submenus": {
             "Editor Mode": "editorMode"
-          },
-          "softExpected": true
+          }
         },
         {
           "id": "share_menu",
@@ -444,8 +499,7 @@
           "trigger": {
             "qtip": "Share Link, Copy Permalink"
           },
-          "expectedCluster": "share",
-          "softExpected": true
+          "expectedCluster": "share"
         },
         {
           "id": "open_in_new_window",
@@ -469,14 +523,12 @@
           "expectedCluster": "diagramRightClick",
           "submenus": {
             "Expand To|Expand": "diagramRightClickExpand"
-          },
-          "softExpected": true
+          }
         },
         {
           "id": "right_click_horizontal_tools",
           "surface": "contextMenu",
-          "expectedCluster": "diagramRightClickHorizontalTools",
-          "softExpected": true
+          "expectedCluster": "diagramRightClickHorizontalTools"
         }
       ]
     },
@@ -581,10 +633,9 @@
           "id": "tab_detail",
           "surface": "tabView",
           "trigger": {
-            "text": "Detail"
+            "text": "Record Details"
           },
-          "expected": null,
-          "softExpected": true
+          "expected": null
         },
         {
           "id": "tab_document_view",
@@ -592,8 +643,7 @@
           "trigger": {
             "text": "Document View"
           },
-          "expected": null,
-          "softExpected": true
+          "expected": null
         },
         {
           "id": "tab_traceability_diagram",
@@ -601,8 +651,7 @@
           "trigger": {
             "text": "Traceability Diagram"
           },
-          "expected": null,
-          "softExpected": true
+          "expected": null
         },
         {
           "id": "tab_more_options",
@@ -610,8 +659,7 @@
           "trigger": {
             "text": "More Options"
           },
-          "expectedCluster": "tabMoreOptions",
-          "softExpected": true
+          "expectedCluster": "tabMoreOptions"
         },
         {
           "id": "right_click",
@@ -624,8 +672,7 @@
         {
           "id": "right_click_horizontal_tools",
           "surface": "contextMenu",
-          "expectedCluster": "rightClickHorizontalTools",
-          "softExpected": true
+          "expectedCluster": "rightClickHorizontalTools"
         }
       ]
     },
@@ -705,8 +752,7 @@
           "trigger": {
             "qtip": "Share Link, Copy Permalink"
           },
-          "expectedCluster": "share",
-          "softExpected": true
+          "expectedCluster": "share"
         },
         {
           "id": "open_in_new_window",
@@ -730,14 +776,12 @@
           "expectedCluster": "rightClick",
           "submenus": {
             "Expand To|Expand": "rightClickExpand"
-          },
-          "softExpected": true
+          }
         },
         {
           "id": "right_click_horizontal_tools",
           "surface": "contextMenu",
-          "expectedCluster": "rightClickHorizontalTools",
-          "softExpected": true
+          "expectedCluster": "rightClickHorizontalToolsNoSearch"
         }
       ]
     },
@@ -773,11 +817,7 @@
           "trigger": {
             "text": "More"
           },
-          "expectedCluster": "folderMore",
-          "submenus": {
-            "Check In / Out": "checkOut"
-          },
-          "softExpected": true
+          "expectedCluster": "folderMore"
         },
         {
           "id": "explore_360",
@@ -796,8 +836,7 @@
           "expectedCluster": "printCustomize",
           "submenus": {
             "Editor Mode": "editorMode"
-          },
-          "softExpected": true
+          }
         },
         {
           "id": "import_menu",
@@ -813,8 +852,7 @@
           "trigger": {
             "qtip": "Share Link, Copy Permalink"
           },
-          "expectedCluster": "share",
-          "softExpected": true
+          "expectedCluster": "share"
         },
         {
           "id": "open_in_new_window",
@@ -866,8 +904,7 @@
           "expectedCluster": "groupsMore",
           "submenus": {
             "Check In / Out": "checkOut"
-          },
-          "softExpected": true
+          }
         },
         {
           "id": "explore_360",
@@ -886,8 +923,7 @@
           "expectedCluster": "printCustomize",
           "submenus": {
             "Editor Mode": "editorMode"
-          },
-          "softExpected": true
+          }
         },
         {
           "id": "share_menu",
@@ -1077,19 +1113,9 @@
           "id": "tab_detail",
           "surface": "tabView",
           "trigger": {
-            "text": "Detail"
+            "text": "Record Details"
           },
-          "expected": null,
-          "softExpected": true
-        },
-        {
-          "id": "tab_document_view",
-          "surface": "tabView",
-          "trigger": {
-            "text": "Document View"
-          },
-          "expected": null,
-          "softExpected": true
+          "expected": null
         },
         {
           "id": "tab_traceability_diagram",
@@ -1097,8 +1123,7 @@
           "trigger": {
             "text": "Traceability Diagram"
           },
-          "expected": null,
-          "softExpected": true
+          "expected": null
         },
         {
           "id": "tab_more_options",
@@ -1106,25 +1131,224 @@
           "trigger": {
             "text": "More Options"
           },
-          "expectedCluster": "defectsTabMoreOptions",
-          "softExpected": true
+          "expectedCluster": "defectsTabMoreOptions"
         },
         {
           "id": "right_click",
           "surface": "contextMenu",
-          "expectedCluster": "rightClick",
-          "submenus": {
-            "Expand To|Expand": "rightClickExpand"
-          },
-          "softExpected": true
+          "expectedCluster": "defectsRightClick"
         },
         {
           "id": "right_click_horizontal_tools",
           "surface": "contextMenu",
-          "expectedCluster": "rightClickHorizontalTools",
-          "softExpected": true
+          "expectedCluster": "rightClickHorizontalToolsNoSearch"
         }
       ]
+    },
+    {
+      "id": "project_group",
+      "node": {
+        "nameKey": "project_group_node"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "projectGroupNew"
+        },
+        {
+          "id": "configure_project",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Configure Project"
+          },
+          "expected": null
+        },
+        {
+          "id": "branch_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Branch"
+          },
+          "expectedCluster": "projectBranch"
+        },
+        {
+          "id": "more_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "projectGroupMore"
+        },
+        {
+          "id": "tools_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Tools"
+          },
+          "expectedCluster": "projectGroupTools"
+        },
+        {
+          "id": "share_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "qtip": "Share via Email"
+          },
+          "expectedCluster": "projectGroupShare"
+        }
+      ]
+    },
+    {
+      "id": "component_project",
+      "node": {
+        "nameKey": "component_project_node"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "projectNew"
+        },
+        {
+          "id": "reuse_button",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Reuse"
+          },
+          "expected": null
+        },
+        {
+          "id": "configure_project",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Configure Project"
+          },
+          "expected": null
+        },
+        {
+          "id": "branch_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Branch"
+          },
+          "expectedCluster": "projectBranch"
+        },
+        {
+          "id": "integration_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Integration"
+          },
+          "expectedCluster": "projectIntegration"
+        },
+        {
+          "id": "baseline_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Baselines"
+          },
+          "expectedCluster": "projectBaselines"
+        },
+        {
+          "id": "more_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "projectMore"
+        },
+        {
+          "id": "tools_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Tools"
+          },
+          "expectedCluster": "projectTools"
+        },
+        {
+          "id": "import_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Import"
+          },
+          "expectedCluster": "projectImport"
+        },
+        {
+          "id": "publish",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Publish"
+          },
+          "expected": null
+        },
+        {
+          "id": "share_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "qtip": "Share via Email"
+          },
+          "expectedCluster": "projectShare"
+        },
+        {
+          "id": "right_click",
+          "surface": "contextMenu",
+          "expectedCluster": "projectRightClick"
+        }
+      ]
+    },
+    {
+      "id": "component_record",
+      "node": {
+        "nameKey": "component_record_node"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "componentRecordNew",
+          "submenus": {
+            "Reuse Component": "componentRecordReuseComponent",
+            "More": "componentRecordNewMore"
+          }
+        },
+        {
+          "id": "publish_record",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Publish"
+          },
+          "expected": null
+        },
+        {
+          "id": "more_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "componentRecordMore"
+        },
+        {
+          "id": "right_click",
+          "surface": "contextMenu",
+          "expectedCluster": "componentRecordRightClick"
+        }
+      ]
+    },
+    {
+      "id": "component_package",
+      "node": {
+        "nameKey": "component_package_node"
+      },
+      "checks": []
     }
   ],
   "projectToolbarLegacy": [

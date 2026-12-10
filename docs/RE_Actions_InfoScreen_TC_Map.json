@@ -1,20 +1,23 @@
 {
   "source": "Test Case Details_09-Dec-2026 05-43-43.docx",
-  "validation": "Validated against accessibilityExpectedMenus.json contexts/clusters, accessibility.spec.js, accessibilitySetup.js, RepositoryExpPage methods, DetailEditorPage, phaseSteps/e2e, TreeNavigator, auth.setup (sysadmin only).",
+  "validation": "Validated against accessibilityExpectedMenus.json contexts/clusters, accessibility.spec.js, accessibilityActions.js, RepositoryExpPage methods, DetailEditorPage, phaseSteps/e2e, TreeNavigator, auth.setup (sysadmin only).",
   "tc_count": 164,
   "coverage_counts": {
-    "Not Covered": 88,
-    "Partial": 76
+    "Covered": 0,
+    "Partial": 76,
+    "Not Covered": 88
   },
-  "weighted_avg_covered_pct": 22.3,
+  "weighted_avg_covered_pct": 22.6,
   "inventory": {
     "accessibility_contexts": [
+      "component_project",
       "defects",
       "folder",
       "groups",
       "oneview_document",
       "package",
       "project",
+      "project_group",
       "quality_assurance",
       "system_package"
     ],
@@ -135,6 +138,27 @@
         "tab_document_view",
         "tab_more_options",
         "tab_traceability_diagram"
+      ],
+      "project_group": [
+        "new_menu",
+        "configure_project",
+        "branch_menu",
+        "more_menu",
+        "tools_menu",
+        "share_menu"
+      ],
+      "component_project": [
+        "new_menu",
+        "reuse_button",
+        "configure_project",
+        "branch_menu",
+        "integration_menu",
+        "baseline_menu",
+        "more_menu",
+        "tools_menu",
+        "import_menu",
+        "publish",
+        "share_menu"
       ]
     },
     "wizard_methods": [
@@ -169,6 +193,9 @@
       "find-within helpers",
       "preferences/display options helpers",
       "role storageStates (viewer/team member/external)"
+    ],
+    "missing": [
+      "System Folder dedicated context (waived for TC-210080 — same as Folder)"
     ]
   },
   "tcs": [
@@ -218,14 +245,16 @@
       "strategy": "A_menu_data",
       "wave": "Wave 1",
       "coverage": "Partial",
-      "covered_pct": 60,
+      "covered_pct": 85,
       "evidence": [
-        "contexts: project, package, folder, oneview_document, groups, system_package, defects, quality_assurance",
+        "contexts: project, project_group, component_project, package, folder, oneview_document, groups, system_package, defects, quality_assurance",
         "tests/repository-explorer/accessibility.spec.js",
-        "helpers/repository-explorer/accessibilitySetup.js"
+        "helpers/repository-explorer/accessibilityActions.js",
+        "pages/repository-explorer/RepositoryExpPage.js#createProjectGroup",
+        "pages/repository-explorer/RepositoryExpPage.js#createComponentCatalogProject"
       ],
-      "gap": "Missing Component Project, Project Group, System Folder; Info panel action lists not 1:1 with TC-210080 text",
-      "rationale": "TC-210080 is the master Info Screen checklist. Framework runs toolbar/menu checks for project + several artifact nodes created in accessibility setup. Gaps: Component/Catalog Project, Project Group, System Folder, and exact New/More/Baselines/Branch lists from the TC prose are not formally tagged to this TC ID."
+      "gap": "System Folder waived (same as Folder). Exact TC prose 1:1 tagging for every New/More/Baselines line still partial; Component Publish softExpected until hardened.",
+      "rationale": "TC-210080 Info Screen availability now covers Project, Project Group, Component Project, Mind Map package, Ideas, OneView, Folder, Group, QA, Defects via accessibilityActions select({ create }) + verify. System Folder out of scope (treated as Folder)."
     },
     {
       "id": "TC-210082",
@@ -242,7 +271,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-210083",
@@ -259,7 +288,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-210081",
@@ -276,7 +305,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-210006",
@@ -368,7 +397,7 @@
         "context:groups/edit_button"
       ],
       "gap": "Edit trigger visibility only; edit outcome not asserted",
-      "rationale": "`groups.edit_button` checks Edit is visible. TC wording \u201cverify Edit action\u201d is only partially covered (presence, not successful edit)."
+      "rationale": "`groups.edit_button` checks Edit is visible. TC wording “verify Edit action” is only partially covered (presence, not successful edit)."
     },
     {
       "id": "TC-210303",
@@ -449,7 +478,7 @@
       "coverage": "Partial",
       "covered_pct": 35,
       "evidence": [
-        "context:groups/more_menu \u2192 folderMore includes Delete"
+        "context:groups/more_menu → folderMore includes Delete"
       ],
       "gap": "Delete appears in More expected list; delete outcome not executed",
       "rationale": "More menu cluster includes Delete for group-like more menu. No test deletes a group and verifies removal."
@@ -470,7 +499,7 @@
         "contexts: system_package/defects new_menu"
       ],
       "gap": "Label on system package New menu only; package Bulk Add outcome not covered",
-      "rationale": "\u201cAdd Records in Bulk\u201d is expected under system package New. Package-record Bulk Add action/outcome for this TC is not a dedicated check."
+      "rationale": "“Add Records in Bulk” is expected under system package New. Package-record Bulk Add action/outcome for this TC is not a dedicated check."
     },
     {
       "id": "TC-210115",
@@ -536,11 +565,11 @@
       "covered_pct": 55,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createGroupUnderPackage",
-        "helpers/repository-explorer/accessibilitySetup.js",
+        "helpers/repository-explorer/accessibilityActions.js",
         "cluster:systemPackageNewMore includes Group"
       ],
-      "gap": "Group creation under Ideas works; generic package New\u2192Group menu matrix not fully asserted",
-      "rationale": "Setup creates a Group under Ideas via `createGroupUnderPackage`. System package New>More includes Group. Dedicated \u201cNew Group on package record\u201d menu assertion for arbitrary packages is incomplete."
+      "gap": "Group creation under Ideas works; generic package New→Group menu matrix not fully asserted",
+      "rationale": "Setup creates a Group under Ideas via `createGroupUnderPackage`. System package New>More includes Group. Dedicated “New Group on package record” menu assertion for arbitrary packages is incomplete."
     },
     {
       "id": "TC-518765",
@@ -571,7 +600,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Add to Collection"
       ],
       "gap": "Only asserts \"Add to Collection\" is listed under More; action outcome not executed",
@@ -589,7 +618,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Change Record Type"
       ],
       "gap": "Only asserts \"Change Record Type\" is listed under More; action outcome not executed",
@@ -607,7 +636,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Check In / Out"
       ],
       "gap": "Only asserts \"Check In / Out\" is listed under More; action outcome not executed",
@@ -625,7 +654,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Derive Artifacts"
       ],
       "gap": "Only asserts \"Derive Artifacts\" is listed under More; action outcome not executed",
@@ -643,7 +672,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Follow"
       ],
       "gap": "Only asserts \"Follow\" is listed under More; action outcome not executed",
@@ -664,7 +693,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-278879",
@@ -678,7 +707,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Move To"
       ],
       "gap": "Only asserts \"Move To\" is listed under More; action outcome not executed",
@@ -696,7 +725,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Promote to Library"
       ],
       "gap": "Only asserts \"Promote to Library\" is listed under More; action outcome not executed",
@@ -714,7 +743,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Tag this record"
       ],
       "gap": "Only asserts \"Tag this record\" is listed under More; action outcome not executed",
@@ -732,7 +761,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Delete"
       ],
       "gap": "Only asserts \"Delete\" is listed under More; action outcome not executed",
@@ -750,7 +779,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Lock"
       ],
       "gap": "Only asserts \"Lock\" is listed under More; action outcome not executed",
@@ -768,7 +797,7 @@
       "coverage": "Not Covered",
       "covered_pct": 10,
       "evidence": [
-        "helpers/repository-explorer/accessibilitySetup.js",
+        "helpers/repository-explorer/accessibilityActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js"
       ],
       "gap": "Happy-path creates exist; boundary conditions not asserted",
@@ -852,7 +881,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:package/more_menu \u2192 recordMoreBase",
+        "context:package/more_menu → recordMoreBase",
         "expected label: Lock"
       ],
       "gap": "Only asserts \"Lock\" is listed under More; action outcome not executed",
@@ -937,7 +966,7 @@
         "project.reuse_button; systemPackageNewMore Reuse Records"
       ],
       "gap": "No empty-package negative Reuse visibility check",
-      "rationale": "Reuse visibility is checked on project toolbar / some New>More lists. Empty-package \u201cReuse hidden\u201d negative case is not automated."
+      "rationale": "Reuse visibility is checked on project toolbar / some New>More lists. Empty-package “Reuse hidden” negative case is not automated."
     },
     {
       "id": "TC-210122",
@@ -986,7 +1015,7 @@
       "coverage": "Partial",
       "covered_pct": 45,
       "evidence": [
-        "context:project/baseline_menu \u2192 projectBaselines"
+        "context:project/baseline_menu → projectBaselines"
       ],
       "gap": "Menu label only; compare wizard not executed",
       "rationale": "`project.baseline_menu` expects \"Compare Project Baselines\". Opening/completing compare is not automated."
@@ -1003,7 +1032,7 @@
       "coverage": "Partial",
       "covered_pct": 45,
       "evidence": [
-        "context:project/baseline_menu \u2192 projectBaselines"
+        "context:project/baseline_menu → projectBaselines"
       ],
       "gap": "Menu label only; create baseline outcome not executed",
       "rationale": "Create Baseline label is expected under Baselines. Wizard/outcome not automated."
@@ -1020,7 +1049,7 @@
       "coverage": "Partial",
       "covered_pct": 45,
       "evidence": [
-        "context:project/baseline_menu \u2192 projectBaselines"
+        "context:project/baseline_menu → projectBaselines"
       ],
       "gap": "Menu label only; list UI not verified",
       "rationale": "Open Baseline List label is expected. Baseline list contents/UI not asserted."
@@ -1037,7 +1066,7 @@
       "coverage": "Partial",
       "covered_pct": 45,
       "evidence": [
-        "context:project/branch_menu \u2192 projectBranch"
+        "context:project/branch_menu → projectBranch"
       ],
       "gap": "Branch menu labels only; branch create not executed",
       "rationale": "`project.branch_menu` expects Create Branch / Compare / Open Branch Diagram. No branch creation outcome."
@@ -1071,7 +1100,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:project/more_menu \u2192 projectMore includes Delete"
+        "context:project/more_menu → projectMore includes Delete"
       ],
       "gap": "Delete label under More; delete project outcome not executed",
       "rationale": "projectMore includes Delete. No test deletes a project and verifies recycle/removal."
@@ -1088,7 +1117,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:project/more_menu \u2192 projectMore includes Recycle Bin"
+        "context:project/more_menu → projectMore includes Recycle Bin"
       ],
       "gap": "Recycle Bin label only",
       "rationale": "Recycle Bin is in project More expected list; opening/using Recycle Bin is not automated."
@@ -1105,7 +1134,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:project/more_menu \u2192 projectMore includes Rename"
+        "context:project/more_menu → projectMore includes Rename"
       ],
       "gap": "Rename label only; rename outcome not executed",
       "rationale": "Rename is listed under project More. No rename + tree caption assert."
@@ -1122,7 +1151,7 @@
       "coverage": "Partial",
       "covered_pct": 40,
       "evidence": [
-        "context:project/more_menu \u2192 projectMore includes Reorganize Projects"
+        "context:project/more_menu → projectMore includes Reorganize Projects"
       ],
       "gap": "Menu label only",
       "rationale": "Reorganize Projects label checked; reorganize UI not exercised."
@@ -1139,9 +1168,9 @@
       "coverage": "Partial",
       "covered_pct": 25,
       "evidence": [
-        "context:project/more_menu \u2192 projectMore includes Reuse Explorer"
+        "context:project/more_menu → projectMore includes Reuse Explorer"
       ],
-      "gap": "TC says Reuse Records Manager; cluster has Reuse Explorer \u2014 label mismatch / outcome missing",
+      "gap": "TC says Reuse Records Manager; cluster has Reuse Explorer — label mismatch / outcome missing",
       "rationale": "projectMore expects \"Reuse Explorer\". TC title uses Reuse Records Manager. Presence is only approximate; action outcome not covered."
     },
     {
@@ -1173,11 +1202,13 @@
       "strategy": "D_create_edit",
       "wave": "Wave 3",
       "coverage": "Partial",
-      "covered_pct": 35,
+      "covered_pct": 50,
       "evidence": [
-        "context:project/new_menu \u2192 projectNew includes Component / Catalog Project"
+        "context:project/new_menu → projectNew includes Component / Catalog Project",
+        "helpers/repository-explorer/accessibilityActions.js",
+        "pages/repository-explorer/RepositoryExpPage.js#createComponentCatalogProject|createProjectGroup"
       ],
-      "gap": "Menu label only; create Component Project outcome not automated",
+      "gap": "Component Project create + toolbar availability covered; full privilege matrix incomplete",
       "rationale": "New menu expected list includes Component / Catalog Project. No wizard completion for it."
     },
     {
@@ -1210,7 +1241,7 @@
       "covered_pct": 65,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createNewFolder",
-        "helpers/repository-explorer/accessibilitySetup.js",
+        "helpers/repository-explorer/accessibilityActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js",
         "helpers/repository-explorer/phaseSteps.js",
         "projectNew includes Folder"
@@ -1231,7 +1262,7 @@
       "covered_pct": 65,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createNewFolder",
-        "helpers/repository-explorer/accessibilitySetup.js",
+        "helpers/repository-explorer/accessibilityActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js",
         "helpers/repository-explorer/phaseSteps.js",
         "projectNew includes Folder"
@@ -1269,11 +1300,11 @@
       "covered_pct": 65,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createOneViewDocument",
-        "helpers/repository-explorer/accessibilitySetup.js",
+        "helpers/repository-explorer/accessibilityActions.js",
         "projectNew includes OneView Document"
       ],
       "gap": "OneView create happy path exists; placement/role variants incomplete",
-      "rationale": "accessibilitySetup creates OneView; project New list includes OneView Document. Placement-above-System-Packages and non-admin checks are gaps."
+      "rationale": "accessibilityActions creates OneView; project New list includes OneView Document. Placement-above-System-Packages and non-admin checks are gaps."
     },
     {
       "id": "TC-278391",
@@ -1288,11 +1319,11 @@
       "covered_pct": 65,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createOneViewDocument",
-        "helpers/repository-explorer/accessibilitySetup.js",
+        "helpers/repository-explorer/accessibilityActions.js",
         "projectNew includes OneView Document"
       ],
       "gap": "OneView create happy path exists; placement/role variants incomplete",
-      "rationale": "accessibilitySetup creates OneView; project New list includes OneView Document. Placement-above-System-Packages and non-admin checks are gaps."
+      "rationale": "accessibilityActions creates OneView; project New list includes OneView Document. Placement-above-System-Packages and non-admin checks are gaps."
     },
     {
       "id": "TC-210291",
@@ -1306,7 +1337,7 @@
       "coverage": "Partial",
       "covered_pct": 70,
       "evidence": [
-        "context:project/new_menu \u2192 projectNew",
+        "context:project/new_menu → projectNew",
         "tests/repository-explorer/accessibility.spec.js"
       ],
       "gap": "Expected New options checked for sysadmin; privilege variants missing",
@@ -1343,7 +1374,7 @@
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createSingleRecordPackage",
         "pages/repository-explorer/RepositoryExpPage.js#createMultipleRecordPackage",
-        "helpers/repository-explorer/accessibilitySetup.js",
+        "helpers/repository-explorer/accessibilityActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js",
         "context:project/new_menu"
       ],
@@ -1364,7 +1395,7 @@
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createSingleRecordPackage",
         "pages/repository-explorer/RepositoryExpPage.js#createMultipleRecordPackage",
-        "helpers/repository-explorer/accessibilitySetup.js",
+        "helpers/repository-explorer/accessibilityActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js",
         "context:project/new_menu"
       ],
@@ -1386,7 +1417,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-210089",
@@ -1403,7 +1434,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-210088",
@@ -1490,12 +1521,14 @@
       "strategy": "D_create_edit",
       "wave": "Wave 3",
       "coverage": "Partial",
-      "covered_pct": 40,
+      "covered_pct": 55,
       "evidence": [
         "NEW_MENU_ACTIONS Project Group opens wizard",
-        "projectNew includes Project Group"
+        "projectNew includes Project Group",
+        "helpers/repository-explorer/accessibilityActions.js",
+        "pages/repository-explorer/RepositoryExpPage.js#createComponentCatalogProject|createProjectGroup"
       ],
-      "gap": "Wizard open/close only; create Project Group outcome not completed",
+      "gap": "Project Group create + toolbar availability covered; full privilege/placement matrix incomplete",
       "rationale": "e2e new-menu opens Create Project Group Wizard and exits. Full create + tree verification missing. No Project Group accessibility context."
     },
     {
@@ -1510,7 +1543,9 @@
       "coverage": "Partial",
       "covered_pct": 35,
       "evidence": [
-        "context:project/new_menu \u2192 projectNew includes Component / Catalog Project"
+        "context:project/new_menu → projectNew includes Component / Catalog Project",
+        "helpers/repository-explorer/accessibilityActions.js",
+        "pages/repository-explorer/RepositoryExpPage.js#createComponentCatalogProject|createProjectGroup"
       ],
       "gap": "Menu label only; create Component Project outcome not automated",
       "rationale": "New menu expected list includes Component / Catalog Project. No wizard completion for it."
@@ -1546,7 +1581,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-210309",
@@ -1561,7 +1596,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-210312",
@@ -1729,7 +1764,7 @@
         "context:system_package (no Configure trigger in checks)"
       ],
       "gap": "Indirect: Configure not listed on system_package checks; not an explicit negative assert",
-      "rationale": "system_package context checks New/Review/Edit/More/tabs/right-click \u2014 no Configure control. That loosely matches \u201cno configure\u201d, but there is no explicit assertion that Configure is absent."
+      "rationale": "system_package context checks New/Review/Edit/More/tabs/right-click — no Configure control. That loosely matches “no configure”, but there is no explicit assertion that Configure is absent."
     },
     {
       "id": "TC-210421",
@@ -1746,7 +1781,7 @@
         "cluster: projectBaselines (toolbar menu only)"
       ],
       "gap": "No Repository opened in baseline mode; only Baselines toolbar menu labels are checked",
-      "rationale": "Accessibility `project.baseline_menu` asserts Create/Compare/Open Baseline List labels. TC needs full node action matrix while RE is in baseline mode \u2014 not implemented."
+      "rationale": "Accessibility `project.baseline_menu` asserts Create/Compare/Open Baseline List labels. TC needs full node action matrix while RE is in baseline mode — not implemented."
     },
     {
       "id": "TC-210428",
@@ -1792,7 +1827,7 @@
       "evidence": [
         "pages/repository-explorer/TreeNavigator.js"
       ],
-      "gap": "TreeNavigator has click/right-click only \u2014 no drag-drop",
+      "gap": "TreeNavigator has click/right-click only — no drag-drop",
       "rationale": "TreeNavigator supports select/rightClickNode only. Move via drag-and-drop is unimplemented."
     },
     {
@@ -1900,7 +1935,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-210434",
@@ -2011,7 +2046,7 @@
         "cluster:rightClick"
       ],
       "gap": "No generic Record context; QA/Defects used as proxies only",
-      "rationale": "Right-click is asserted on QA and Defects nodes, not on an arbitrary created record under a package. TC for \u201cRecord\u201d is only partially approximated."
+      "rationale": "Right-click is asserted on QA and Defects nodes, not on an arbitrary created record under a package. TC for “Record” is only partially approximated."
     },
     {
       "id": "TC-210431",
@@ -2092,7 +2127,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-281898",
@@ -2127,7 +2162,7 @@
         "contexts:* right_click_horizontal_tools (softExpected)"
       ],
       "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
-      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior — none implemented."
     },
     {
       "id": "TC-281896",
@@ -2145,7 +2180,7 @@
         "contexts:* right_click_horizontal_tools (softExpected)"
       ],
       "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
-      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior — none implemented."
     },
     {
       "id": "TC-281894",
@@ -2163,7 +2198,7 @@
         "contexts:* right_click_horizontal_tools (softExpected)"
       ],
       "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
-      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior — none implemented."
     },
     {
       "id": "TC-281884",
@@ -2214,7 +2249,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281917",
@@ -2231,7 +2266,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281916",
@@ -2248,7 +2283,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-282018",
@@ -2265,7 +2300,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-282019",
@@ -2282,7 +2317,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281887",
@@ -2334,7 +2369,7 @@
         "contexts:* right_click_horizontal_tools (softExpected)"
       ],
       "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
-      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior — none implemented."
     },
     {
       "id": "TC-281874",
@@ -2352,7 +2387,7 @@
         "contexts:* right_click_horizontal_tools (softExpected)"
       ],
       "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
-      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior — none implemented."
     },
     {
       "id": "TC-281873",
@@ -2370,7 +2405,7 @@
         "contexts:* right_click_horizontal_tools (softExpected)"
       ],
       "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
-      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior — none implemented."
     },
     {
       "id": "TC-281875",
@@ -2402,7 +2437,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-281878",
@@ -2417,7 +2452,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-281877",
@@ -2449,7 +2484,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-281900",
@@ -2466,7 +2501,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-281901",
@@ -2483,7 +2518,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-281902",
@@ -2500,7 +2535,7 @@
         "tests/repository-explorer/auth.setup.js"
       ],
       "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
-      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` → `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
     },
     {
       "id": "TC-210422",
@@ -2535,7 +2570,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-282013",
@@ -2552,7 +2587,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281927",
@@ -2569,7 +2604,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
-      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences — not implemented."
     },
     {
       "id": "TC-281929",
@@ -2586,7 +2621,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-464570",
@@ -2603,7 +2638,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-210424",
@@ -2620,7 +2655,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
-      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences — not implemented."
     },
     {
       "id": "TC-281930",
@@ -2637,7 +2672,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
-      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences — not implemented."
     },
     {
       "id": "TC-210423",
@@ -2654,7 +2689,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
-      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences — not implemented."
     },
     {
       "id": "TC-281931",
@@ -2671,7 +2706,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
-      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences — not implemented."
     },
     {
       "id": "TC-281951",
@@ -2688,7 +2723,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281954",
@@ -2705,7 +2740,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281949",
@@ -2756,7 +2791,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281953",
@@ -2773,7 +2808,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281957",
@@ -2790,7 +2825,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281955",
@@ -2807,7 +2842,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281956",
@@ -2824,7 +2859,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281939",
@@ -2841,7 +2876,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
-      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences — not implemented."
     },
     {
       "id": "TC-281940",
@@ -2858,7 +2893,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281943",
@@ -2910,7 +2945,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281946",
@@ -2927,7 +2962,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281947",
@@ -2944,7 +2979,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281944",
@@ -2961,7 +2996,7 @@
         "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
       ],
       "gap": "Dedicated search.spec / SearchPage missing for this behavior",
-      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+      "rationale": "Only a locate-by-name helper exists. This TC’s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
     },
     {
       "id": "TC-281921",
