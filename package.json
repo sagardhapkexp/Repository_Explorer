@@ -1,0 +1,24 @@
+{
+  "name": "topteam-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright suites for TopTeam: Repository Explorer and Configure Link Type Fields",
+  "scripts": {
+    "test": "npx playwright test --project=repository-explorer",
+    "test:repository-explorer": "npx playwright test --project=repository-explorer",
+    "test:repository-explorer:headed": "npx playwright test --project=repository-explorer --headed",
+    "test:e2e": "npx playwright test e2e.spec.js --project=repository-explorer --headed",
+    "test:new-menu": "npx playwright test new-menu --project=repository-explorer --headed",
+    "test:accessibility": "npx playwright test accessibility.spec.js --project=repository-explorer --headed",
+    "test:wizards": "npx playwright test complete-all-wizards.spec.js --project=repository-explorer --headed",
+    "test:link-type": "npx playwright test --project=link-type",
+    "test:link-type:slow": "npx playwright test --config=playwright.slow.config.js",
+    "test:slow:list": "npx playwright test --config=playwright.slow.config.js list-allowed-values",
+    "test:slow:allocate": "npx playwright test --config=playwright.slow.config.js allocate-",
+    "report": "npx playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.0",
+    "dotenv": "^16.4.5"
+  }
+}

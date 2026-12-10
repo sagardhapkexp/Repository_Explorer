@@ -1,0 +1,31 @@
+{
+  "expected_title": "TopTeam",
+  "project_to_select": "Kitchen-Sink",
+  "project_name": "E2E_Project_001",
+  "project_description": "E2E test project description",
+  "project_code": "PC_001",
+  "package_name": "User Stories",
+  "user_story_name_full": "UserStory_E2E_001",
+  "user_story_text": "As a user, I want to be able to create a project so that I can manage my work.",
+  "acceptance_criteria": "1. Project is created.\n2. Success message is shown.",
+  "story_points": "5",
+  "opportunity_value": "High",
+  "urgency": "Medium",
+  "business_value": "100",
+  "notes": "Automated test note.",
+  "test_case_name": "Test Case E2E",
+  "new_menu_options": [
+    "Package",
+    "Folder",
+    "Clone Project",
+    "Project",
+    "Project Group"
+  ],
+  "system_package_node": "Ideas",
+  "package_node": "SysML Diagrams",
+  "folder_node": "",
+  "quality_assurance_node": "Quality Assurance",
+  "oneview_document_node": "",
+  "defects_node": "Defects",
+  "groups_node": ""
+}

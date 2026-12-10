@@ -1,0 +1,1168 @@
+{
+  "clusters": {
+    "share": [
+      "Share Link",
+      "Get Permalink",
+      "Generate Report",
+      "Export to ReqIF",
+      "Print"
+    ],
+    "groupsShare": [
+      "Share Link",
+      "Get Permalink",
+      "Generate Report",
+      "Print"
+    ],
+    "printCustomize": [
+      "Editor Mode",
+      "Customize Screen",
+      "Update Record Hyperlinks Wizard"
+    ],
+    "editorMode": [
+      "Always in Edit",
+      "Always in Browse"
+    ],
+    "recordMoreBase": [
+      "Lock",
+      "Check In / Out",
+      "Delete",
+      "Move To",
+      "Promote to Library",
+      "Add to Collection",
+      "Tag this record",
+      "Change Record Type",
+      "Follow",
+      "Derive Artifacts"
+    ],
+    "diagramPackageMore": [
+      "Lock",
+      "Check In / Out",
+      "Other Topic",
+      "Move To",
+      "Promote to Library",
+      "Add to Collection",
+      "Tag this record",
+      "Change Record Type",
+      "Follow",
+      "Derive Artifacts"
+    ],
+    "folderMore": [
+      "Lock",
+      "Check In / Out",
+      "Delete",
+      "Move To",
+      "Promote to Library",
+      "Add to Collection",
+      "Tag this record",
+      "Send for Review",
+      "Follow"
+    ],
+    "groupsMore": [
+      "Lock",
+      "Check In / Out",
+      "Delete",
+      "Move To",
+      "Promote to Library",
+      "Add to Collection",
+      "Tag this record",
+      "Send for Review",
+      "Follow"
+    ],
+    "qaMore": [
+      "Lock",
+      "Check In / Out",
+      "Delete",
+      "Add to Collection",
+      "Tag this record",
+      "Send for Review",
+      "Change Record Type",
+      "Follow",
+      "Derive Artifacts"
+    ],
+    "oneviewMore": [
+      "Lock",
+      "Delete",
+      "Move To",
+      "Add to Collection",
+      "Tag this record",
+      "Send For Review",
+      "Change Record Type",
+      "Follow",
+      "Derive Artifacts"
+    ],
+    "checkOut": [
+      "Check Out"
+    ],
+    "review": [
+      "Send For Review",
+      "Review History"
+    ],
+    "importWordExcel": [
+      "Import from Word",
+      "Import from Excel"
+    ],
+    "rightClick": [
+      "Delete",
+      "Copy",
+      "Expand To",
+      "Refresh Child Records"
+    ],
+    "diagramRightClick": [
+      "Delete",
+      "Configure Package",
+      "Copy",
+      "Expand",
+      "Refresh Child Records"
+    ],
+    "rightClickExpand": [
+      "1X",
+      "2X",
+      "3X",
+      "Expand All",
+      "Collapse All"
+    ],
+    "diagramRightClickExpand": [
+      "1",
+      "2",
+      "3",
+      "Expand All",
+      "Collapse All"
+    ],
+    "rightClickHorizontalTools": [
+      "Move up",
+      "Move Down",
+      "Move To",
+      "Arrange Records Alphabetically",
+      "Search within this hierarchy"
+    ],
+    "diagramRightClickHorizontalTools": [
+      "Move up",
+      "Move Down",
+      "Move",
+      "Other Topic",
+      "Arrange Records Alphabetically",
+      "Search within this hierarchy"
+    ],
+    "tabMoreOptions": [
+      "Kanban Board",
+      "Focused View",
+      "Multi-Level Traceability Report",
+      "Explore 360"
+    ],
+    "defectsTabMoreOptions": [
+      "Kanban Board",
+      "Multi-Level Traceability Report",
+      "Explore 360"
+    ],
+    "systemPackageNew": [
+      "Idea",
+      "Add Records in Bulk",
+      "More"
+    ],
+    "systemPackageNewMore": [
+      "Group",
+      "Text",
+      "Reuse Records"
+    ],
+    "diagramPackageNew": [
+      "Mind Map",
+      "Mind Map Template",
+      "Clone Package",
+      "More"
+    ],
+    "diagramPackageNewMore": [
+      "Group",
+      "Text",
+      "Reuse Record"
+    ],
+    "projectNew": [
+      "Package",
+      "OneView Document",
+      "Folder",
+      "Clone Project",
+      "Project",
+      "Component / Catalog Project",
+      "Project Group"
+    ],
+    "projectBranch": [
+      "Create Branch",
+      "Compare and Merge Branches",
+      "Open Branch Diagram"
+    ],
+    "projectIntegration": [
+      "Synchronize with Jira",
+      "Synchronize with Azure DevOps",
+      "Synchronize with OpenText AQM"
+    ],
+    "projectBaselines": [
+      "Create Baseline",
+      "Compare Project Baselines",
+      "Open Baseline List"
+    ],
+    "projectMore": [
+      "Rename",
+      "Reorganize Projects",
+      "Reuse Explorer",
+      "Delete",
+      "Recycle Bin",
+      "Recover Archived Projects"
+    ],
+    "projectMoreLegacy": [
+      "Rename",
+      "Reorganize Projects",
+      "Reuse Explorer",
+      "Delete",
+      "Recycle Bin"
+    ],
+    "projectTools": [
+      "Update Record Hyperlinks Wizard",
+      "Spell Check Wizard",
+      "Find & Replace Text in Records",
+      "Audit Log Viewer"
+    ],
+    "projectImport": [
+      "Import from Word Document",
+      "Import from Excel",
+      "Import from ReqIF"
+    ],
+    "projectShare": [
+      "Share Link",
+      "Get Permalink",
+      "Export to ReqIF",
+      "Generate Report"
+    ],
+    "projectRightClick": [
+      "Switch Project",
+      "Configure Project",
+      "Reorganise Project",
+      "Delete Project",
+      "Expand To",
+      "Refresh Explorer"
+    ],
+    "folderNew": [
+      "Package",
+      "OneView Document",
+      "Clone Folder",
+      "More"
+    ],
+    "folderNewMore": [
+      "Folder",
+      "Reuse Records"
+    ],
+    "defectsNew": [
+      "Defect",
+      "Add Records in Bulk"
+    ],
+    "oneviewNew": [
+      "Package",
+      "Clone Oneview Document",
+      "More"
+    ],
+    "oneviewNewMore": [
+      "Group",
+      "Text",
+      "Reuse Records"
+    ]
+  },
+  "contexts": [
+    {
+      "id": "project",
+      "node": {
+        "nameKey": "project_to_select",
+        "defaultName": "Kitchen-Sink"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "projectNew"
+        },
+        {
+          "id": "reuse_button",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Reuse"
+          },
+          "expected": null
+        },
+        {
+          "id": "configure_project",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Configure Project"
+          },
+          "expected": null
+        },
+        {
+          "id": "branch_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Branch"
+          },
+          "expectedCluster": "projectBranch"
+        },
+        {
+          "id": "integration_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Integration"
+          },
+          "expectedCluster": "projectIntegration",
+          "softExpected": true
+        },
+        {
+          "id": "baseline_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Baselines"
+          },
+          "expectedCluster": "projectBaselines"
+        },
+        {
+          "id": "more_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "projectMore",
+          "softExpected": true
+        },
+        {
+          "id": "tools_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Tools"
+          },
+          "expectedCluster": "projectTools",
+          "softExpected": true
+        },
+        {
+          "id": "import_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "text": "Import"
+          },
+          "expectedCluster": "projectImport",
+          "softExpected": true
+        },
+        {
+          "id": "share_menu",
+          "surface": "projectToolbar",
+          "trigger": {
+            "qtip": "Share via Email"
+          },
+          "expectedCluster": "projectShare"
+        },
+        {
+          "id": "right_click",
+          "surface": "contextMenu",
+          "expectedCluster": "projectRightClick",
+          "softExpected": true
+        }
+      ]
+    },
+    {
+      "id": "package",
+      "node": {
+        "nameKey": "package_node",
+        "reviewTypeHint": "Package"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "diagramPackageNew",
+          "submenus": {
+            "More": "diagramPackageNewMore"
+          }
+        },
+        {
+          "id": "configure_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Configure"
+          },
+          "expected": null
+        },
+        {
+          "id": "review_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Review"
+          },
+          "expectedCluster": "review"
+        },
+        {
+          "id": "edit_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Edit"
+          },
+          "expected": null
+        },
+        {
+          "id": "more_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "diagramPackageMore",
+          "submenus": {
+            "Check In / Out": "checkOut"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "explore_360",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Explore 360"
+          },
+          "expected": null
+        },
+        {
+          "id": "print_customize",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Print current record, Customize record type screen"
+          },
+          "expectedCluster": "printCustomize",
+          "submenus": {
+            "Editor Mode": "editorMode"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "share_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Share Link, Copy Permalink"
+          },
+          "expectedCluster": "share",
+          "softExpected": true
+        },
+        {
+          "id": "open_in_new_window",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Open in New Window"
+          },
+          "expected": null
+        },
+        {
+          "id": "help_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Help"
+          },
+          "expected": null
+        },
+        {
+          "id": "right_click",
+          "surface": "contextMenu",
+          "expectedCluster": "diagramRightClick",
+          "submenus": {
+            "Expand To|Expand": "diagramRightClickExpand"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "right_click_horizontal_tools",
+          "surface": "contextMenu",
+          "expectedCluster": "diagramRightClickHorizontalTools",
+          "softExpected": true
+        }
+      ]
+    },
+    {
+      "id": "system_package",
+      "node": {
+        "nameKey": "system_package_node",
+        "defaultName": "Ideas",
+        "reviewTypeHint": "System Package"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "systemPackageNew",
+          "submenus": {
+            "More": "systemPackageNewMore"
+          }
+        },
+        {
+          "id": "review_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Review"
+          },
+          "expectedCluster": "review"
+        },
+        {
+          "id": "edit_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Edit"
+          },
+          "expected": null
+        },
+        {
+          "id": "more_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "recordMoreBase",
+          "submenus": {
+            "Check In / Out": "checkOut"
+          }
+        },
+        {
+          "id": "explore_360",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Explore 360"
+          },
+          "expected": null
+        },
+        {
+          "id": "print_customize",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Print current record, Customize record type screen"
+          },
+          "expectedCluster": "printCustomize",
+          "submenus": {
+            "Editor Mode": "editorMode"
+          }
+        },
+        {
+          "id": "import_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Import"
+          },
+          "expected": null
+        },
+        {
+          "id": "share_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Share Link, Copy Permalink"
+          },
+          "expectedCluster": "share"
+        },
+        {
+          "id": "open_in_new_window",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Open in New Window"
+          },
+          "expected": null
+        },
+        {
+          "id": "help_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Help"
+          },
+          "expected": null
+        },
+        {
+          "id": "tab_detail",
+          "surface": "tabView",
+          "trigger": {
+            "text": "Detail"
+          },
+          "expected": null,
+          "softExpected": true
+        },
+        {
+          "id": "tab_document_view",
+          "surface": "tabView",
+          "trigger": {
+            "text": "Document View"
+          },
+          "expected": null,
+          "softExpected": true
+        },
+        {
+          "id": "tab_traceability_diagram",
+          "surface": "tabView",
+          "trigger": {
+            "text": "Traceability Diagram"
+          },
+          "expected": null,
+          "softExpected": true
+        },
+        {
+          "id": "tab_more_options",
+          "surface": "tabView",
+          "trigger": {
+            "text": "More Options"
+          },
+          "expectedCluster": "tabMoreOptions",
+          "softExpected": true
+        },
+        {
+          "id": "right_click",
+          "surface": "contextMenu",
+          "expectedCluster": "rightClick",
+          "submenus": {
+            "Expand To|Expand": "rightClickExpand"
+          }
+        },
+        {
+          "id": "right_click_horizontal_tools",
+          "surface": "contextMenu",
+          "expectedCluster": "rightClickHorizontalTools",
+          "softExpected": true
+        }
+      ]
+    },
+    {
+      "id": "oneview_document",
+      "node": {
+        "nameKey": "oneview_document_node",
+        "reviewTypeHint": "OneView Document"
+      },
+      "checks": [
+        {
+          "id": "view_edit_oneview",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "View and Edit in OneView"
+          },
+          "expected": null
+        },
+        {
+          "id": "new_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "oneviewNew",
+          "submenus": {
+            "More": "oneviewNewMore"
+          }
+        },
+        {
+          "id": "edit_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Edit"
+          },
+          "expected": null
+        },
+        {
+          "id": "more_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "oneviewMore",
+          "submenus": {}
+        },
+        {
+          "id": "explore_360",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Explore 360"
+          },
+          "expected": null
+        },
+        {
+          "id": "print_customize",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Print current record, Customize record type screen"
+          },
+          "expectedCluster": "printCustomize",
+          "submenus": {
+            "Editor Mode": "editorMode"
+          }
+        },
+        {
+          "id": "import_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Import"
+          },
+          "expected": null
+        },
+        {
+          "id": "share_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Share Link, Copy Permalink"
+          },
+          "expectedCluster": "share",
+          "softExpected": true
+        },
+        {
+          "id": "open_in_new_window",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Open in New Window"
+          },
+          "expected": null
+        },
+        {
+          "id": "help_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Help"
+          },
+          "expected": null
+        },
+        {
+          "id": "right_click",
+          "surface": "contextMenu",
+          "expectedCluster": "rightClick",
+          "submenus": {
+            "Expand To|Expand": "rightClickExpand"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "right_click_horizontal_tools",
+          "surface": "contextMenu",
+          "expectedCluster": "rightClickHorizontalTools",
+          "softExpected": true
+        }
+      ]
+    },
+    {
+      "id": "folder",
+      "node": {
+        "nameKey": "folder_node",
+        "reviewTypeHint": "Folder"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "folderNew",
+          "submenus": {
+            "More": "folderNewMore"
+          }
+        },
+        {
+          "id": "edit_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Edit"
+          },
+          "expected": null
+        },
+        {
+          "id": "more_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "folderMore",
+          "submenus": {
+            "Check In / Out": "checkOut"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "explore_360",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Explore 360"
+          },
+          "expected": null
+        },
+        {
+          "id": "print_customize",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Print current record, Customize record type screen"
+          },
+          "expectedCluster": "printCustomize",
+          "submenus": {
+            "Editor Mode": "editorMode"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "import_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Import"
+          },
+          "expected": null
+        },
+        {
+          "id": "share_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Share Link, Copy Permalink"
+          },
+          "expectedCluster": "share",
+          "softExpected": true
+        },
+        {
+          "id": "open_in_new_window",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Open in New Window"
+          },
+          "expected": null
+        },
+        {
+          "id": "help_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Help"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "groups",
+      "node": {
+        "nameKey": "groups_node",
+        "reviewTypeHint": "Group"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expected": null
+        },
+        {
+          "id": "edit_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Edit"
+          },
+          "expected": null
+        },
+        {
+          "id": "more_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "groupsMore",
+          "submenus": {
+            "Check In / Out": "checkOut"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "explore_360",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Explore 360"
+          },
+          "expected": null
+        },
+        {
+          "id": "print_customize",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Print current record, Customize record type screen"
+          },
+          "expectedCluster": "printCustomize",
+          "submenus": {
+            "Editor Mode": "editorMode"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "share_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Share Link, Copy Permalink"
+          },
+          "expectedCluster": "groupsShare"
+        },
+        {
+          "id": "open_in_new_window",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Open in New Window"
+          },
+          "expected": null
+        },
+        {
+          "id": "help_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Help"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "quality_assurance",
+      "node": {
+        "nameKey": "quality_assurance_node",
+        "defaultName": "Quality Assurance",
+        "reviewTypeHint": "Quality Assurance"
+      },
+      "checks": [
+        {
+          "id": "edit_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Edit"
+          },
+          "expected": null
+        },
+        {
+          "id": "more_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "qaMore",
+          "submenus": {
+            "Check In / Out": "checkOut"
+          }
+        },
+        {
+          "id": "explore_360",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Explore 360"
+          },
+          "expected": null
+        },
+        {
+          "id": "print_customize",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Print current record, Customize record type screen"
+          },
+          "expectedCluster": "printCustomize",
+          "submenus": {
+            "Editor Mode": "editorMode"
+          }
+        },
+        {
+          "id": "share_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Share Link, Copy Permalink"
+          },
+          "expectedCluster": "share"
+        },
+        {
+          "id": "open_in_new_window",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Open in New Window"
+          },
+          "expected": null
+        },
+        {
+          "id": "help_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Help"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "defects",
+      "node": {
+        "nameKey": "defects_node",
+        "defaultName": "Defects",
+        "reviewTypeHint": "System Package"
+      },
+      "checks": [
+        {
+          "id": "new_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "New"
+          },
+          "expectedCluster": "defectsNew"
+        },
+        {
+          "id": "review_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Review"
+          },
+          "expectedCluster": "review"
+        },
+        {
+          "id": "edit_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Edit"
+          },
+          "expected": null
+        },
+        {
+          "id": "more_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "More"
+          },
+          "expectedCluster": "recordMoreBase",
+          "submenus": {
+            "Check In / Out": "checkOut"
+          }
+        },
+        {
+          "id": "explore_360",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Explore 360"
+          },
+          "expected": null
+        },
+        {
+          "id": "print_customize",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Print current record, Customize record type screen"
+          },
+          "expectedCluster": "printCustomize",
+          "submenus": {
+            "Editor Mode": "editorMode"
+          }
+        },
+        {
+          "id": "share_menu",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Share Link, Copy Permalink"
+          },
+          "expectedCluster": "share"
+        },
+        {
+          "id": "open_in_new_window",
+          "surface": "recordToolbar",
+          "trigger": {
+            "qtip": "Open in New Window"
+          },
+          "expected": null
+        },
+        {
+          "id": "help_button",
+          "surface": "recordToolbar",
+          "trigger": {
+            "text": "Help"
+          },
+          "expected": null
+        },
+        {
+          "id": "tab_detail",
+          "surface": "tabView",
+          "trigger": {
+            "text": "Detail"
+          },
+          "expected": null,
+          "softExpected": true
+        },
+        {
+          "id": "tab_document_view",
+          "surface": "tabView",
+          "trigger": {
+            "text": "Document View"
+          },
+          "expected": null,
+          "softExpected": true
+        },
+        {
+          "id": "tab_traceability_diagram",
+          "surface": "tabView",
+          "trigger": {
+            "text": "Traceability Diagram"
+          },
+          "expected": null,
+          "softExpected": true
+        },
+        {
+          "id": "tab_more_options",
+          "surface": "tabView",
+          "trigger": {
+            "text": "More Options"
+          },
+          "expectedCluster": "defectsTabMoreOptions",
+          "softExpected": true
+        },
+        {
+          "id": "right_click",
+          "surface": "contextMenu",
+          "expectedCluster": "rightClick",
+          "submenus": {
+            "Expand To|Expand": "rightClickExpand"
+          },
+          "softExpected": true
+        },
+        {
+          "id": "right_click_horizontal_tools",
+          "surface": "contextMenu",
+          "expectedCluster": "rightClickHorizontalTools",
+          "softExpected": true
+        }
+      ]
+    }
+  ],
+  "projectToolbarLegacy": [
+    {
+      "id": "new_menu",
+      "buttonProp": "newButton",
+      "methodName": "verifyNewMenuOptions",
+      "expectedCluster": "projectNew"
+    },
+    {
+      "id": "reuse_button",
+      "buttonProp": "reuseButton",
+      "methodName": "verifyReuseButtonVisible",
+      "expected": null
+    },
+    {
+      "id": "branch_menu",
+      "buttonProp": "branchButton",
+      "methodName": "verifyBranchMenuOptions",
+      "expectedCluster": "projectBranch"
+    },
+    {
+      "id": "integration_menu",
+      "buttonProp": "integrationButton",
+      "methodName": "verifyIntegrationMenuOptions",
+      "expectedCluster": "projectIntegration"
+    },
+    {
+      "id": "baseline_menu",
+      "buttonProp": "baselineButton",
+      "methodName": "verifyBaselineMenuOptions",
+      "expectedCluster": "projectBaselines"
+    },
+    {
+      "id": "more_menu",
+      "buttonProp": "moreButton",
+      "methodName": "verifyMoreMenuOptions",
+      "expectedCluster": "projectMoreLegacy"
+    }
+  ]
+}

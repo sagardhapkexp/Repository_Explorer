@@ -1,0 +1,3002 @@
+{
+  "source": "Test Case Details_09-Dec-2026 05-43-43.docx",
+  "validation": "Validated against accessibilityExpectedMenus.json contexts/clusters, accessibility.spec.js, accessibilitySetup.js, RepositoryExpPage methods, DetailEditorPage, phaseSteps/e2e, TreeNavigator, auth.setup (sysadmin only).",
+  "tc_count": 164,
+  "coverage_counts": {
+    "Not Covered": 88,
+    "Partial": 76
+  },
+  "weighted_avg_covered_pct": 22.3,
+  "inventory": {
+    "accessibility_contexts": [
+      "defects",
+      "folder",
+      "groups",
+      "oneview_document",
+      "package",
+      "project",
+      "quality_assurance",
+      "system_package"
+    ],
+    "context_checks": {
+      "project": [
+        "baseline_menu",
+        "branch_menu",
+        "configure_project",
+        "import_menu",
+        "integration_menu",
+        "more_menu",
+        "new_menu",
+        "reuse_button",
+        "share_menu",
+        "tools_menu"
+      ],
+      "system_package": [
+        "edit_button",
+        "explore_360",
+        "help_button",
+        "more_menu",
+        "new_menu",
+        "open_in_new_window",
+        "print_customize",
+        "review_menu",
+        "right_click",
+        "right_click_horizontal_tools",
+        "share_menu",
+        "tab_detail",
+        "tab_document_view",
+        "tab_more_options",
+        "tab_traceability_diagram"
+      ],
+      "package": [
+        "edit_button",
+        "explore_360",
+        "help_button",
+        "more_menu",
+        "new_menu",
+        "open_in_new_window",
+        "print_customize",
+        "review_menu",
+        "right_click",
+        "right_click_horizontal_tools",
+        "share_menu",
+        "tab_detail",
+        "tab_document_view",
+        "tab_more_options",
+        "tab_traceability_diagram"
+      ],
+      "folder": [
+        "edit_button",
+        "explore_360",
+        "help_button",
+        "import_menu",
+        "more_menu",
+        "new_menu",
+        "open_in_new_window",
+        "print_customize",
+        "right_click",
+        "right_click_horizontal_tools",
+        "share_menu"
+      ],
+      "quality_assurance": [
+        "edit_button",
+        "explore_360",
+        "help_button",
+        "more_menu",
+        "open_in_new_window",
+        "print_customize",
+        "right_click",
+        "right_click_horizontal_tools",
+        "share_menu"
+      ],
+      "oneview_document": [
+        "edit_button",
+        "explore_360",
+        "help_button",
+        "import_menu",
+        "more_menu",
+        "new_menu",
+        "open_in_new_window",
+        "print_customize",
+        "right_click",
+        "right_click_horizontal_tools",
+        "share_menu",
+        "view_edit_oneview"
+      ],
+      "defects": [
+        "edit_button",
+        "explore_360",
+        "help_button",
+        "more_menu",
+        "new_menu",
+        "open_in_new_window",
+        "print_customize",
+        "review_menu",
+        "right_click",
+        "right_click_horizontal_tools",
+        "share_menu",
+        "tab_detail",
+        "tab_document_view",
+        "tab_more_options",
+        "tab_traceability_diagram"
+      ],
+      "groups": [
+        "edit_button",
+        "explore_360",
+        "help_button",
+        "more_menu",
+        "new_menu",
+        "open_in_new_window",
+        "print_customize",
+        "right_click",
+        "right_click_horizontal_tools",
+        "share_menu",
+        "tab_detail",
+        "tab_document_view",
+        "tab_more_options",
+        "tab_traceability_diagram"
+      ]
+    },
+    "wizard_methods": [
+      "createProject",
+      "createSingleRecordPackage",
+      "createMultipleRecordPackage",
+      "createNewFolder",
+      "createOneViewDocument",
+      "createGroupUnderPackage",
+      "selectNewMenuOption",
+      "selectRecordNewMenuOption"
+    ],
+    "search_methods": [
+      "selectNodeViaSearch"
+    ],
+    "detail_methods": [
+      "navigateToPackage",
+      "createUserStory"
+    ],
+    "missing_capabilities": [
+      "Bulk Add outcome",
+      "Ctrl+F / Ctrl+Shift+F assertions",
+      "Detail Editor negative asserts for Project/Group",
+      "Package Properties assertions",
+      "Project Group / Component Project contexts",
+      "Quick Add assertions",
+      "SearchPage",
+      "System Folder dedicated context",
+      "baseline mode suite",
+      "delete/lock/rename/drag-drop outcome helpers",
+      "empty-package Reuse-hidden negative check",
+      "find-within helpers",
+      "preferences/display options helpers",
+      "role storageStates (viewer/team member/external)"
+    ]
+  },
+  "tcs": [
+    {
+      "id": "TC-210305",
+      "title": "Verify repository explorer will not show Detail Editor for Project record and Project Group record",
+      "feature": "Info Screen / Actions visibility",
+      "parent": "GROUP-210003",
+      "parent_title": "Info Screen",
+      "path_label": "TopTeam Web > Actions > Info Screen",
+      "strategy": "B_detail_editor",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/DetailEditorPage.js",
+        "tests/repository-explorer/e2e.spec.js"
+      ],
+      "gap": "No assert that Detail Editor is hidden for Project / Project Group",
+      "rationale": "`DetailEditorPage` only has navigateToPackage/createUserStory; e2e uses it to create a user story. Nothing selects Project/Project Group and asserts Detail Editor absence + Info panel presence."
+    },
+    {
+      "id": "TC-483449",
+      "title": "Verify that Detail Editor displays Package Proprties for the Packages belong to Oneview Document.",
+      "feature": "Info Screen / Actions visibility",
+      "parent": "GROUP-210003",
+      "parent_title": "Info Screen",
+      "path_label": "TopTeam Web > Actions > Info Screen",
+      "strategy": "B_detail_editor",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/DetailEditorPage.js",
+        "contexts: oneview_document"
+      ],
+      "gap": "No Package Properties field assertions for OneView package sections",
+      "rationale": "OneView node menus are checked in accessibility context `oneview_document`, but TC-483449 needs Package Properties content per section type (single/multi/structure/queried/permissions). No such assertions exist."
+    },
+    {
+      "id": "TC-210080",
+      "title": "Verify that Info Screen is available for following nodes",
+      "feature": "Info Screen / Actions visibility",
+      "parent": "GROUP-210003",
+      "parent_title": "Info Screen",
+      "path_label": "TopTeam Web > Actions > Info Screen",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 60,
+      "evidence": [
+        "contexts: project, package, folder, oneview_document, groups, system_package, defects, quality_assurance",
+        "tests/repository-explorer/accessibility.spec.js",
+        "helpers/repository-explorer/accessibilitySetup.js"
+      ],
+      "gap": "Missing Component Project, Project Group, System Folder; Info panel action lists not 1:1 with TC-210080 text",
+      "rationale": "TC-210080 is the master Info Screen checklist. Framework runs toolbar/menu checks for project + several artifact nodes created in accessibility setup. Gaps: Component/Catalog Project, Project Group, System Folder, and exact New/More/Baselines/Branch lists from the TC prose are not formally tagged to this TC ID."
+    },
+    {
+      "id": "TC-210082",
+      "title": "Verify the options available with info screen when External user logs in to TopTeam Web",
+      "feature": "Info Screen / Actions visibility",
+      "parent": "GROUP-210003",
+      "parent_title": "Info Screen",
+      "path_label": "TopTeam Web > Actions > Info Screen",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-210083",
+      "title": "Verify the options available with info screen when user who is just a team member logs in to TopTeam Web",
+      "feature": "Info Screen / Actions visibility",
+      "parent": "GROUP-210003",
+      "parent_title": "Info Screen",
+      "path_label": "TopTeam Web > Actions > Info Screen",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-210081",
+      "title": "Verify the options available with info screen when viewer user logs in to TopTeam Web",
+      "feature": "Info Screen / Actions visibility",
+      "parent": "GROUP-210003",
+      "parent_title": "Info Screen",
+      "path_label": "TopTeam Web > Actions > Info Screen",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-210006",
+      "title": "To verify that \"Display Option\" is available from gear ICON",
+      "feature": "Preferences",
+      "parent": "GROUP-210001",
+      "parent_title": "Preferences",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences",
+      "strategy": "G_prefs_display",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No preferences / gear / display-options helpers or specs",
+      "rationale": "No Page Object methods or specs touch Display Options, gear icon, or preference persistence across relogin."
+    },
+    {
+      "id": "TC-210007",
+      "title": "To verify that \"Display option\" is available in Standard as well as Authoring edition.",
+      "feature": "Preferences",
+      "parent": "GROUP-210001",
+      "parent_title": "Preferences",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences",
+      "strategy": "G_prefs_display",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No preferences / gear / display-options helpers or specs",
+      "rationale": "No Page Object methods or specs touch Display Options, gear icon, or preference persistence across relogin."
+    },
+    {
+      "id": "TC-210010",
+      "title": "To verify that setting behavior on project node.",
+      "feature": "Preferences",
+      "parent": "GROUP-210001",
+      "parent_title": "Preferences",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences",
+      "strategy": "G_prefs_display",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No preferences / gear / display-options helpers or specs",
+      "rationale": "No Page Object methods or specs touch Display Options, gear icon, or preference persistence across relogin."
+    },
+    {
+      "id": "TC-210009",
+      "title": "To verify that system remembers user's last applied setting",
+      "feature": "Preferences",
+      "parent": "GROUP-210001",
+      "parent_title": "Preferences",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences",
+      "strategy": "G_prefs_display",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No preferences / gear / display-options helpers or specs",
+      "rationale": "No Page Object methods or specs touch Display Options, gear icon, or preference persistence across relogin."
+    },
+    {
+      "id": "TC-210008",
+      "title": "To verify that the behavior of actions",
+      "feature": "Preferences",
+      "parent": "GROUP-210001",
+      "parent_title": "Preferences",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences",
+      "strategy": "G_prefs_display",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No preferences / gear / display-options helpers or specs",
+      "rationale": "No Page Object methods or specs touch Display Options, gear icon, or preference persistence across relogin."
+    },
+    {
+      "id": "TC-210301",
+      "title": "To verify Edit action for Group Record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210298",
+      "parent_title": "Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 50,
+      "evidence": [
+        "context:groups/edit_button"
+      ],
+      "gap": "Edit trigger visibility only; edit outcome not asserted",
+      "rationale": "`groups.edit_button` checks Edit is visible. TC wording \u201cverify Edit action\u201d is only partially covered (presence, not successful edit)."
+    },
+    {
+      "id": "TC-210303",
+      "title": "To Verify that No New Child action should be visible for Group.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210298",
+      "parent_title": "Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:groups/new_menu expected:null"
+      ],
+      "gap": "New trigger-only check; does not assert absence of New Child label set",
+      "rationale": "`groups.new_menu` uses expected:null (trigger presence). It does not assert that New Child options are absent."
+    },
+    {
+      "id": "TC-210302",
+      "title": "To Verify that user is able to Reuse Records under a Group.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210298",
+      "parent_title": "Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "project.reuse_button; folderNewMore includes Reuse Records"
+      ],
+      "gap": "No Group Reuse action check or reuse-under-group wizard",
+      "rationale": "Reuse is checked on project toolbar and appears under some New>More clusters; Group-focused Reuse flow is not automated."
+    },
+    {
+      "id": "TC-210299",
+      "title": "To verify the action availability when focus is on Group.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210298",
+      "parent_title": "Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:groups",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Group menus checked; Quick Add / Reuse / New-child negatives may be incomplete vs TC list",
+      "rationale": "Context `groups` asserts New(trigger)/Edit/More/tabs/right-click. TC also calls out specific Group action sets (no New Child, Reuse, Quick Add) which are not all explicitly modeled as expected null/absent checks."
+    },
+    {
+      "id": "TC-210297",
+      "title": "To verify the Quick Add Button.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210298",
+      "parent_title": "Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "Quick Add control not in any accessibility check",
+      "rationale": "No trigger/check for Quick Add on Group or Package toolbars."
+    },
+    {
+      "id": "TC-210300",
+      "title": "Verify Delete Group Action",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210298",
+      "parent_title": "Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "context:groups/more_menu \u2192 folderMore includes Delete"
+      ],
+      "gap": "Delete appears in More expected list; delete outcome not executed",
+      "rationale": "More menu cluster includes Delete for group-like more menu. No test deletes a group and verifies removal."
+    },
+    {
+      "id": "TC-278876",
+      "title": "Verify Bulk add action on package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278867",
+      "parent_title": "Bulk Add",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package > Bulk Add",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "cluster:systemPackageNew includes Add Records in Bulk",
+        "contexts: system_package/defects new_menu"
+      ],
+      "gap": "Label on system package New menu only; package Bulk Add outcome not covered",
+      "rationale": "\u201cAdd Records in Bulk\u201d is expected under system package New. Package-record Bulk Add action/outcome for this TC is not a dedicated check."
+    },
+    {
+      "id": "TC-210115",
+      "title": "To Verify that user is able to clone a Package#",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278873",
+      "parent_title": "Clone",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package > Clone",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "folderNew includes Clone Folder; project New includes Clone Project"
+      ],
+      "gap": "No Package Clone action/outcome automation",
+      "rationale": "Clone exists for Project (dialog open in new-menu) and Clone Folder label in folder New. Package clone wizard/outcome is not implemented."
+    },
+    {
+      "id": "TC-210114",
+      "title": "To verify that user is able to configure a Package",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278872",
+      "parent_title": "Configure",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package > Configure",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "project.configure_project trigger exists"
+      ],
+      "gap": "Package Configure action not checked/executed",
+      "rationale": "Only project-level Configure Project trigger is verified. Package Configure is not in package context checks."
+    },
+    {
+      "id": "TC-278877",
+      "title": "Verify Edit action on Package Record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278869",
+      "parent_title": "Edit",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package > Edit",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 50,
+      "evidence": [
+        "context:package/edit_button"
+      ],
+      "gap": "Edit visibility only",
+      "rationale": "`package.edit_button` asserts Edit is visible on a created package. Edit outcome not asserted."
+    },
+    {
+      "id": "TC-278874",
+      "title": "Verify New Group Action for Package Record selected in explorer",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278870",
+      "parent_title": "Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createGroupUnderPackage",
+        "helpers/repository-explorer/accessibilitySetup.js",
+        "cluster:systemPackageNewMore includes Group"
+      ],
+      "gap": "Group creation under Ideas works; generic package New\u2192Group menu matrix not fully asserted",
+      "rationale": "Setup creates a Group under Ideas via `createGroupUnderPackage`. System package New>More includes Group. Dedicated \u201cNew Group on package record\u201d menu assertion for arbitrary packages is incomplete."
+    },
+    {
+      "id": "TC-518765",
+      "title": "Create Group Dialog shows modified Name field caption in header and hint text in name field",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278870",
+      "parent_title": "Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 15,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createGroupUnderPackage"
+      ],
+      "gap": "Dialog caption/hint text not asserted",
+      "rationale": "Group create fills a name and submits; does not assert modified Name field caption/header/hint text."
+    },
+    {
+      "id": "TC-278926",
+      "title": "To verify Add to Collection action for package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Add to Collection"
+      ],
+      "gap": "Only asserts \"Add to Collection\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Add to Collection\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-278928",
+      "title": "To verify Change record Type action for package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Change Record Type"
+      ],
+      "gap": "Only asserts \"Change Record Type\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Change Record Type\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-278878",
+      "title": "To verify checkout action for package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Check In / Out"
+      ],
+      "gap": "Only asserts \"Check In / Out\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Check In / Out\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-278930",
+      "title": "To verify Derive Artifacts action for package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Derive Artifacts"
+      ],
+      "gap": "Only asserts \"Derive Artifacts\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Derive Artifacts\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-278929",
+      "title": "To verify Follow action for package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Follow"
+      ],
+      "gap": "Only asserts \"Follow\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Follow\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-210118",
+      "title": "To verify Lock/Unlock section action with Low Power User",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-278879",
+      "title": "To verify move to another Project action for package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Move To"
+      ],
+      "gap": "Only asserts \"Move To\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Move To\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-278880",
+      "title": "To verify Promote to library action for package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Promote to Library"
+      ],
+      "gap": "Only asserts \"Promote to Library\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Promote to Library\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-278927",
+      "title": "To verify Tag this record action for package record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Tag this record"
+      ],
+      "gap": "Only asserts \"Tag this record\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Tag this record\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-210116",
+      "title": "To verify that user is able to Delete a Package.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Delete"
+      ],
+      "gap": "Only asserts \"Delete\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Delete\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-210117",
+      "title": "To Verify that user is able to Lock/Unlock a section",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278868",
+      "parent_title": "More",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Lock"
+      ],
+      "gap": "Only asserts \"Lock\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Lock\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-210292",
+      "title": "To Verify boundary condition for Package,folder & Oneview creation.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210285",
+      "parent_title": "New Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "helpers/repository-explorer/accessibilitySetup.js",
+        "tests/repository-explorer/complete-all-wizards.spec.js"
+      ],
+      "gap": "Happy-path creates exist; boundary conditions not asserted",
+      "rationale": "Setup/wizards create Package/Folder/OneView successfully. Boundary/negative create limits are not covered."
+    },
+    {
+      "id": "TC-210289",
+      "title": "To verify that New child action is not available for Package Node.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210285",
+      "parent_title": "New Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "context:package/new_menu expected:null"
+      ],
+      "gap": "Trigger-only; absence of New Child options not explicitly asserted",
+      "rationale": "`package.new_menu` is trigger-only (expected null). Does not assert the negative New Child list from the TC."
+    },
+    {
+      "id": "TC-210110",
+      "title": "To Verify that New drop-down should display all PITs that has CanCreate=true",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210285",
+      "parent_title": "New Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 25,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#_verifyNewMenuRecordTypes"
+      ],
+      "gap": "Helper exists but not wired as a TC/spec for package New PIT filtering",
+      "rationale": "`_verifyNewMenuRecordTypes` can compare New menu options to allowed record types, but no accessibility/spec case drives CanCreate=true filtering or package-structure-limited New dropdown as this TC requires."
+    },
+    {
+      "id": "TC-210287",
+      "title": "To verify that New Template action should be displayed for all record types that have corresponding PIT available in _Record_Templates project",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210285",
+      "parent_title": "New Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "New Template action not in expected clusters",
+      "rationale": "No expected label or check for New Template across record types."
+    },
+    {
+      "id": "TC-210284",
+      "title": "To Verify that that 'New' Drop down will show only those record type for which 'Can Create' flag is true",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210285",
+      "parent_title": "New Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 25,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#_verifyNewMenuRecordTypes"
+      ],
+      "gap": "Helper exists but not wired as a TC/spec for package New PIT filtering",
+      "rationale": "`_verifyNewMenuRecordTypes` can compare New menu options to allowed record types, but no accessibility/spec case drives CanCreate=true filtering or package-structure-limited New dropdown as this TC requires."
+    },
+    {
+      "id": "TC-210119",
+      "title": "To verify that when a Package Section is locked , user cannot create records under it.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210285",
+      "parent_title": "New Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:package/more_menu \u2192 recordMoreBase",
+        "expected label: Lock"
+      ],
+      "gap": "Only asserts \"Lock\" is listed under More; action outcome not executed",
+      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Lock\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+    },
+    {
+      "id": "TC-210286",
+      "title": "To verify that when a Package Structure is applied to a section, New drop down will show only those record types which are allowed to be on Root and under the selected package.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210285",
+      "parent_title": "New Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#_verifyNewMenuRecordTypes"
+      ],
+      "gap": "No package-structure-limited New menu case",
+      "rationale": "Record-type filter helper exists but is unused for package-structure scenarios."
+    },
+    {
+      "id": "TC-210288",
+      "title": "Verify availability of New action drop down based on User Privileges.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210285",
+      "parent_title": "New Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "Sysadmin-only auth; privilege matrix missing",
+      "rationale": "No non-sysadmin sessions to validate privilege-filtered New menus."
+    },
+    {
+      "id": "TC-210304",
+      "title": "To verify the Quick Add Button for Package",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278866",
+      "parent_title": "Quick Add",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > Quick Add",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "Quick Add control not in any accessibility check",
+      "rationale": "No trigger/check for Quick Add on Group or Package toolbars."
+    },
+    {
+      "id": "TC-210124",
+      "title": "Not yet Implemented - To verify that user is able to Reuse a Package under a package.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210121",
+      "parent_title": "Reuse Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > Reuse Actions",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "Marked not implemented in TC title; no automation either",
+      "rationale": "TC itself says not yet implemented; framework has no package-under-package reuse flow."
+    },
+    {
+      "id": "TC-210123",
+      "title": "To verify that Reuse action is not visible for empty Packages",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210121",
+      "parent_title": "Reuse Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > Reuse Actions",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "project.reuse_button; systemPackageNewMore Reuse Records"
+      ],
+      "gap": "No empty-package negative Reuse visibility check",
+      "rationale": "Reuse visibility is checked on project toolbar / some New>More lists. Empty-package \u201cReuse hidden\u201d negative case is not automated."
+    },
+    {
+      "id": "TC-210122",
+      "title": "To verify that user is able to Reuse the records",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210121",
+      "parent_title": "Reuse Actions",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > Reuse Actions",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "context:project/reuse_button",
+        "clusters include Reuse Records under systemPackageNewMore / folderNewMore"
+      ],
+      "gap": "Reuse control presence only; reuse wizard completion not covered for package records",
+      "rationale": "Project Reuse button visibility and some Reuse Records menu labels are checked. Full reuse-records wizard under a package is not an automated outcome TC."
+    },
+    {
+      "id": "TC-278875",
+      "title": "Verify New Text action for Package record selected in explorer",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278871",
+      "parent_title": "Text",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > Text",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "package.new_menu trigger-only"
+      ],
+      "gap": "Text create under package not asserted",
+      "rationale": "Package New is trigger-only; New Text option/outcome is not in expected lists or wizards."
+    },
+    {
+      "id": "TC-278406",
+      "title": "Verify Compare Project baseline Action on project node",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278384",
+      "parent_title": "Compare Project Baselines",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Baselines > Compare Project Baselines",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 45,
+      "evidence": [
+        "context:project/baseline_menu \u2192 projectBaselines"
+      ],
+      "gap": "Menu label only; compare wizard not executed",
+      "rationale": "`project.baseline_menu` expects \"Compare Project Baselines\". Opening/completing compare is not automated."
+    },
+    {
+      "id": "TC-278405",
+      "title": "Verify Create Baseline action on project record",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278383",
+      "parent_title": "Create Baseline",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Baselines > Create Baseline",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 45,
+      "evidence": [
+        "context:project/baseline_menu \u2192 projectBaselines"
+      ],
+      "gap": "Menu label only; create baseline outcome not executed",
+      "rationale": "Create Baseline label is expected under Baselines. Wizard/outcome not automated."
+    },
+    {
+      "id": "TC-278407",
+      "title": "Verify view Baseline List of project",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278385",
+      "parent_title": "Open Baseline List",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Baselines > Open Baseline List",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 45,
+      "evidence": [
+        "context:project/baseline_menu \u2192 projectBaselines"
+      ],
+      "gap": "Menu label only; list UI not verified",
+      "rationale": "Open Baseline List label is expected. Baseline list contents/UI not asserted."
+    },
+    {
+      "id": "TC-278404",
+      "title": "Verify create project branch action on project node",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278357",
+      "parent_title": "Branch",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Branch",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 45,
+      "evidence": [
+        "context:project/branch_menu \u2192 projectBranch"
+      ],
+      "gap": "Branch menu labels only; branch create not executed",
+      "rationale": "`project.branch_menu` expects Create Branch / Compare / Open Branch Diagram. No branch creation outcome."
+    },
+    {
+      "id": "TC-210091",
+      "title": "To verify that user is able to configure the selected Project in the Repository explorer",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278356",
+      "parent_title": "Configure Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Configure Project",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 50,
+      "evidence": [
+        "context:project/configure_project"
+      ],
+      "gap": "Configure Project trigger visibility only",
+      "rationale": "Configure Project button presence is checked. Configure wizard/pages are not exercised."
+    },
+    {
+      "id": "TC-210092",
+      "title": "To verify that user is able to delete a Project.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278390",
+      "parent_title": "Delete",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Delete",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:project/more_menu \u2192 projectMore includes Delete"
+      ],
+      "gap": "Delete label under More; delete project outcome not executed",
+      "rationale": "projectMore includes Delete. No test deletes a project and verifies recycle/removal."
+    },
+    {
+      "id": "TC-278803",
+      "title": "Verify \"Recycle Bin\" action under more menu",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278387",
+      "parent_title": "Recycle Bin",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Delete > Recycle Bin",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:project/more_menu \u2192 projectMore includes Recycle Bin"
+      ],
+      "gap": "Recycle Bin label only",
+      "rationale": "Recycle Bin is in project More expected list; opening/using Recycle Bin is not automated."
+    },
+    {
+      "id": "TC-278802",
+      "title": "To verify that user is able to Rename a Project / or group",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278389",
+      "parent_title": "Rename",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Rename",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:project/more_menu \u2192 projectMore includes Rename"
+      ],
+      "gap": "Rename label only; rename outcome not executed",
+      "rationale": "Rename is listed under project More. No rename + tree caption assert."
+    },
+    {
+      "id": "TC-278473",
+      "title": "Verify \"Reorganize Projects\" action on toolbar",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278386",
+      "parent_title": "Reorganize Projects",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Reorganize Projects",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:project/more_menu \u2192 projectMore includes Reorganize Projects"
+      ],
+      "gap": "Menu label only",
+      "rationale": "Reorganize Projects label checked; reorganize UI not exercised."
+    },
+    {
+      "id": "TC-278804",
+      "title": "Verify \"Reuse Records Manager\" action under more menu",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278388",
+      "parent_title": "Reuse Records Manager",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > Reuse Records Manager",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 25,
+      "evidence": [
+        "context:project/more_menu \u2192 projectMore includes Reuse Explorer"
+      ],
+      "gap": "TC says Reuse Records Manager; cluster has Reuse Explorer \u2014 label mismatch / outcome missing",
+      "rationale": "projectMore expects \"Reuse Explorer\". TC title uses Reuse Records Manager. Presence is only approximate; action outcome not covered."
+    },
+    {
+      "id": "TC-210090",
+      "title": "To verify that user is able to clone a Project.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278364",
+      "parent_title": "Clone Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > New Drop-down > Clone Project",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "helpers/repository-explorer/phaseSteps.js NEW_MENU_ACTIONS Clone Project",
+        "tests/repository-explorer/e2e.spec.js step 15",
+        "context:project/new_menu includes Clone Project"
+      ],
+      "gap": "Opens Clone Project wizard and closes; clone completion not asserted",
+      "rationale": "e2e/new-menu opens Clone Project wizard and verifies dialog title then exits. Full clone success is not asserted."
+    },
+    {
+      "id": "TC-278401",
+      "title": "To verify that Sysadmin is able to create a New 'Component / Catalog Project' in the system.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278366",
+      "parent_title": "Component Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project > New Drop-down > Component Project",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "context:project/new_menu \u2192 projectNew includes Component / Catalog Project"
+      ],
+      "gap": "Menu label only; create Component Project outcome not automated",
+      "rationale": "New menu expected list includes Component / Catalog Project. No wizard completion for it."
+    },
+    {
+      "id": "TC-278400",
+      "title": "Verify New System Folder action by Non System admin user",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278363",
+      "parent_title": "Folder",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Folder",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "Non-sysadmin role missing",
+      "rationale": "Folder create exists for sysadmin path only."
+    },
+    {
+      "id": "TC-278399",
+      "title": "Verify New System Folder action by System admin user",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278363",
+      "parent_title": "Folder",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Folder",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 65,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createNewFolder",
+        "helpers/repository-explorer/accessibilitySetup.js",
+        "tests/repository-explorer/complete-all-wizards.spec.js",
+        "helpers/repository-explorer/phaseSteps.js",
+        "projectNew includes Folder"
+      ],
+      "gap": "Create Folder happy path covered; placement-above-System-Packages / role variants incomplete",
+      "rationale": "Folder can be created via wizards/setup and New menu includes Folder. Placement-above-System-Packages and non-admin variants are not fully asserted."
+    },
+    {
+      "id": "TC-278392",
+      "title": "Verify that new Folder record created in the Project is placed above System Packages",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278363",
+      "parent_title": "Folder",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Folder",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 65,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createNewFolder",
+        "helpers/repository-explorer/accessibilitySetup.js",
+        "tests/repository-explorer/complete-all-wizards.spec.js",
+        "helpers/repository-explorer/phaseSteps.js",
+        "projectNew includes Folder"
+      ],
+      "gap": "Create Folder happy path covered; placement-above-System-Packages / role variants incomplete",
+      "rationale": "Folder can be created via wizards/setup and New menu includes Folder. Placement-above-System-Packages and non-admin variants are not fully asserted."
+    },
+    {
+      "id": "TC-278396",
+      "title": "Verify New OneView Document action by Non System admin user",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278362",
+      "parent_title": "OneView Document",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > OneView Document",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "Non-sysadmin role missing",
+      "rationale": "OneView create is sysadmin-path only in current auth."
+    },
+    {
+      "id": "TC-278395",
+      "title": "Verify New OneView Document action by System admin user",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278362",
+      "parent_title": "OneView Document",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > OneView Document",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 65,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createOneViewDocument",
+        "helpers/repository-explorer/accessibilitySetup.js",
+        "projectNew includes OneView Document"
+      ],
+      "gap": "OneView create happy path exists; placement/role variants incomplete",
+      "rationale": "accessibilitySetup creates OneView; project New list includes OneView Document. Placement-above-System-Packages and non-admin checks are gaps."
+    },
+    {
+      "id": "TC-278391",
+      "title": "Verify that New OneView Document record created in the Project is placed above System Packages",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278362",
+      "parent_title": "OneView Document",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > OneView Document",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 65,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createOneViewDocument",
+        "helpers/repository-explorer/accessibilitySetup.js",
+        "projectNew includes OneView Document"
+      ],
+      "gap": "OneView create happy path exists; placement/role variants incomplete",
+      "rationale": "accessibilitySetup creates OneView; project New list includes OneView Document. Placement-above-System-Packages and non-admin checks are gaps."
+    },
+    {
+      "id": "TC-210291",
+      "title": "To verify New drop-down when focus is on Project Node.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278361",
+      "parent_title": "Package",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 70,
+      "evidence": [
+        "context:project/new_menu \u2192 projectNew",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Expected New options checked for sysadmin; privilege variants missing",
+      "rationale": "Project New menu options are compared to `projectNew` cluster. Does not cover privilege-filtered variants."
+    },
+    {
+      "id": "TC-278394",
+      "title": "Verify New Package action by Non System admin user",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278361",
+      "parent_title": "Package",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "Non-sysadmin role missing",
+      "rationale": "Package create helpers run under sysadmin storageState only."
+    },
+    {
+      "id": "TC-278393",
+      "title": "Verify New Package action by System admin user",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278361",
+      "parent_title": "Package",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 70,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createSingleRecordPackage",
+        "pages/repository-explorer/RepositoryExpPage.js#createMultipleRecordPackage",
+        "helpers/repository-explorer/accessibilitySetup.js",
+        "tests/repository-explorer/complete-all-wizards.spec.js",
+        "context:project/new_menu"
+      ],
+      "gap": "Package create happy path strong; privilege/negative variants incomplete",
+      "rationale": "Single/multi package wizards are executed in setup and complete-all-wizards; project New includes Package. Role-denied and other negatives from related TCs are not covered here."
+    },
+    {
+      "id": "TC-210094",
+      "title": "Verify New Package action on Project node",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278361",
+      "parent_title": "Package",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 70,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createSingleRecordPackage",
+        "pages/repository-explorer/RepositoryExpPage.js#createMultipleRecordPackage",
+        "helpers/repository-explorer/accessibilitySetup.js",
+        "tests/repository-explorer/complete-all-wizards.spec.js",
+        "context:project/new_menu"
+      ],
+      "gap": "Package create happy path strong; privilege/negative variants incomplete",
+      "rationale": "Single/multi package wizards are executed in setup and complete-all-wizards; project New includes Package. Role-denied and other negatives from related TCs are not covered here."
+    },
+    {
+      "id": "TC-210086",
+      "title": "To verify that \"Create Project\" (Root) action with user who is NOT having \"Create Root Project\" privilege at user level.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278365",
+      "parent_title": "Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-210089",
+      "title": "To verify that Project creation with Low Power User",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278365",
+      "parent_title": "Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-210088",
+      "title": "To verify that Project Manager of the selected Project of the repository is able to create a child project.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278365",
+      "parent_title": "Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createProject",
+        "tests/repository-explorer/e2e.spec.js"
+      ],
+      "gap": "Role-specific create-project rules not automated",
+      "rationale": "e2e creates a project as sysadmin (and as a newly created user in a limited journey). Explicit low-power / missing Create Root Project privilege negatives are not mapped."
+    },
+    {
+      "id": "TC-210084",
+      "title": "To verify that Sysadmin is able to create a New Project in the system.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278365",
+      "parent_title": "Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 60,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createProject",
+        "tests/repository-explorer/e2e.spec.js steps 09-10",
+        "NEW_MENU_ACTIONS Project opens wizard"
+      ],
+      "gap": "Sysadmin create-project happy path exists; full privilege matrix incomplete",
+      "rationale": "RepositoryExpPage.createProject is used in e2e; New>Project opens wizard. Child/root privilege matrix and negative cases are only partially represented."
+    },
+    {
+      "id": "TC-210087",
+      "title": "To verify that Sysadmin user is able to create a child project.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278365",
+      "parent_title": "Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 60,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createProject",
+        "tests/repository-explorer/e2e.spec.js steps 09-10",
+        "NEW_MENU_ACTIONS Project opens wizard"
+      ],
+      "gap": "Sysadmin create-project happy path exists; full privilege matrix incomplete",
+      "rationale": "RepositoryExpPage.createProject is used in e2e; New>Project opens wizard. Child/root privilege matrix and negative cases are only partially represented."
+    },
+    {
+      "id": "TC-210085",
+      "title": "To verify that user who is having \"Create Root Project\" privilege at System level is able to create a New Project (Root) in the system.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278365",
+      "parent_title": "Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 60,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#createProject",
+        "tests/repository-explorer/e2e.spec.js steps 09-10",
+        "NEW_MENU_ACTIONS Project opens wizard"
+      ],
+      "gap": "Sysadmin create-project happy path exists; full privilege matrix incomplete",
+      "rationale": "RepositoryExpPage.createProject is used in e2e; New>Project opens wizard. Child/root privilege matrix and negative cases are only partially represented."
+    },
+    {
+      "id": "TC-278402",
+      "title": "To verify that Sysadmin is able to create a New 'Project Group' in the system.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278382",
+      "parent_title": "Project Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project Group",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "NEW_MENU_ACTIONS Project Group opens wizard",
+        "projectNew includes Project Group"
+      ],
+      "gap": "Wizard open/close only; create Project Group outcome not completed",
+      "rationale": "e2e new-menu opens Create Project Group Wizard and exits. Full create + tree verification missing. No Project Group accessibility context."
+    },
+    {
+      "id": "TC-278408",
+      "title": "Verify  Publish Project Action for Component Project",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278359",
+      "parent_title": "Publish",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project Group > Publish",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "context:project/new_menu \u2192 projectNew includes Component / Catalog Project"
+      ],
+      "gap": "Menu label only; create Component Project outcome not automated",
+      "rationale": "New menu expected list includes Component / Catalog Project. No wizard completion for it."
+    },
+    {
+      "id": "TC-278403",
+      "title": "Verify user can Reuse a package along with contents from another project",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-278355",
+      "parent_title": "Reuse",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Project Group > Reuse",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "context:project/reuse_button",
+        "clusters include Reuse Records under systemPackageNewMore / folderNewMore"
+      ],
+      "gap": "Reuse control presence only; reuse wizard completion not covered for package records",
+      "rationale": "Project Reuse button visibility and some Reuse Records menu labels are checked. Full reuse-records wizard under a package is not an automated outcome TC."
+    },
+    {
+      "id": "TC-210308",
+      "title": "To verify New Drop down",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210306",
+      "parent_title": "Record",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Record",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No matching automation evidence found after inventory scan",
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+    },
+    {
+      "id": "TC-210309",
+      "title": "To Verify New Drop Down Option as per privileges.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210306",
+      "parent_title": "Record",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Record",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No matching automation evidence found after inventory scan",
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+    },
+    {
+      "id": "TC-210312",
+      "title": "To Verify that currently only User Story & requirement record will have Quick Add Button.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210306",
+      "parent_title": "Record",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Record",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "Quick Add control not in any accessibility check",
+      "rationale": "No trigger/check for Quick Add on Group or Package toolbars."
+    },
+    {
+      "id": "TC-210307",
+      "title": "To Verify that detail editor is displayed when a record is in focus.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210306",
+      "parent_title": "Record",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Record",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/DetailEditorPage.js",
+        "contexts: oneview_document"
+      ],
+      "gap": "No Package Properties field assertions for OneView package sections",
+      "rationale": "OneView node menus are checked in accessibility context `oneview_document`, but TC-483449 needs Package Properties content per section type (single/multi/structure/queried/permissions). No such assertions exist."
+    },
+    {
+      "id": "TC-210311",
+      "title": "To Verify that on selecting a record, Quick add button will be shown only if ETP_SYS_FLAG7 is \"R\" or \"B\"",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210306",
+      "parent_title": "Record",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Record",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "Quick Add control not in any accessibility check",
+      "rationale": "No trigger/check for Quick Add on Group or Package toolbars."
+    },
+    {
+      "id": "TC-210313",
+      "title": "To Verify that user is able to reuse the records",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210306",
+      "parent_title": "Record",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Record",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "context:project/reuse_button",
+        "clusters include Reuse Records under systemPackageNewMore / folderNewMore"
+      ],
+      "gap": "Reuse control presence only; reuse wizard completion not covered for package records",
+      "rationale": "Project Reuse button visibility and some Reuse Records menu labels are checked. Full reuse-records wizard under a package is not an automated outcome TC."
+    },
+    {
+      "id": "TC-210310",
+      "title": "To verify that when a Package Structure is applied New Drop down will show option according to package structure but only when Create Record Privilege is assigned to a logged in user.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210306",
+      "parent_title": "Record",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Record",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#_verifyNewMenuRecordTypes"
+      ],
+      "gap": "No package-structure-limited New menu case",
+      "rationale": "Record-type filter helper exists but is unused for package-structure scenarios."
+    },
+    {
+      "id": "TC-210293",
+      "title": "To verify actions availability when System Folder is in Focus.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-277853",
+      "parent_title": "System Folder",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > System Folder",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "folder context is for user-created Folder, not System Folder"
+      ],
+      "gap": "No System Folder context/fixture",
+      "rationale": "Folder accessibility context covers created folders. System Folder focus actions are not modeled."
+    },
+    {
+      "id": "TC-210488",
+      "title": "To verify that when a System Folder is locked , user cannot create records under it.",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-277853",
+      "parent_title": "System Folder",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > System Folder",
+      "strategy": "D_create_edit",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "more_menu includes Lock label"
+      ],
+      "gap": "Lock label only; locked-state create-blocked behavior not tested",
+      "rationale": "Lock appears in More expected lists. No test locks a package/folder then asserts create is blocked."
+    },
+    {
+      "id": "TC-210295",
+      "title": "Verify Delete System folder Action",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-277853",
+      "parent_title": "System Folder",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > System Folder",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "folderMore includes Delete"
+      ],
+      "gap": "No System Folder delete flow",
+      "rationale": "Delete label exists for folder More; System Folder delete outcome not automated."
+    },
+    {
+      "id": "TC-210294",
+      "title": "Verify Edit Action for System Folder",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-277853",
+      "parent_title": "System Folder",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > System Folder",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "folder.edit_button"
+      ],
+      "gap": "System Folder edit not covered",
+      "rationale": "Edit is checked for created folders only."
+    },
+    {
+      "id": "TC-210296",
+      "title": "To verify that no action is available to configure System Package,",
+      "feature": "Toolbar Actions by node",
+      "parent": "GROUP-210290",
+      "parent_title": "System Package",
+      "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > System Package",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "context:system_package (no Configure trigger in checks)"
+      ],
+      "gap": "Indirect: Configure not listed on system_package checks; not an explicit negative assert",
+      "rationale": "system_package context checks New/Review/Edit/More/tabs/right-click \u2014 no Configure control. That loosely matches \u201cno configure\u201d, but there is no explicit assertion that Configure is absent."
+    },
+    {
+      "id": "TC-210421",
+      "title": "Verify actions on each node when Repository is opened in baseline mode.",
+      "feature": "Baseline Mode",
+      "parent": "GROUP-278397",
+      "parent_title": "Baseline Mode",
+      "path_label": "TopTeam Web > Actions > Info Screen > Baseline Mode",
+      "strategy": "F_admin_config",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "cluster: projectBaselines (toolbar menu only)"
+      ],
+      "gap": "No Repository opened in baseline mode; only Baselines toolbar menu labels are checked",
+      "rationale": "Accessibility `project.baseline_menu` asserts Create/Compare/Open Baseline List labels. TC needs full node action matrix while RE is in baseline mode \u2014 not implemented."
+    },
+    {
+      "id": "TC-210428",
+      "title": "To verify that bulk editing is not applicable when Project Node, Tracking Items,Folders and Baselines are selected.",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210005",
+      "parent_title": "Bulk Editing",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Bulk Editing",
+      "strategy": "F_admin_config",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No multi-select / bulk edit helpers",
+      "rationale": "No code selects multiple records or asserts bulk-edit applicability rules."
+    },
+    {
+      "id": "TC-210427",
+      "title": "To verify that user is able to perform bulk editing when multiple records of same type are selected",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210005",
+      "parent_title": "Bulk Editing",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Bulk Editing",
+      "strategy": "H_other",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No multi-select / bulk edit helpers",
+      "rationale": "No code selects multiple records or asserts bulk-edit applicability rules."
+    },
+    {
+      "id": "TC-210485",
+      "title": "To verify that user is able to move records using drag and drop.",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-278931",
+      "parent_title": "Drag Drop",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Drag Drop",
+      "strategy": "E_mutate",
+      "wave": "Wave 3",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "pages/repository-explorer/TreeNavigator.js"
+      ],
+      "gap": "TreeNavigator has click/right-click only \u2014 no drag-drop",
+      "rationale": "TreeNavigator supports select/rightClickNode only. Move via drag-and-drop is unimplemented."
+    },
+    {
+      "id": "TC-210487",
+      "title": "To verify that indent Left / Right actions will not be available in context menu of a single record",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "cluster:rightClickHorizontalTools",
+        "contexts package/folder/groups/... right_click_horizontal_tools (softExpected)"
+      ],
+      "gap": "Soft label check only; single-vs-multi selection rules not asserted",
+      "rationale": "Horizontal tools expected list includes Move up/down/Move To/Search within. Checks are softExpected and do not encode single-record vs multi-record / indent left-right exclusion rules from the TC."
+    },
+    {
+      "id": "TC-210486",
+      "title": "To verify that when single record is selected then only MOVE up/down actions are available.",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "contexts: quality_assurance, defects as record-like proxies"
+      ],
+      "gap": "No dedicated created-record context under a package",
+      "rationale": "Record-like toolbar/right-click coverage uses QA/Defects system packages as proxies. A normal package record focus matrix is not fully covered."
+    },
+    {
+      "id": "TC-210484",
+      "title": "Verify actions of folder on right click context menu",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:folder/right_click",
+        "context:folder/right_click_horizontal_tools",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
+      "rationale": "Accessibility context `folder` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+    },
+    {
+      "id": "TC-210481",
+      "title": "Verify actions of oneview with right click context menu",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:oneview_document/right_click",
+        "context:oneview_document/right_click_horizontal_tools",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
+      "rationale": "Accessibility context `oneview_document` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+    },
+    {
+      "id": "TC-210483",
+      "title": "Verify actions of Package on right click context menu",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:package/right_click",
+        "context:package/right_click_horizontal_tools",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
+      "rationale": "Accessibility context `package` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+    },
+    {
+      "id": "TC-210482",
+      "title": "Verify actions of system Package",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No matching automation evidence found after inventory scan",
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+    },
+    {
+      "id": "TC-210434",
+      "title": "Verify Right click context menu on Folder",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:folder/right_click",
+        "context:folder/right_click_horizontal_tools",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
+      "rationale": "Accessibility context `folder` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+    },
+    {
+      "id": "TC-210433",
+      "title": "Verify Right click context menu on Group",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:groups/right_click",
+        "context:groups/right_click_horizontal_tools",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
+      "rationale": "Accessibility context `groups` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+    },
+    {
+      "id": "TC-210430",
+      "title": "Verify Right click context menu on Oneview",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:oneview_document/right_click",
+        "context:oneview_document/right_click_horizontal_tools",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
+      "rationale": "Accessibility context `oneview_document` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+    },
+    {
+      "id": "TC-210432",
+      "title": "Verify Right click context menu on Package",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:package/right_click",
+        "context:package/right_click_horizontal_tools",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
+      "rationale": "Accessibility context `package` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+    },
+    {
+      "id": "TC-210429",
+      "title": "Verify Right click context menu on Project Node.",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "cluster:rightClick"
+      ],
+      "gap": "No matching node context for this right-click TC",
+      "rationale": "Right-click infrastructure exists, but this node/case is not wired in accessibility contexts."
+    },
+    {
+      "id": "TC-210435",
+      "title": "Verify Right click context menu on Record",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "contexts: quality_assurance, defects (proxy record-like nodes)",
+        "cluster:rightClick"
+      ],
+      "gap": "No generic Record context; QA/Defects used as proxies only",
+      "rationale": "Right-click is asserted on QA and Defects nodes, not on an arbitrary created record under a package. TC for \u201cRecord\u201d is only partially approximated."
+    },
+    {
+      "id": "TC-210431",
+      "title": "Verify Right click context menu on System Package",
+      "feature": "Editing in Repository",
+      "parent": "GROUP-210004",
+      "parent_title": "Editing with Right Click Context Menu",
+      "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 55,
+      "evidence": [
+        "context:system_package/right_click",
+        "context:system_package/right_click_horizontal_tools",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
+      "rationale": "Accessibility context `system_package` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+    },
+    {
+      "id": "TC-210489",
+      "title": "To Verify that data should be sorted by display sequence & name",
+      "feature": "Miscellaneous",
+      "parent": "GROUP-210425",
+      "parent_title": "Miscellaneous",
+      "path_label": "TopTeam Web > Actions > Info Screen > Miscellaneous",
+      "strategy": "H_other",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No tree sort-order assertions",
+      "rationale": "No helper reads tree order or compares display sequence / name sorting."
+    },
+    {
+      "id": "TC-210426",
+      "title": "To verify that on performing 'Refresh' action cache gets cleared",
+      "feature": "Miscellaneous",
+      "parent": "GROUP-210425",
+      "parent_title": "Miscellaneous",
+      "path_label": "TopTeam Web > Actions > Info Screen > Miscellaneous",
+      "strategy": "H_other",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "rightClick cluster includes Refresh Child Records label only"
+      ],
+      "gap": "Menu label may appear in context menu; refresh/cache-clear outcome not asserted",
+      "rationale": "Context-menu expected list includes \"Refresh Child Records\" but no TC asserts cache cleared after Refresh."
+    },
+    {
+      "id": "TC-464393",
+      "title": "Verify explorer preference 'Show Formatted Title' display formatted id configured in global / project settings",
+      "feature": "Miscellaneous",
+      "parent": "GROUP-210425",
+      "parent_title": "Miscellaneous",
+      "path_label": "TopTeam Web > Actions > Info Screen > Miscellaneous",
+      "strategy": "F_admin_config",
+      "wave": "Wave 4",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No preferences / gear / display-options helpers or specs",
+      "rationale": "No Page Object methods or specs touch Display Options, gear icon, or preference persistence across relogin."
+    },
+    {
+      "id": "TC-281890",
+      "title": "Verify Scope is cleared on change in repository explorer query mode",
+      "feature": "Search Action",
+      "parent": "GROUP-281888",
+      "parent_title": "Change in Query Mode",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Change in Query Mode",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No matching automation evidence found after inventory scan",
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+    },
+    {
+      "id": "TC-281898",
+      "title": "Verify find within package is correctly loaded after relogin",
+      "feature": "Search Action",
+      "parent": "GROUP-281897",
+      "parent_title": "Load last settings",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Load last settings",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "cluster:rightClickHorizontalTools"
+      ],
+      "gap": "Find-within / search-within flow not implemented",
+      "rationale": "No SearchPage, no scope population, no successive find-within, no query-mode/find-within interaction specs."
+    },
+    {
+      "id": "TC-281895",
+      "title": "Verify context menu action find within in Artifacts Tree",
+      "feature": "Search Action",
+      "parent": "GROUP-281892",
+      "parent_title": "Other Editors",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Other Editors",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "cluster:rightClickHorizontalTools",
+        "contexts:* right_click_horizontal_tools (softExpected)"
+      ],
+      "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+    },
+    {
+      "id": "TC-281896",
+      "title": "Verify context menu action find within in document view",
+      "feature": "Search Action",
+      "parent": "GROUP-281892",
+      "parent_title": "Other Editors",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Other Editors",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "cluster:rightClickHorizontalTools",
+        "contexts:* right_click_horizontal_tools (softExpected)"
+      ],
+      "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+    },
+    {
+      "id": "TC-281894",
+      "title": "Verify context menu action find within in Quick Explorer",
+      "feature": "Search Action",
+      "parent": "GROUP-281892",
+      "parent_title": "Other Editors",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Other Editors",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "cluster:rightClickHorizontalTools",
+        "contexts:* right_click_horizontal_tools (softExpected)"
+      ],
+      "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+    },
+    {
+      "id": "TC-281884",
+      "title": "Verify Find within when repository explorer is opened in Query All Records at Once (Cached) mode",
+      "feature": "Search Action",
+      "parent": "GROUP-281881",
+      "parent_title": "Query All Records at Once (Cached)",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Query All Records at Once (Cached)",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "cluster:rightClickHorizontalTools"
+      ],
+      "gap": "Find-within / search-within flow not implemented",
+      "rationale": "No SearchPage, no scope population, no successive find-within, no query-mode/find-within interaction specs."
+    },
+    {
+      "id": "TC-281885",
+      "title": "Verify Find within when repository explorer is opened in Query Records on Expand (On Demand)",
+      "feature": "Search Action",
+      "parent": "GROUP-281882",
+      "parent_title": "Query Records on Expand (On Demand)",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Query Records on Expand (On Demand)",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "cluster:rightClickHorizontalTools"
+      ],
+      "gap": "Find-within / search-within flow not implemented",
+      "rationale": "No SearchPage, no scope population, no successive find-within, no query-mode/find-within interaction specs."
+    },
+    {
+      "id": "TC-281918",
+      "title": "Verify search record by Ref. id within a package",
+      "feature": "Search Action",
+      "parent": "GROUP-281915",
+      "parent_title": "Search",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Search",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281917",
+      "title": "Verify Search reused records by disp. id and record is shared under multiple packages",
+      "feature": "Search Action",
+      "parent": "GROUP-281915",
+      "parent_title": "Search",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Search",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281916",
+      "title": "Verify Search when records with duplicate name exist in multiple packages",
+      "feature": "Search Action",
+      "parent": "GROUP-281915",
+      "parent_title": "Search",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Search",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-282018",
+      "title": "Verify Search within when full Text Search is enabled in global Settings",
+      "feature": "Search Action",
+      "parent": "GROUP-281915",
+      "parent_title": "Search",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Search",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-282019",
+      "title": "Verify Verify Search within when full Text Search is off in global Settings",
+      "feature": "Search Action",
+      "parent": "GROUP-281915",
+      "parent_title": "Search",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Search",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281887",
+      "title": "Verify successive use of  Find within action should overwrite previous scope",
+      "feature": "Search Action",
+      "parent": "GROUP-281886",
+      "parent_title": "Successive find within",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Successive find within",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "cluster:rightClickHorizontalTools"
+      ],
+      "gap": "Find-within / search-within flow not implemented",
+      "rationale": "No SearchPage, no scope population, no successive find-within, no query-mode/find-within interaction specs."
+    },
+    {
+      "id": "TC-281891",
+      "title": "Verify Find within is cleared on switch project action",
+      "feature": "Search Action",
+      "parent": "GROUP-281889",
+      "parent_title": "Switch Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Functionality > Switch Project",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "cluster:rightClickHorizontalTools"
+      ],
+      "gap": "Find-within / search-within flow not implemented",
+      "rationale": "No SearchPage, no scope population, no successive find-within, no query-mode/find-within interaction specs."
+    },
+    {
+      "id": "TC-281872",
+      "title": "Verify right click on package, record, group shows magnifier icon with hint text 'Search within this hierarchy Ctrl+Shift+F'",
+      "feature": "Search Action",
+      "parent": "GROUP-281871",
+      "parent_title": "Invocation",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Invocation",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "cluster:rightClickHorizontalTools",
+        "contexts:* right_click_horizontal_tools (softExpected)"
+      ],
+      "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+    },
+    {
+      "id": "TC-281874",
+      "title": "Verify 'Search within this hierarchy ' action is not available for packages not fetching child records",
+      "feature": "Search Action",
+      "parent": "GROUP-281871",
+      "parent_title": "Invocation",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Invocation",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "cluster:rightClickHorizontalTools",
+        "contexts:* right_click_horizontal_tools (softExpected)"
+      ],
+      "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+    },
+    {
+      "id": "TC-281873",
+      "title": "Verify ''Search within this hierarchy ' action should be available only if child of current selected record exist",
+      "feature": "Search Action",
+      "parent": "GROUP-281871",
+      "parent_title": "Invocation",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Invocation",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 35,
+      "evidence": [
+        "cluster:rightClickHorizontalTools",
+        "contexts:* right_click_horizontal_tools (softExpected)"
+      ],
+      "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
+      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior \u2014 none implemented."
+    },
+    {
+      "id": "TC-281875",
+      "title": "Verify using shortcut 'Ctrl+Shift+F' should launch find within package in Repository search",
+      "feature": "Search Action",
+      "parent": "GROUP-281871",
+      "parent_title": "Invocation",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Invocation",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "cluster:rightClickHorizontalTools"
+      ],
+      "gap": "Find-within / search-within flow not implemented",
+      "rationale": "No SearchPage, no scope population, no successive find-within, no query-mode/find-within interaction specs."
+    },
+    {
+      "id": "TC-281879",
+      "title": "Verify hint Text is displayed on name of package / parent",
+      "feature": "Search Action",
+      "parent": "GROUP-281876",
+      "parent_title": "UI",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > UI",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No matching automation evidence found after inventory scan",
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+    },
+    {
+      "id": "TC-281878",
+      "title": "Verify package / parent record name is populated in search component",
+      "feature": "Search Action",
+      "parent": "GROUP-281876",
+      "parent_title": "UI",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > UI",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No matching automation evidence found after inventory scan",
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+    },
+    {
+      "id": "TC-281877",
+      "title": "Verify UI of search component is converted to search within package/parent scope when using Find within package",
+      "feature": "Search Action",
+      "parent": "GROUP-281876",
+      "parent_title": "UI",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > UI",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "cluster:rightClickHorizontalTools"
+      ],
+      "gap": "Find-within / search-within flow not implemented",
+      "rationale": "No SearchPage, no scope population, no successive find-within, no query-mode/find-within interaction specs."
+    },
+    {
+      "id": "TC-281880",
+      "title": "Verify user should be able to clear search context using cross icon",
+      "feature": "Search Action",
+      "parent": "GROUP-281876",
+      "parent_title": "UI",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > UI",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [],
+      "gap": "No matching automation evidence found after inventory scan",
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC\u2019s expected result."
+    },
+    {
+      "id": "TC-281900",
+      "title": "Verify Find within package action is available for author user",
+      "feature": "Search Action",
+      "parent": "GROUP-281899",
+      "parent_title": "User types",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > User types",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-281901",
+      "title": "Verify Find within package action is available for Collaborator user",
+      "feature": "Search Action",
+      "parent": "GROUP-281899",
+      "parent_title": "User types",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > User types",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-281902",
+      "title": "Verify Find within package action is available for Viewer user",
+      "feature": "Search Action",
+      "parent": "GROUP-281899",
+      "parent_title": "User types",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search Action > User types",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 0,
+      "evidence": [
+        "tests/repository-explorer/auth.setup.js"
+      ],
+      "gap": "No role-specific storageState / expected menu sets for non-sysadmin users",
+      "rationale": "TC requires a non-sysadmin role matrix. Framework auth is sysadmin-only (`tests/repository-explorer/auth.setup.js` \u2192 `.auth/repository-explorer.json`). No viewer/team-member/external expected clusters exist."
+    },
+    {
+      "id": "TC-210422",
+      "title": "To verify that search option is available in the repository explorer to search records.",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281923",
+      "parent_title": "Functionality",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Functionality",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Uses search field as helper; no dedicated visibility/placement assertion",
+      "rationale": "Search field is used by `selectNodeViaSearch` during accessibility setup/smoke, proving the control exists and can locate nodes, but there is no assertion that it is prominently above the hierarchy (TC-281921/TC-210422)."
+    },
+    {
+      "id": "TC-281928",
+      "title": "Verify Search record by Disp. Id field data",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281926",
+      "parent_title": "Keywords",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-282013",
+      "title": "Verify Search record by Id field data",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281926",
+      "parent_title": "Keywords",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281927",
+      "title": "Verify Search record by Name/Title field text",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281926",
+      "parent_title": "Keywords",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+    },
+    {
+      "id": "TC-281929",
+      "title": "Verify Search record by Ref. Id field data",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281926",
+      "parent_title": "Keywords",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-464570",
+      "title": "Search results shall be sorted in descending order based on the last updated (modified) date and time.",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281924",
+      "parent_title": "Query All Records at Once (Cached)",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords > Query All Records at Once (Cached)",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-210424",
+      "title": "To verify that user is able to search records on the basis of ID & Title in FULL Mode Repository.",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281924",
+      "parent_title": "Query All Records at Once (Cached)",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords > Query All Records at Once (Cached)",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+    },
+    {
+      "id": "TC-281930",
+      "title": "Verify Search in repository works in records loaded in repository explorer",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281924",
+      "parent_title": "Query All Records at Once (Cached)",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords > Query All Records at Once (Cached)",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+    },
+    {
+      "id": "TC-210423",
+      "title": "To verify that user is able to search records on the basis of ID & Title in ON Demand Mode.",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281925",
+      "parent_title": "Query Records on Expand (On Demand)",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords > Query Records on Expand (On Demand)",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+    },
+    {
+      "id": "TC-281931",
+      "title": "Verify Search in repository works for records not yet loaded in repository explorer",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281925",
+      "parent_title": "Query Records on Expand (On Demand)",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Keywords > Query Records on Expand (On Demand)",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+    },
+    {
+      "id": "TC-281951",
+      "title": "Verify \"Advanced Search\" action should be available beside contextual search",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281954",
+      "title": "Verify boundary condition of 50 characters limit for search text",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281949",
+      "title": "Verify caret is placed in Search component when focus is in Explorer and user presses Ctrl+F shortcut,",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "No keyboard shortcut / caret focus assertions",
+      "rationale": "Search fill exists, but Ctrl+F caret placement and blink behavior are not automated."
+    },
+    {
+      "id": "TC-281950",
+      "title": "Verify clicking Right click context menu magnifier icon on package, group, parent record should place caret in Search Component",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "No keyboard shortcut / caret focus assertions",
+      "rationale": "Search fill exists, but Ctrl+F caret placement and blink behavior are not automated."
+    },
+    {
+      "id": "TC-281952",
+      "title": "Verify Enabling disabling Search scope action in Search Component",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281953",
+      "title": "Verify Enabling disabling Search scope should not clear Search Text",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281957",
+      "title": "Verify Search Result popup should not be displayed when showing info message",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281955",
+      "title": "Verify system should show proper info message when enter more than 50 characters in search component",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281956",
+      "title": "Verify when Search using ignored character eg. @,#,$ should show info message",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281948",
+      "parent_title": "Search Component",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281939",
+      "title": "Verify search should fetch matching records from current project selected  in repository explorer",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281932",
+      "parent_title": "Search in Project",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component > Search in Project",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 30,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
+      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences \u2014 not implemented."
+    },
+    {
+      "id": "TC-281940",
+      "title": "Verify search should fetch matching records from all child projects when project group is selected in repository explorer",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281933",
+      "parent_title": "Search in Project Group",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component > Search in Project Group",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281943",
+      "title": "Verify clicking record in Search Result popup should locate record in repository explorer",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281941",
+      "parent_title": "Search Result",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component > Search Result",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Partial",
+      "covered_pct": 25,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Can fill search and click a result for name match only; popup field/menu matrix missing",
+      "rationale": "`selectNodeViaSearch` fills the explorer search and clicks a matching tree/result path for a known caption. It does not assert popup fields (Name/Disp.Id/RefId/ID), right-click result menu, or auto-query-on-3-chars rules."
+    },
+    {
+      "id": "TC-281945",
+      "title": "Verify Right click menu in search result popup should show 'Open Detail Editor', 'Locate Record'",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281941",
+      "parent_title": "Search Result",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component > Search Result",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/DetailEditorPage.js",
+        "contexts: oneview_document"
+      ],
+      "gap": "No Package Properties field assertions for OneView package sections",
+      "rationale": "OneView node menus are checked in accessibility context `oneview_document`, but TC-483449 needs Package Properties content per section type (single/multi/structure/queried/permissions). No such assertions exist."
+    },
+    {
+      "id": "TC-281942",
+      "title": "Verify Search Result is shown in popup instead of filtering all record in repository",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281941",
+      "parent_title": "Search Result",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component > Search Result",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281946",
+      "title": "Verify Search Result should auto query records on entering 3 characters of keyword",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281941",
+      "parent_title": "Search Result",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component > Search Result",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281947",
+      "title": "Verify Search Result should query records on clicking enter key",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281941",
+      "parent_title": "Search Result",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component > Search Result",
+      "strategy": "C_search",
+      "wave": "Wave 2",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281944",
+      "title": "Verify Search result should show limited fields such as Name, Disp.Id, RefId and ID data of matching records",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281941",
+      "parent_title": "Search Result",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component > Search Result",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 5,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "Dedicated search.spec / SearchPage missing for this behavior",
+      "rationale": "Only a locate-by-name helper exists. This TC\u2019s expected result (popup rules, shortcuts, scopes, sorting, advanced search, boundaries) has no matching assertions."
+    },
+    {
+      "id": "TC-281921",
+      "title": "Verify Search component is prominently visible in Repository Explorer above records hierarchy",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281920",
+      "parent_title": "Invocation",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Invocation",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Partial",
+      "covered_pct": 40,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch",
+        "tests/repository-explorer/accessibility.spec.js"
+      ],
+      "gap": "Uses search field as helper; no dedicated visibility/placement assertion",
+      "rationale": "Search field is used by `selectNodeViaSearch` during accessibility setup/smoke, proving the control exists and can locate nodes, but there is no assertion that it is prominently above the hierarchy (TC-281921/TC-210422)."
+    },
+    {
+      "id": "TC-281922",
+      "title": "Verify Shortcut Ctrl+F should place caret in search field",
+      "feature": "Search in Repository",
+      "parent": "GROUP-281920",
+      "parent_title": "Invocation",
+      "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Invocation",
+      "strategy": "A_menu_data",
+      "wave": "Wave 1",
+      "coverage": "Not Covered",
+      "covered_pct": 10,
+      "evidence": [
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+      ],
+      "gap": "No keyboard shortcut / caret focus assertions",
+      "rationale": "Search fill exists, but Ctrl+F caret placement and blink behavior are not automated."
+    }
+  ]
+}

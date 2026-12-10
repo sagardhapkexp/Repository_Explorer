@@ -1,0 +1,13 @@
+node_modules/
+playwright-report/
+test-results/
+reports/
+.auth/
+.cursor/
+.npm-cache/
+.env
+.env.*
+!.env.example
+*.log
+tests/repository-explorer/.accessibility-unique.json
+scripts/probe-*.js
