@@ -8,6 +8,7 @@
  * Changes log : Added selectNodeByName and rightClickNode for accessibility menu checks
  *  - selectProjectNode uses exact caption (no :has-text substring)
  *  - rightClickNode prefers the selected row (level-2 Component vs project same caption)
+ *  - Owns basic tree node locate/scroll/click; RepositoryExpPage facade adds hierarchy extras via mixins
  * Status : Pending
  * Review Dt :
  */

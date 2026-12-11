@@ -8,6 +8,8 @@
  * Changed by : SagarD
  * Project Name : TopTeam-Automation Repository Explorer
  * Changes log : Full action registry + runAction; wraps RepositoryExpPage primitives/creates
+ *  - Move/Search/Arrange rClick runners use horizontal context-menu toolbar tools
+ *  - tryRunAction + indentRight/Left; not-applicable when menu tool missing
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -96,6 +98,25 @@ async function rClickAction(repo, params, label, opts = {}) {
   await repo.runRightClickAction(nodeName, label, {
     submenuLabel: opts.submenuLabel,
   });
+  await repo.confirmVisibleDialog({
+    accept: shouldConfirm(params, opts.confirmDefault === true),
+  });
+}
+
+/**
+ * Right-click then click a horizontal toolbar tool (Move Down / Move To / Search…).
+ * @param {import('../../pages/repository-explorer/RepositoryExpPage').RepositoryExpPage} repo
+ * @param {ActionParams} params
+ * @param {string} label
+ * @param {{ confirmDefault?: boolean, skipConfirm?: boolean }} [opts]
+ */
+async function rClickHorizontalAction(repo, params, label, opts = {}) {
+  const nodeName = params.nodeName || params.name;
+  if (!nodeName) {
+    throw new Error(`rClick horizontal "${label}" requires params.nodeName`);
+  }
+  await repo.runRightClickHorizontalTool(nodeName, label);
+  if (opts.skipConfirm) return;
   await repo.confirmVisibleDialog({
     accept: shouldConfirm(params, opts.confirmDefault === true),
   });
@@ -1187,29 +1208,37 @@ define('rClick.refreshExplorer', {
 
 define('rClick.moveUp', {
   label: 'Move up',
-  surface: 'rClick',
+  surface: 'rClickHorizontal',
   menuPath: ['Move up'],
-  run: (repo, params) => rClickAction(repo, params, 'Move up'),
+  run: async (repo, params) => {
+    try {
+      await rClickHorizontalAction(repo, params, 'Move up', {
+        skipConfirm: true,
+      });
+    } catch {
+      await rClickHorizontalAction(repo, params, 'Move Up', {
+        skipConfirm: true,
+      });
+    }
+  },
 });
 
 define('rClick.moveDown', {
   label: 'Move Down',
-  surface: 'rClick',
+  surface: 'rClickHorizontal',
   menuPath: ['Move Down'],
-  run: (repo, params) => rClickAction(repo, params, 'Move Down'),
+  run: (repo, params) =>
+    rClickHorizontalAction(repo, params, 'Move Down', { skipConfirm: true }),
 });
 
 define('rClick.moveTo', {
   label: 'Move To',
-  surface: 'rClick',
+  surface: 'rClickHorizontal',
   menuPath: ['Move To'],
   run: async (repo, params) => {
-    try {
-      await rClickAction(repo, params, 'Move To');
-    } catch {
-      await rClickAction(repo, params, 'Move');
-    }
-    if (params.confirm !== true) {
+    await rClickHorizontalAction(repo, params, 'Move To', { skipConfirm: true });
+    // Caller completes or cancels the Move To dialog (outcome suite owns proof).
+    if (params.confirm === false || params.dismiss === true) {
       await repo.confirmVisibleDialog({ accept: false });
       await repo.forceCloseAllWindows().catch(() => {});
     }
@@ -1218,22 +1247,66 @@ define('rClick.moveTo', {
 
 define('rClick.arrangeAlphabetically', {
   label: 'Arrange Records Alphabetically',
-  surface: 'rClick',
+  surface: 'rClickHorizontal',
   menuPath: ['Arrange Records Alphabetically'],
   run: (repo, params) =>
-    rClickAction(repo, params, 'Arrange Records Alphabetically'),
+    rClickHorizontalAction(repo, params, 'Arrange Records Alphabetically', {
+      skipConfirm: true,
+    }),
 });
 
 define('rClick.searchWithinHierarchy', {
   label: 'Search within this hierarchy',
-  surface: 'rClick',
+  surface: 'rClickHorizontal',
   menuPath: ['Search within this hierarchy'],
   run: async (repo, params) => {
-    await rClickAction(repo, params, 'Search within this hierarchy');
-    if (params.confirm !== true) {
+    await rClickHorizontalAction(repo, params, 'Search within this hierarchy', {
+      skipConfirm: true,
+    });
+    if (params.confirm === false || params.dismiss === true) {
       await repo.closeOpenMenus().catch(() => {});
       await repo.forceCloseAllWindows().catch(() => {});
     }
+  },
+});
+
+define('rClick.indentRight', {
+  label: 'Indent Right',
+  surface: 'rClickHorizontal',
+  menuPath: ['Indent Right'],
+  run: async (repo, params) => {
+    const labels = ['Indent Right', 'Right Indent', 'Indent right'];
+    let lastErr;
+    for (const label of labels) {
+      try {
+        await rClickHorizontalAction(repo, params, label, { skipConfirm: true });
+        return;
+      } catch (e) {
+        lastErr = e;
+        await repo.closeOpenMenus().catch(() => {});
+      }
+    }
+    throw lastErr || new Error('Indent Right horizontal tool not found');
+  },
+});
+
+define('rClick.indentLeft', {
+  label: 'Indent Left',
+  surface: 'rClickHorizontal',
+  menuPath: ['Indent Left'],
+  run: async (repo, params) => {
+    const labels = ['Indent Left', 'Left Indent', 'Indent left'];
+    let lastErr;
+    for (const label of labels) {
+      try {
+        await rClickHorizontalAction(repo, params, label, { skipConfirm: true });
+        return;
+      } catch (e) {
+        lastErr = e;
+        await repo.closeOpenMenus().catch(() => {});
+      }
+    }
+    throw lastErr || new Error('Indent Left horizontal tool not found');
   },
 });
 
@@ -1272,6 +1345,64 @@ function listActions() {
 }
 
 /**
+ * Probe labels for applicability (vertical path and/or horizontal tip aliases).
+ * @param {{ label: string, menuPath?: string[], surface?: string }} action
+ */
+function applicabilityLabels(action) {
+  const labels = [];
+  if (action.label) labels.push(action.label);
+  if (Array.isArray(action.menuPath)) {
+    for (const p of action.menuPath) labels.push(p);
+  }
+  if (action.id === 'rClick.indentRight') {
+    labels.push('Indent Right', 'Right Indent');
+  }
+  if (action.id === 'rClick.indentLeft') {
+    labels.push('Indent Left', 'Left Indent');
+  }
+  if (action.id === 'rClick.moveUp') {
+    labels.push('Move up', 'Move Up');
+  }
+  return [...new Set(labels.filter(Boolean))];
+}
+
+/**
+ * Run action if the menu offers it; else not-applicable.
+ * Tries the click (probe alone was false-negative on horizontal tools).
+ * Missing/disabled menu → not-applicable. Other errors rethrow (fail open).
+ * @param {import('../../pages/repository-explorer/RepositoryExpPage').RepositoryExpPage} repo
+ * @param {string} actionId
+ * @param {ActionParams} [params]
+ * @returns {Promise<{ applicable: boolean, reason?: string }>}
+ */
+async function tryRunAction(repo, actionId, params = {}) {
+  const action = getAction(actionId);
+  const nodeName = params.nodeName || params.name;
+  if (!nodeName) {
+    throw new Error(`tryRunAction("${actionId}") requires params.nodeName`);
+  }
+
+  try {
+    await action.run(repo, params);
+    return { applicable: true };
+  } catch (e) {
+    const msg = String((e && e.message) || e);
+    const missingMenu =
+      /not visible|not found|not enabled|Horizontal context-menu tool|Menu item .* is not visible|is not visible\/enabled/i.test(
+        msg,
+      );
+    if (missingMenu) {
+      await repo.closeOpenMenus().catch(() => {});
+      return {
+        applicable: false,
+        reason: `Action "${action.label}" is not applicable on selected node "${nodeName}"`,
+      };
+    }
+    throw e;
+  }
+}
+
+/**
  * @param {import('../../pages/repository-explorer/RepositoryExpPage').RepositoryExpPage} repo
  * @param {string} actionId
  * @param {ActionParams} [params]
@@ -1286,4 +1417,5 @@ module.exports = {
   getAction,
   listActions,
   runAction,
+  tryRunAction,
 };

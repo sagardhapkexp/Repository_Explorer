@@ -1,6 +1,15 @@
 /**
- * Opens each New-menu action and checks the dialog title, then closes it.
+ * Opens each New-menu action, asserts dialog title, then dismisses (no create proof).
  * Option list matches this TopTeam edition / Kitchen-Sink admin privileges.
+ *
+ * ChangeId : 2026-12-11-11-45-00
+ * Changed Dt : 11-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation Repository Explorer
+ * Changes log : Title honesty — opens then dismisses (not full create verification)
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
 const { test } = require('./fixtures/test');
 
@@ -13,7 +22,7 @@ const NEW_MENU_ACTIONS = [
 ];
 
 for (const [optionName, expectedTitle, closeBtn] of NEW_MENU_ACTIONS) {
-  test(`New menu opens: ${optionName}`, async ({
+  test(`New menu opens then dismisses: ${optionName}`, async ({
     repositoryExplorerReady: repo,
   }) => {
     await repo.selectNewMenuOption(optionName);

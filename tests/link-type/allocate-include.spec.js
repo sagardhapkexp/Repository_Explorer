@@ -1,16 +1,16 @@
-require('dotenv').config();
-const { test, expect } = require('@playwright/test');
-const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
-const { openEditor } = require('./openEditor');
+const { env } = require('../../shared');
+const { test, expect, openEditor } = require('./fixtures/test');
 
 /**
  * P0 Allocate tab: reusable allocateFieldsToLinkType(linkType, caption | captions[])
  */
-test('Allocate Fields — include field on link type without re-add', async ({ page }, testInfo) => {
+test('Allocate Fields — include field on link type without re-add', async ({
+  page,
+  fieldsPage,
+}, testInfo) => {
   test.setTimeout(180_000);
 
-  const fieldsPage = new LinkTypeFieldsPage(page);
-  const linkType = process.env.LINK_TYPE_PRIMARY || 'Composed Of';
+  const linkType = env.linkTypePrimary;
   const caption = `PW_AllocInclude_${Date.now()}`;
   const evidence = [];
 

@@ -21,6 +21,7 @@
  *  - Menu dismiss: Escape then safe tree-header click (not Wiki/.tsHeader7); dismiss Select a Project
  *  - getVisibleContextMenuHorizontalToolNames reads context-menu toolbar qtips (not vertical items)
  * Approver : SagarD
+ *  - Info panel + right-click extras via pages/repository-explorer/mixins/* (facade API)
  * Status : Pending
  * Review Dt :
  */
@@ -511,7 +512,7 @@ class RepositoryExpPage {
     // Escape first — Ext often needs a real outside click to finish closing.
     await this.page.keyboard.press('Escape');
     if (!(await visibleMenu.isVisible().catch(() => false))) {
-      await this.#dismissSelectProjectIfOpen();
+      await this._dismissSelectProjectIfOpen();
       return;
     }
 
@@ -535,12 +536,12 @@ class RepositoryExpPage {
       await this.page.keyboard.press('Escape');
     }
     await visibleMenu.waitFor({ state: 'hidden', timeout: 800 }).catch(() => {});
-    await this.#dismissSelectProjectIfOpen();
+    await this._dismissSelectProjectIfOpen();
     await this.waitForMaskToDisappear().catch(() => {});
   }
 
   /** If menu-dismiss accidentally opened Select a Project, close it. */
-  async #dismissSelectProjectIfOpen() {
+  async _dismissSelectProjectIfOpen() {
     const { ProjectSelectPage } = require('../common/ProjectSelectPage');
     const projectSelect = new ProjectSelectPage(this.page);
     if (await projectSelect.isOpen()) {
@@ -615,51 +616,7 @@ class RepositoryExpPage {
    * Info Panel action toolbar currently shown (project or record).
    * Project → .tsIntroActionsToolbar; record/package → .tsIntroDetailedEditorActionToolBar.
    */
-  async getVisibleInfoPanelToolbar() {
-    if (await this.projectInfoPanelToolbar.isVisible().catch(() => false)) {
-      return this.projectInfoPanelToolbar;
-    }
-    if (await this.recordInfoPanelToolbar.isVisible().catch(() => false)) {
-      return this.recordInfoPanelToolbar;
-    }
-    return null;
-  }
 
-  /**
-   * True when New/Edit/Configure-style Info Panel actions are visible.
-   */
-  async isInfoPanelVisible() {
-    return !!(await this.getVisibleInfoPanelToolbar());
-  }
-
-  /**
-   * True when Detail Editor form body is shown (not the Info Panel toolbar alone).
-   * On Project / Project Group this must be false (TC-210305).
-   */
-  async isDetailEditorVisible() {
-    return this.detailEditorFieldArea
-      .filter({ visible: true })
-      .first()
-      .isVisible()
-      .catch(() => false);
-  }
-
-  /**
-   * True when Package Properties section header is visible inside Detail Editor.
-   */
-  async isPackagePropertiesVisible() {
-    return this.packagePropertiesHeader
-      .filter({ visible: true })
-      .first()
-      .isVisible()
-      .catch(() => false);
-  }
-
-  /**
-   * Resolve toolbar scope for accessibility surfaces.
-   * projectToolbar / recordToolbar are both Info Panel action bars.
-   * @param {'projectToolbar'|'recordToolbar'|'tabView'} surface
-   */
   getSurfaceLocator(surface) {
     if (surface === 'projectToolbar') {
       return this.actionToolbar;
@@ -757,7 +714,7 @@ class RepositoryExpPage {
    */
   async openMenu(triggerLocator) {
     await this.closeOpenMenus();
-    await this.#dismissSelectProjectIfOpen();
+    await this._dismissSelectProjectIfOpen();
     await this.waitForMaskToDisappear().catch(() => {});
     await triggerLocator.waitFor({ state: 'visible', timeout: 8000 });
     try {
@@ -1728,7 +1685,7 @@ class RepositoryExpPage {
    * @param {string} nodeName
    * @param {{ waitForEditor?: boolean }} [opts]
    */
-  async #runTreeSearch(nodeName, opts = {}) {
+  async _runTreeSearch(nodeName, opts = {}) {
     const search = this.page
       .getByPlaceholder(/Search Name\/Title/i)
       .filter({ visible: true })
@@ -1745,7 +1702,7 @@ class RepositoryExpPage {
     }
   }
 
-  async #clearTreeSearchBox() {
+  async _clearTreeSearchBox() {
     const search = this.page
       .getByPlaceholder(/Search Name\/Title/i)
       .filter({ visible: true })
@@ -1763,7 +1720,7 @@ class RepositoryExpPage {
    */
   async treeSearchHasHit(nodeName) {
     try {
-      await this.#runTreeSearch(nodeName, { waitForEditor: false });
+      await this._runTreeSearch(nodeName, { waitForEditor: false });
       const popup = this.page
         .locator('.x-panel, .x-layer')
         .filter({ visible: true })
@@ -1782,10 +1739,10 @@ class RepositoryExpPage {
         .filter({ visible: true })
         .first();
       const inCell = await exactCell.isVisible().catch(() => false);
-      await this.#clearTreeSearchBox();
+      await this._clearTreeSearchBox();
       return inPopup || inCell;
     } catch {
-      await this.#clearTreeSearchBox().catch(() => {});
+      await this._clearTreeSearchBox().catch(() => {});
       return false;
     }
   }
@@ -1797,7 +1754,7 @@ class RepositoryExpPage {
    * @param {{ waitForEditor?: boolean, parentName?: string }} [opts]
    */
   async selectNodeViaSearch(nodeName, opts = {}) {
-    await this.#runTreeSearch(nodeName, opts);
+    await this._runTreeSearch(nodeName, opts);
     try {
       await this.waitForTreeNode(nodeName, 8000);
     } catch {
@@ -1817,7 +1774,7 @@ class RepositoryExpPage {
           );
         }
       }
-      await this.#runTreeSearch(nodeName, opts);
+      await this._runTreeSearch(nodeName, opts);
       await this.waitForTreeNode(nodeName, 15000);
     }
     await this.selectNodeByName(nodeName, 8000, opts);
@@ -2616,7 +2573,7 @@ class RepositoryExpPage {
     await this.waitForMaskToDisappear().catch(() => {});
 
     // Proof of create: project must appear in Select a Project (single open + refresh).
-    const listed = await this.#assertProjectListedInSwitchDialog(projectName);
+    const listed = await this._assertProjectListedInSwitchDialog(projectName);
     if (!listed) {
       throw new Error(
         `Component / Catalog Project '${projectName}' was not created successfully — not found in Select a Project after wizard.`,
@@ -2631,7 +2588,7 @@ class RepositoryExpPage {
    * @param {string} projectName
    * @returns {Promise<boolean>}
    */
-  async #assertProjectListedInSwitchDialog(projectName) {
+  async _assertProjectListedInSwitchDialog(projectName) {
     const projectSelect = await this.openSwitchProjectDialog();
     await projectSelect.refresh();
     const listed = await projectSelect.isProjectListed(projectName);
@@ -2639,5 +2596,9 @@ class RepositoryExpPage {
     return listed;
   }
 }
+
+// Collaborator mixins — same public API, focused extracts.
+Object.assign(RepositoryExpPage.prototype, require('./mixins/infoPanel'));
+Object.assign(RepositoryExpPage.prototype, require('./mixins/rightClickExtras'));
 
 module.exports = { RepositoryExpPage };

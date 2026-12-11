@@ -28,6 +28,7 @@
  *  - OneView horizontal tools omit Search within (no child hierarchy)
  *  - folderMore aligned to live Folder More (no Check In/Out / Promote to Library)
  *  - Defects: no Document View; right-click Delete/Copy only; horizontal tools no Search
+ *  - package context: no defaultName (Mind Map via package_node create-if-missing only)
  * Reviewer : SagarD
  * Status : Pending
  * Review Dt :

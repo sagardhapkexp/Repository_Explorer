@@ -1,29 +1,27 @@
-require('dotenv').config();
+/**
+ * Configure Link Type Fields end-to-end create workflow.
+ *
+ * ChangeId : 2026-12-11-10-50-00
+ * Changed Dt : 11-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation Link Type
+ * Changes log : Use shared env + openEditor for login/project; drop raw process.env
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
+ */
 const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../../pages/common/LoginPage');
-const { ProjectSelectPage } = require('../../pages/common/ProjectSelectPage');
 const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
 const { reloadAfterScriptError } = require('../../helpers/link-type/reloadAfterScriptError');
+const { openEditor } = require('./openEditor');
 
 test('Configure Link Type Fields - end-to-end workflow', async ({ page }, testInfo) => {
   test.setTimeout(600000);
 
-  const loginPage = new LoginPage(page);
-  const projectSelectPage = new ProjectSelectPage(page);
   const fieldsPage = new LinkTypeFieldsPage(page);
 
-  await test.step('1. Login', async () => {
-    await loginPage.open(process.env.LINK_TYPE_URL);
-    if (await loginPage.loginUsername.isVisible().catch(() => false)) {
-      await loginPage.login(process.env.LINK_TYPE_USERNAME, process.env.LINK_TYPE_PASSWORD);
-    }
-  });
-
-  await test.step('2. Select a Project', async () => {
-    if (await projectSelectPage.projectSelectSearch.isVisible().catch(() => false)) {
-      await projectSelectPage.selectProject(process.env.LINK_TYPE_PROJECT_NAME);
-    }
-    await expect(fieldsPage.newFieldButton).toBeVisible({ timeout: 20000 });
+  await test.step('1-2. Login and open Define Fields', async () => {
+    await openEditor(page, fieldsPage);
   });
 
   await test.step('3. List shipping fields on Define Fields', async () => {

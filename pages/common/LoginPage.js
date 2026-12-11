@@ -12,6 +12,7 @@ const { clickRobust } = require('../../shared/helpers/clickRobust');
  * Project Name : TopTeam-Automation Repository Explorer
  * Changes log : Wait for login overlay to clear after submit so callers do not race the shell
  *  - open() accepts saved storageState sessions (shell) without requiring login form
+ *  - Wait for "Initializing application" to clear before requiring login or rail
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -42,6 +43,15 @@ class LoginPage {
     const target = url || `${env.baseUrl}${env.applicationUrl || ''}`;
     await this.page.goto(target, { waitUntil: 'domcontentloaded' });
 
+    // storageState / cold Ext bootstrap often shows this before login or shell.
+    const initializing = this.page
+      .getByText(/Initializing application/i)
+      .filter({ visible: true })
+      .first();
+    if (await initializing.isVisible().catch(() => false)) {
+      await initializing.waitFor({ state: 'hidden', timeout: 120000 });
+    }
+
     const loginShown = await this.loginUsername
       .waitFor({ state: 'visible', timeout: Timeouts.LOGIN_FORM })
       .then(() => true)
@@ -49,7 +59,7 @@ class LoginPage {
     if (!loginShown) {
       await this.appShellRail.waitFor({
         state: 'visible',
-        timeout: Timeouts.LOGIN_FORM,
+        timeout: Timeouts.LOGIN_FORM * 4,
       });
     }
   }

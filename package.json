@@ -10,6 +10,7 @@
     "test:e2e": "npx playwright test e2e.spec.js --project=repository-explorer --headed",
     "test:new-menu": "npx playwright test new-menu --project=repository-explorer --headed",
     "test:accessibility": "npx playwright test accessibility.spec.js --project=repository-explorer --headed",
+    "test:right-click": "npx playwright test right-click-actions.spec.js --project=repository-explorer --headed",
     "test:wizards": "npx playwright test complete-all-wizards.spec.js --project=repository-explorer --headed",
     "test:link-type": "npx playwright test --project=link-type",
     "test:link-type:slow": "npx playwright test --config=playwright.slow.config.js",

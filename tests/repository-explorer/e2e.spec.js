@@ -241,7 +241,7 @@ test.describe('Repository Explorer journey', () => {
 
   for (const action of NEW_MENU_ACTIONS) {
     const optionName = action[0];
-    test(`15 new menu opens: ${optionName}`, async () => {
+    test(`15 new menu opens then dismisses: ${optionName}`, async () => {
       repo = repo || new RepositoryExpPage(sharedPage);
       await runNewMenuAction(repo, action);
     });

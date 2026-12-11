@@ -1,6 +1,6 @@
-require('dotenv').config();
 const { test, expect } = require('@playwright/test');
 const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
+const { env } = require('../../shared');
 const { openEditor } = require('./openEditor');
 
 /**
@@ -11,7 +11,7 @@ test('Allocate Remove — cancel keeps field; confirm removes it; master is pres
   test.setTimeout(180_000);
 
   const fieldsPage = new LinkTypeFieldsPage(page);
-  const linkType = process.env.LINK_TYPE_PRIMARY || 'Composed Of';
+  const linkType = env.linkTypePrimary;
   const caption = `PW_AllocRemove_${Date.now()}`;
   const evidence = [];
 

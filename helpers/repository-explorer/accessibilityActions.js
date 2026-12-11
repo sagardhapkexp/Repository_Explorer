@@ -17,22 +17,23 @@
  *  - Always re-select Component project root (not Wiki); component_record + package verifies
  *  - Component test skips package More loop; record right-click uses selected level-2 row
  *  - right_click_horizontal_tools reads context-menu toolbar qtips (not vertical items)
+ *  - Mind Map package: reuse package_node only or create Single_ETP; never Mind Maps/SysML
+ *  - Group parent: package_node / groups_package_node only (create Mind Map if missing; not Ideas)
+ *  - selectProjectGroup: Switch Project dialog only (selectMode tree — never RE tree search)
+ *  - openSharedSession: loginAndSelectProject then RE ready (same land as auth.setup)
+ *  - Session page/repo/uniqueData via createReSession (no module-level sharedPage)
  * Reviewer : SourabhR
  * Status : Pending
  * Review Dt :
  */
-const fs = require('fs');
 const path = require('path');
 const { expect } = require('@playwright/test');
-const { env, failIfScriptErrorPresent } = require('../../shared');
+const { env } = require('../../shared');
 const {
   ACCESSIBILITY_CONTEXTS,
   resolveNodeName,
 } = require('./accessibilityMenus');
-const { AUTH_STATE_PATH } = require('./authState');
-const {
-  ensureRepositoryExplorerReady,
-} = require('./repositoryExplorerReady');
+const { createReSession } = require('./reSession');
 
 const UNIQUE_DATA_PATH = path.join(
   process.cwd(),
@@ -41,12 +42,10 @@ const UNIQUE_DATA_PATH = path.join(
   '.accessibility-unique.json',
 );
 
-/** @type {import('@playwright/test').Page|null} */
-let sharedPage = null;
-/** @type {import('../../pages/repository-explorer/RepositoryExpPage').RepositoryExpPage|null} */
-let repo = null;
-/** @type {Record<string, string>} */
-let uniqueData = {};
+const session = createReSession({
+  uniqueDataPath: UNIQUE_DATA_PATH,
+  sessionLabel: 'accessibility',
+});
 
 function contextById(id) {
   const context = ACCESSIBILITY_CONTEXTS.find((c) => c.id === id);
@@ -57,7 +56,7 @@ function contextById(id) {
 }
 
 function projectNameOf() {
-  return uniqueData.project_to_select || env.projectName || 'Kitchen-Sink';
+  return session.uniqueData.project_to_select || env.projectName || 'Kitchen-Sink';
 }
 
 function nextSuffix() {
@@ -65,7 +64,7 @@ function nextSuffix() {
 }
 
 function persistUniqueData() {
-  fs.writeFileSync(UNIQUE_DATA_PATH, JSON.stringify(uniqueData, null, 2));
+  session.persistUniqueData();
 }
 
 /**
@@ -73,11 +72,11 @@ function persistUniqueData() {
  * Also covers the Switch Project TC path.
  */
 async function runSwitchProject(projectName) {
-  await repo.switchProject(projectName, { refreshFirst: true });
+  await session.repo.switchProject(projectName, { refreshFirst: true });
 }
 
 async function resetToProject(projectName) {
-  const current = await repo.getSelectedProjectName().catch(() => '');
+  const current = await session.repo.getSelectedProjectName().catch(() => '');
   if (current === projectName) return;
   await runSwitchProject(projectName);
 }
@@ -90,9 +89,9 @@ async function resetToProject(projectName) {
  */
 async function refreshBrowserAndConfirmProject(projectName) {
   // Only refresh after a real project context (header and tree already match).
-  await repo.verifyHeaderMatchesTreeProject(projectName);
-  await repo.refreshExplorer();
-  await repo.verifyHeaderMatchesTreeProject(projectName);
+  await session.repo.verifyHeaderMatchesTreeProject(projectName);
+  await session.repo.refreshExplorer();
+  await session.repo.verifyHeaderMatchesTreeProject(projectName);
   // Product often focuses Wiki after load — force project root before toolbar checks.
   await ensureComponentProjectRootSelected(projectName);
 }
@@ -102,8 +101,8 @@ async function refreshBrowserAndConfirmProject(projectName) {
  * @param {string} projectName
  */
 async function ensureComponentProjectRootSelected(projectName) {
-  await repo.selectProjectNodeInTree(projectName, 20000);
-  await repo.actionToolbar
+  await session.repo.selectProjectNodeInTree(projectName, 20000);
+  await session.repo.actionToolbar
     .filter({ visible: true })
     .first()
     .waitFor({ state: 'visible', timeout: 20000 });
@@ -122,15 +121,15 @@ async function ensureComponentProjectRootSelected(projectName) {
  * @returns {Promise<string>} selected caption
  */
 async function selectPrimaryComponentRecord(projectName) {
-  let caption = uniqueData.component_record_node;
+  let caption = session.uniqueData.component_record_node;
 
   // Prefer a level-2 row: same name as project, or any [COMP-…] caption.
-  const level2SameName = sharedPage
+  const level2SameName = session.page
     .locator(
       '.x-tree-view [role="row"][aria-level="2"], .tsIntroExplorerTree [role="row"][aria-level="2"]',
     )
     .filter({
-      has: sharedPage.getByRole('gridcell', {
+      has: session.page.getByRole('gridcell', {
         name: projectName,
         exact: true,
       }),
@@ -138,7 +137,7 @@ async function selectPrimaryComponentRecord(projectName) {
     .filter({ visible: true })
     .first();
 
-  const level2CompId = sharedPage
+  const level2CompId = session.page
     .locator(
       '.x-tree-view [role="row"][aria-level="2"], .tsIntroExplorerTree [role="row"][aria-level="2"]',
     )
@@ -152,19 +151,19 @@ async function selectPrimaryComponentRecord(projectName) {
   } else if (await level2CompId.isVisible().catch(() => false)) {
     caption = (await level2CompId.innerText()).replace(/\s+/g, ' ').trim();
     await level2CompId.click();
-  } else if (caption && (await repo.isTreeNodeVisible(caption))) {
-    await repo.selectNodeByName(caption, 20000);
+  } else if (caption && (await session.repo.isTreeNodeVisible(caption))) {
+    await session.repo.selectNodeByName(caption, 20000);
   } else {
     throw new Error(
       `No primary Component record found under project "${projectName}" (expected level-2 "${projectName}" or [COMP-…] node).`,
     );
   }
 
-  uniqueData.component_record_node = caption;
-  await repo.waitForMaskToDisappear().catch(() => {});
+  session.uniqueData.component_record_node = caption;
+  await session.repo.waitForMaskToDisappear().catch(() => {});
   // Catalog Component child may show project or record toolbar (or settle slowly).
-  const recordTb = repo.recordActionToolbar.filter({ visible: true }).first();
-  const projectTb = repo.actionToolbar.filter({ visible: true }).first();
+  const recordTb = session.repo.recordActionToolbar.filter({ visible: true }).first();
+  const projectTb = session.repo.actionToolbar.filter({ visible: true }).first();
   await recordTb
     .or(projectTb)
     .first()
@@ -177,10 +176,10 @@ async function selectPrimaryComponentRecord(projectName) {
 async function selectProjectNodeOnly(projectName) {
   if (await isProjectContextActive(projectName)) {
     if (
-      (await repo.isTreeNodeVisible(projectName)) &&
+      (await session.repo.isTreeNodeVisible(projectName)) &&
       !(await isCaptionSelected(projectName))
     ) {
-      await repo.selectProjectNodeInTree(projectName, 15000).catch(() => {});
+      await session.repo.selectProjectNodeInTree(projectName, 15000).catch(() => {});
     }
     return;
   }
@@ -189,18 +188,18 @@ async function selectProjectNodeOnly(projectName) {
 
 
 async function clearTreeSearch() {
-  const search = repo.page
+  const search = session.repo.page
     .getByPlaceholder(/Search Name\/Title/i)
     .filter({ visible: true })
     .first();
   if (await search.isVisible().catch(() => false)) {
     await search.fill('');
-    await repo.page.keyboard.press('Escape').catch(() => {});
+    await session.repo.page.keyboard.press('Escape').catch(() => {});
   }
 }
 
 async function isCaptionSelected(caption) {
-  const selected = repo.page
+  const selected = session.repo.page
     .locator(
       '.x-tree-view .x-grid-item-selected span.x-tree-node-text, .tsIntroExplorerTree .x-grid-item-selected span.x-tree-node-text',
     )
@@ -218,9 +217,9 @@ async function isCaptionSelected(caption) {
 async function isProjectContextActive(projectName) {
   if (!projectName) return false;
   if (await isCaptionSelected(projectName)) return true;
-  if (await repo.isTreeNodeVisible(projectName)) {
+  if (await session.repo.isTreeNodeVisible(projectName)) {
     // Root project node present in current explorer tree.
-    const root = sharedPage
+    const root = session.page
       .locator('span.x-tree-node-text')
       .getByText(projectName, { exact: true })
       .filter({ visible: true })
@@ -230,7 +229,7 @@ async function isProjectContextActive(projectName) {
       return true;
     }
   }
-  const switchLink = sharedPage
+  const switchLink = session.page
     .getByRole('link', { name: 'Switch Project', exact: true })
     .filter({ visible: true })
     .first();
@@ -239,7 +238,7 @@ async function isProjectContextActive(projectName) {
   const nearby = await headerChunk.innerText().catch(() => '');
   if (nearby && nearby.includes(projectName)) return true;
   // Fallback: any visible heading/title with exact project name near Switch Project
-  const title = sharedPage
+  const title = session.page
     .getByText(projectName, { exact: true })
     .filter({ visible: true })
     .first();
@@ -248,9 +247,9 @@ async function isProjectContextActive(projectName) {
 
 async function nodeExists(nodeName) {
   if (!nodeName) return false;
-  if (await repo.isTreeNodeVisible(nodeName)) return true;
+  if (await session.repo.isTreeNodeVisible(nodeName)) return true;
   try {
-    return await repo.treeSearchHasHit(nodeName);
+    return await session.repo.treeSearchHasHit(nodeName);
   } catch {
     await clearTreeSearch().catch(() => {});
     return false;
@@ -260,17 +259,17 @@ async function nodeExists(nodeName) {
 /** Project nodes: visible in current tree (Switch Project used when not). */
 async function projectNodeExistsInTree(projectName) {
   if (!projectName) return false;
-  return repo.isTreeNodeVisible(projectName);
+  return session.repo.isTreeNodeVisible(projectName);
 }
 
 async function selectExistingNode(nodeName, opts = {}) {
   if (await isCaptionSelected(nodeName)) return;
   const selectOpts = { waitForEditor: false, parentName: opts.parentName };
-  if (await repo.isTreeNodeVisible(nodeName)) {
-    await repo.selectNodeByName(nodeName, 8000, selectOpts);
+  if (await session.repo.isTreeNodeVisible(nodeName)) {
+    await session.repo.selectNodeByName(nodeName, 8000, selectOpts);
     return;
   }
-  await repo.selectNodeViaSearch(nodeName, selectOpts);
+  await session.repo.selectNodeViaSearch(nodeName, selectOpts);
 }
 
 async function resolveOrCreateCaption(opts) {
@@ -283,7 +282,7 @@ async function resolveOrCreateCaption(opts) {
   } = opts;
 
   const tried = [];
-  const remembered = uniqueData[dataKey];
+  const remembered = session.uniqueData[dataKey];
   if (remembered) tried.push(remembered);
   for (const c of candidates) {
     if (c && !tried.includes(c)) tried.push(c);
@@ -291,18 +290,18 @@ async function resolveOrCreateCaption(opts) {
 
   for (const name of tried) {
     if (await nodeExists(name)) {
-      uniqueData[dataKey] = name;
+      session.uniqueData[dataKey] = name;
       await selectExistingNode(name, selectOpts);
       return name;
     }
   }
 
-  if (remembered) delete uniqueData[dataKey];
+  if (remembered) delete session.uniqueData[dataKey];
 
   await resetToProject(projectName);
   const created = await create();
-  uniqueData[dataKey] = created;
-  await repo
+  session.uniqueData[dataKey] = created;
+  await session.repo
     .ensureCreatedNodeVisible(created, { parentName: selectOpts.parentName })
     .catch(async () => {
       await selectExistingNode(created, selectOpts);
@@ -337,7 +336,7 @@ async function resolveCaption(opts) {
       : async (name) => selectExistingNode(name, selectOpts);
 
   const tried = [];
-  const remembered = uniqueData[dataKey];
+  const remembered = session.uniqueData[dataKey];
   if (remembered) tried.push(remembered);
   for (const c of candidates) {
     if (c && !tried.includes(c)) tried.push(c);
@@ -348,7 +347,7 @@ async function resolveCaption(opts) {
       // May be outside current Project Group tree — Switch Project, never RE search.
       try {
         await selectNode(name);
-        uniqueData[dataKey] = name;
+        session.uniqueData[dataKey] = name;
         return name;
       } catch {
         // try next / create
@@ -356,7 +355,7 @@ async function resolveCaption(opts) {
       continue;
     }
     if (await nodeExists(name)) {
-      uniqueData[dataKey] = name;
+      session.uniqueData[dataKey] = name;
       await selectNode(name);
       return name;
     }
@@ -370,7 +369,7 @@ async function resolveCaption(opts) {
     );
   }
 
-  if (remembered) delete uniqueData[dataKey];
+  if (remembered) delete session.uniqueData[dataKey];
   // Prefer Kitchen-Sink; if still inside a Project Group, New→Component still works there.
   try {
     await resetToProject(projectName);
@@ -378,11 +377,11 @@ async function resolveCaption(opts) {
     // Stay on current node (e.g. Project Group) if Switch Project fails.
   }
   const created = await createFn();
-  uniqueData[dataKey] = created;
+  session.uniqueData[dataKey] = created;
   if (selectMode === 'tree') {
     await selectProjectNodeOnly(created);
   } else {
-    await repo
+    await session.repo
       .ensureCreatedNodeVisible(created, { parentName: selectOpts.parentName })
       .catch(async () => {
         await selectExistingNode(created, selectOpts);
@@ -394,46 +393,48 @@ async function resolveCaption(opts) {
   return created;
 }
 
+function isCreatedMindMapPackageCaption(name) {
+  return Boolean(name && /^Single_ETP_Package_/.test(String(name)));
+}
+
 async function ensureGroupParentPackage(projectName) {
-  const rememberedPkg = uniqueData.package_node;
-  const isMindMapCaption =
-    rememberedPkg === 'Mind Maps' ||
-    (rememberedPkg && /^Single_ETP_Package_/.test(rememberedPkg));
+  // Prefer our created Mind Map package only — never Ideas or product "Mind Maps".
   const candidates = [
-    uniqueData.groups_package_node,
-    isMindMapCaption ? rememberedPkg : null,
-    'Mind Maps',
+    isCreatedMindMapPackageCaption(session.uniqueData.groups_package_node)
+      ? session.uniqueData.groups_package_node
+      : null,
+    isCreatedMindMapPackageCaption(session.uniqueData.package_node)
+      ? session.uniqueData.package_node
+      : null,
   ].filter(Boolean);
 
   for (const name of candidates) {
     if (await nodeExists(name)) {
-      uniqueData.groups_package_node = name;
-      if (!uniqueData.package_node || !isMindMapCaption) {
-        uniqueData.package_node = name;
-      }
+      session.uniqueData.groups_package_node = name;
+      session.uniqueData.package_node = name;
       return name;
     }
   }
 
   const created = `Single_ETP_Package_${nextSuffix()}`;
   await resetToProject(projectName);
-  await repo.createSingleRecordPackage(created, 'Mind Map');
-  uniqueData.package_node = created;
-  uniqueData.groups_package_node = created;
-  await repo.ensureCreatedNodeVisible(created).catch(() => {});
+  await session.repo.createSingleRecordPackage(created, 'Mind Map');
+  session.uniqueData.package_node = created;
+  session.uniqueData.groups_package_node = created;
+  await session.repo.ensureCreatedNodeVisible(created).catch(() => {});
   return created;
 }
 
 async function recover() {
   try {
-    await repo.closeOpenMenus();
+    await session.repo.closeOpenMenus();
   } catch {
     // ignore
   }
   try {
-    await repo.forceCloseAllWindows();
-    await repo.waitForMaskToDisappear();
-    await repo.dismissIntroTourIfPresent();
+    await session.repo.forceCloseAllWindows();
+    await session.repo.waitForMaskToDisappear();
+    await session.repo.dismissIntroTourIfPresent();
   } catch {
     // ignore
   }
@@ -443,7 +444,7 @@ function splitVisible(expected, actual) {
   const visible = [];
   const notVisible = [];
   for (const item of expected || []) {
-    const { missing } = repo.compareMenuOptions([item], actual);
+    const { missing } = session.repo.compareMenuOptions([item], actual);
     if (missing.length) notVisible.push(item);
     else visible.push(item);
   }
@@ -453,7 +454,7 @@ function splitVisible(expected, actual) {
 function findUnexpected(expected, actual) {
   const unexpected = [];
   for (const item of actual || []) {
-    const { missing } = repo.compareMenuOptions([item], expected || []);
+    const { missing } = session.repo.compareMenuOptions([item], expected || []);
     if (missing.length) unexpected.push(item);
   }
   return unexpected;
@@ -477,7 +478,7 @@ async function checkSubmenus(submenus, softExpected) {
 
     for (const parentLabel of parentCandidates) {
       try {
-        await repo.hoverMenuItem(parentLabel);
+        await session.repo.hoverMenuItem(parentLabel);
         openedParent = parentLabel;
         lastError = null;
         break;
@@ -503,7 +504,7 @@ async function checkSubmenus(submenus, softExpected) {
     }
 
     try {
-      const subActual = await repo.getVisibleMenuItemNames({
+      const subActual = await session.repo.getVisibleMenuItemNames({
         topMostOnly: true,
       });
       const subSplit = splitVisible(childExpected, subActual);
@@ -561,12 +562,12 @@ async function runOneCheck(check, nodeName = '') {
         failed: true,
       };
     }
-    await repo.closeOpenMenus();
-    await repo.openContextMenuOnNode(nodeName);
+    await session.repo.closeOpenMenus();
+    await session.repo.openContextMenuOnNode(nodeName);
     const actual =
       id === 'right_click_horizontal_tools'
-        ? await repo.getVisibleContextMenuHorizontalToolNames()
-        : await repo.getVisibleMenuItemNames();
+        ? await session.repo.getVisibleContextMenuHorizontalToolNames()
+        : await session.repo.getVisibleMenuItemNames();
     const split = splitVisible(expected || [], actual);
     const unexpected = findUnexpected(expected || [], actual);
     if (unexpected.length) {
@@ -584,7 +585,7 @@ async function runOneCheck(check, nodeName = '') {
     warnings.push(...subResult.warnings);
     const notVisible = [...split.notVisible, ...subResult.notVisible];
 
-    await repo.closeOpenMenus();
+    await session.repo.closeOpenMenus();
     return {
       id,
       visible: split.visible,
@@ -595,7 +596,7 @@ async function runOneCheck(check, nodeName = '') {
     };
   }
 
-  const triggerLocator = repo.getTrigger(surface, trigger || {});
+  const triggerLocator = session.repo.getTrigger(surface, trigger || {});
   const triggerVisible = await triggerLocator.isVisible().catch(() => false);
 
   if (expected === null || expected === undefined) {
@@ -667,10 +668,10 @@ async function runOneCheck(check, nodeName = '') {
 
   let actual = [];
   try {
-    await repo.openMenu(triggerLocator);
-    actual = await repo.getVisibleMenuItemNames();
+    await session.repo.openMenu(triggerLocator);
+    actual = await session.repo.getVisibleMenuItemNames();
   } catch (e) {
-    await repo.closeOpenMenus().catch(() => {});
+    await session.repo.closeOpenMenus().catch(() => {});
     return {
       id,
       visible: [],
@@ -697,7 +698,7 @@ async function runOneCheck(check, nodeName = '') {
   warnings.push(...subResult.warnings);
   const notVisible = [...split.notVisible, ...subResult.notVisible];
 
-  await repo.closeOpenMenus();
+  await session.repo.closeOpenMenus();
 
   return {
     id,
@@ -711,11 +712,11 @@ async function runOneCheck(check, nodeName = '') {
 
 async function ensureAccessibilityNode(context) {
   const warnings = [];
-  const nodeName = resolveNodeName(context, uniqueData);
+  const nodeName = resolveNodeName(context, session.uniqueData);
   if (!nodeName) {
     throw new Error(
       `Node name is empty for '${context.id}' ` +
-        `(setup must provide uniqueData.${context.node?.nameKey}).`,
+        `(setup must provide session.uniqueData.${context.node?.nameKey}).`,
     );
   }
 
@@ -734,7 +735,7 @@ async function ensureAccessibilityNode(context) {
 
   if (context.id === 'component_record') {
     await selectPrimaryComponentRecord(nodeName);
-    return { nodeName: uniqueData.component_record_node || nodeName, warnings };
+    return { nodeName: session.uniqueData.component_record_node || nodeName, warnings };
   }
 
   if (context.id === 'component_package') {
@@ -742,12 +743,14 @@ async function ensureAccessibilityNode(context) {
     return { nodeName, warnings };
   }
 
+  if (context.id === 'project_group') {
+    // Project Group lives in Switch Project list — not under Kitchen-Sink tree search.
+    await selectProjectNodeOnly(nodeName);
+    return { nodeName, warnings };
+  }
+
   try {
-    if (context.id === 'project_group') {
-      await repo.selectNodeByName(nodeName, 20000, { waitForEditor: false });
-    } else {
-      await selectExistingNode(nodeName);
-    }
+    await selectExistingNode(nodeName);
   } catch (e) {
     throw new Error(
       `Node "${nodeName}" was not found in the tree for '${context.id}'. ` +
@@ -780,7 +783,7 @@ async function runAccessibilityContext(context) {
 
     if (context.node.reviewTypeHint) {
       try {
-        await repo.assertNodeType(context.node.reviewTypeHint);
+        await session.repo.assertNodeType(context.node.reviewTypeHint);
       } catch (e) {
         warnings.push(
           `Node type tip check for "${context.node.reviewTypeHint}" did not match. ` +
@@ -792,8 +795,8 @@ async function runAccessibilityContext(context) {
   } else {
     const projectName = projectNameOf();
     try {
-      await repo.selectProjectNodeInTree(projectName);
-      await repo.actionToolbar
+      await session.repo.selectProjectNodeInTree(projectName);
+      await session.repo.actionToolbar
         .filter({ visible: true })
         .first()
         .waitFor({ state: 'visible', timeout: 15000 });
@@ -828,7 +831,7 @@ async function runAccessibilityContext(context) {
       await recover();
     }
     try {
-      await repo.closeOpenMenus();
+      await session.repo.closeOpenMenus();
     } catch {
       // ignore
     }
@@ -935,7 +938,7 @@ async function runVerifyToolbarAction(contextId, checkId) {
   }
   const { nodeName } = await ensureAccessibilityNode(context);
   const result = await runOneCheck(check, nodeName);
-  await repo.closeOpenMenus().catch(() => {});
+  await session.repo.closeOpenMenus().catch(() => {});
   expect(result.failed, formatSingleCheck(contextId, result)).toBeFalsy();
 }
 
@@ -966,36 +969,16 @@ async function runAccessibilityCheck(repoPage, check) {
 
 const accessibility = {
   async openSharedSession({ browser, baseData }) {
-    const projectName =
-      baseData.project_to_select || env.projectName || 'Kitchen-Sink';
-    const context = await browser.newContext({
-      storageState: AUTH_STATE_PATH,
-    });
-    sharedPage = await context.newPage();
-    repo = await ensureRepositoryExplorerReady(sharedPage, baseData);
-    uniqueData = fs.existsSync(UNIQUE_DATA_PATH)
-      ? {
-          ...baseData,
-          ...JSON.parse(fs.readFileSync(UNIQUE_DATA_PATH, 'utf8')),
-        }
-      : { ...baseData, project_to_select: projectName };
-    uniqueData.project_to_select = projectName;
-    return { page: sharedPage, repo };
+    await session.open({ browser, baseData });
+    return { page: session.page, repo: session.repo };
   },
 
   async closeSharedSession() {
-    if (uniqueData) persistUniqueData();
-    await sharedPage?.context()?.close();
-    sharedPage = null;
-    repo = null;
+    await session.close();
   },
 
   async failIfScriptError(testInfo) {
-    if (sharedPage) {
-      await failIfScriptErrorPresent(sharedPage, testInfo, {
-        allowTimeoutError: true,
-      });
-    }
+    await session.failIfScriptError(testInfo);
   },
 
   async selectProject() {
@@ -1015,7 +998,7 @@ const accessibility = {
 
   /** @returns {Promise<string>} */
   async getSelectedProjectName() {
-    return repo.getSelectedProjectName();
+    return session.repo.getSelectedProjectName();
   },
 
   /**
@@ -1023,11 +1006,13 @@ const accessibility = {
    * @param {string} expectedName
    */
   async verifySelectedProject(expectedName) {
-    await repo.verifySelectedProject(expectedName);
+    await session.repo.verifySelectedProject(expectedName);
   },
 
   /**
-   * Select Project Group. Pass { create: true } to create when missing.
+   * Select Project Group via Switch Project (Select a Project dialog).
+   * Never RE tree / Name search — groups are not under the current project tree.
+   * Pass { create: true } to create when missing, then Switch Project to it.
    * @param {{ create?: boolean }} [opts]
    */
   async selectProjectGroup({ create = false } = {}) {
@@ -1038,10 +1023,11 @@ const accessibility = {
       create,
       createFn: async () => {
         const name = `ProjectGroup_${nextSuffix()}`;
-        await repo.createProjectGroup(name);
+        await session.repo.createProjectGroup(name);
         return name;
       },
-      selectMode: 'any',
+      // tree mode → selectProjectNodeOnly → Switch Project (not RE search)
+      selectMode: 'tree',
     });
     persistUniqueData();
   },
@@ -1059,46 +1045,46 @@ const accessibility = {
     const kitchenSink = projectNameOf();
     // header = Kitchen-Sink before create
     await resetToProject(kitchenSink);
-    await repo.verifySelectedProject(kitchenSink);
+    await session.repo.verifySelectedProject(kitchenSink);
 
-    let name = uniqueData.component_project_node;
+    let name = session.uniqueData.component_project_node;
     if (create) {
       let reused = false;
       if (name) {
         // One search only — do not refresh/search 4x for a stale remembered name.
-        reused = await repo.trySwitchProject(name);
+        reused = await session.repo.trySwitchProject(name);
         if (!reused) {
-          delete uniqueData.component_project_node;
+          delete session.uniqueData.component_project_node;
           persistUniqueData();
           name = null;
         }
       }
       if (!reused) {
         await resetToProject(kitchenSink);
-        await repo.verifySelectedProject(kitchenSink);
+        await session.repo.verifySelectedProject(kitchenSink);
         const caption = `Component_${nextSuffix()}`;
         const code = `CP_${nextSuffix()}`;
         // Throws if wizard has no success UI or project is missing from Switch list.
-        await repo.createComponentCatalogProject(
+        await session.repo.createComponentCatalogProject(
           caption,
           'Accessibility component project',
           code,
         );
         name = caption;
-        uniqueData.component_project_node = name;
+        session.uniqueData.component_project_node = name;
         persistUniqueData();
         // Create often already selects the Component in header + tree — check first.
         // Switch Project only when tree/header are not already on the new Component.
-        const header = await repo.getSelectedProjectName().catch(() => '');
-        const treeRoot = await repo.getTreeRootProjectName().catch(() => '');
+        const header = await session.repo.getSelectedProjectName().catch(() => '');
+        const treeRoot = await session.repo.getTreeRootProjectName().catch(() => '');
         if (header === name && treeRoot === name) {
-          await repo.verifyHeaderMatchesTreeProject(name);
+          await session.repo.verifyHeaderMatchesTreeProject(name);
         } else if (treeRoot === name) {
-          await repo.selectProjectNodeInTree(name).catch(() => {});
-          await repo.verifyHeaderMatchesTreeProject(name);
+          await session.repo.selectProjectNodeInTree(name).catch(() => {});
+          await session.repo.verifyHeaderMatchesTreeProject(name);
         } else {
           await runSwitchProject(name);
-          await repo.verifyHeaderMatchesTreeProject(name);
+          await session.repo.verifyHeaderMatchesTreeProject(name);
         }
       } else {
         await ensureComponentProjectRootSelected(name);
@@ -1110,7 +1096,7 @@ const accessibility = {
         );
       }
       await runSwitchProject(name);
-      await repo.verifySelectedProject(name);
+      await session.repo.verifySelectedProject(name);
     }
 
     // Refresh explorer, then force project root (not Wiki) before callers verify.
@@ -1121,11 +1107,11 @@ const accessibility = {
 
   /**
    * Select the primary Component record under the current Component project
-   * (caption like "Name [COMP-#####]"). Remembers uniqueData.component_record_node.
+   * (caption like "Name [COMP-#####]"). Remembers session.uniqueData.component_record_node.
    * @returns {Promise<string>}
    */
   async selectComponentRecord() {
-    const projectName = uniqueData.component_project_node;
+    const projectName = session.uniqueData.component_project_node;
     if (!projectName) {
       throw new Error('component_project_node missing — select Component project first.');
     }
@@ -1140,7 +1126,7 @@ const accessibility = {
    * Skips captions that are not in the tree.
    */
   async verifyInfoScreenActionsWhenComponentPackagesAreSelected() {
-    const projectName = uniqueData.component_project_node;
+    const projectName = session.uniqueData.component_project_node;
     if (!projectName) {
       throw new Error('component_project_node missing — select Component project first.');
     }
@@ -1166,12 +1152,12 @@ const accessibility = {
 
     const found = [];
     for (const caption of candidates) {
-      if (await repo.isTreeNodeVisible(caption)) {
+      if (await session.repo.isTreeNodeVisible(caption)) {
         found.push(caption);
       }
     }
     // Also pick visible [PKG-…] children under the tree.
-    const pkgTexts = await sharedPage
+    const pkgTexts = await session.page
       .locator('span.x-tree-node-text')
       .filter({ visible: true })
       .allInnerTexts()
@@ -1188,7 +1174,7 @@ const accessibility = {
     }
 
     for (const caption of found) {
-      uniqueData.component_package_node = caption;
+      session.uniqueData.component_package_node = caption;
       persistUniqueData();
       await verifyInfoScreenActions('component_package');
     }
@@ -1200,20 +1186,18 @@ const accessibility = {
 
   async selectOrCreateMindMapPackage() {
     const projectName = projectNameOf();
-    const remembered = uniqueData.package_node;
-    const isMindMapCaption =
-      remembered === 'Mind Maps' ||
-      (remembered && /^Single_ETP_Package_/.test(remembered));
-    if (remembered && !isMindMapCaption) {
-      delete uniqueData.package_node;
+    const remembered = session.uniqueData.package_node;
+    // Only reuse our created Mind Map caption — never SysML / product "Mind Maps".
+    if (remembered && !isCreatedMindMapPackageCaption(remembered)) {
+      delete session.uniqueData.package_node;
     }
     await resolveOrCreateCaption({
       dataKey: 'package_node',
-      candidates: ['Mind Maps'],
+      candidates: [],
       projectName,
       create: async () => {
         const caption = `Single_ETP_Package_${nextSuffix()}`;
-        await repo.createSingleRecordPackage(caption, 'Mind Map');
+        await session.repo.createSingleRecordPackage(caption, 'Mind Map');
         return caption;
       },
     });
@@ -1223,10 +1207,10 @@ const accessibility = {
   async selectIdeasPackage() {
     const context = contextById('system_package');
     const name =
-      uniqueData.system_package_node ||
+      session.uniqueData.system_package_node ||
       context.node?.defaultName ||
       'Ideas';
-    uniqueData.system_package_node = name;
+    session.uniqueData.system_package_node = name;
     if (!(await nodeExists(name))) {
       throw new Error(
         `System package "${name}" not found in Repository Explorer (cannot create).`,
@@ -1244,7 +1228,7 @@ const accessibility = {
       projectName: projectNameOf(),
       create: async () => {
         const caption = `OneView_${nextSuffix()}`;
-        await repo.createOneViewDocument(caption);
+        await session.repo.createOneViewDocument(caption);
         return caption;
       },
     });
@@ -1258,7 +1242,7 @@ const accessibility = {
       projectName: projectNameOf(),
       create: async () => {
         const caption = `Folder_${nextSuffix()}`;
-        await repo.createNewFolder(caption);
+        await session.repo.createNewFolder(caption);
         return caption;
       },
     });
@@ -1267,10 +1251,10 @@ const accessibility = {
 
   async selectOrCreateGroupUnderMindMapPackage() {
     const projectName = projectNameOf();
-    const rememberedGroup = uniqueData.groups_node;
+    const rememberedGroup = session.uniqueData.groups_node;
     if (rememberedGroup && (await nodeExists(rememberedGroup))) {
       await selectExistingNode(rememberedGroup, {
-        parentName: uniqueData.groups_package_node || uniqueData.package_node,
+        parentName: session.uniqueData.groups_package_node || session.uniqueData.package_node,
       });
       persistUniqueData();
       return;
@@ -1279,9 +1263,9 @@ const accessibility = {
     const pkg = await ensureGroupParentPackage(projectName);
     await selectExistingNode(pkg);
     const name = `Group_${nextSuffix()}`;
-    await repo.createGroupUnderPackage(pkg, name);
-    uniqueData.groups_node = name;
-    await repo
+    await session.repo.createGroupUnderPackage(pkg, name);
+    session.uniqueData.groups_node = name;
+    await session.repo
       .ensureCreatedNodeVisible(name, { parentName: pkg })
       .catch(async () => {
         await selectExistingNode(name, { parentName: pkg });
@@ -1294,10 +1278,10 @@ const accessibility = {
 
   async selectQualityAssurance() {
     const context = contextById('quality_assurance');
-    const nodeName = resolveNodeName(context, uniqueData);
+    const nodeName = resolveNodeName(context, session.uniqueData);
     if (!nodeName) {
       throw new Error(
-        `Empty name for quality_assurance (need uniqueData.${context.node?.nameKey})`,
+        `Empty name for quality_assurance (need session.uniqueData.${context.node?.nameKey})`,
       );
     }
     if (!(await nodeExists(nodeName))) {
@@ -1311,10 +1295,10 @@ const accessibility = {
 
   async selectDefects() {
     const context = contextById('defects');
-    const nodeName = resolveNodeName(context, uniqueData);
+    const nodeName = resolveNodeName(context, session.uniqueData);
     if (!nodeName) {
       throw new Error(
-        `Empty name for defects (need uniqueData.${context.node?.nameKey})`,
+        `Empty name for defects (need session.uniqueData.${context.node?.nameKey})`,
       );
     }
     if (!(await nodeExists(nodeName))) {

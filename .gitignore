@@ -10,4 +10,5 @@ reports/
 !.env.example
 *.log
 tests/repository-explorer/.accessibility-unique.json
+tests/repository-explorer/.right-click-unique.json
 scripts/probe-*.js

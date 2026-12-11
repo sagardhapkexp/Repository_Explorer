@@ -14,6 +14,7 @@ const { dismissScriptErrorIfPresent } = require('./appScriptError');
  * Project Name : TopTeam-Automation Repository Explorer
  * Changes log : Settle after login, dismiss one transient Script Error, ensure project dialog is closed
  *  - Works with saved storageState (skips credential entry when login form is absent)
+ *  - Fail-fast when BASE_URL/APPLICATION_URL missing before open
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -24,6 +25,12 @@ const { dismissScriptErrorIfPresent } = require('./appScriptError');
 async function loginAndSelectProject(page, opts = {}) {
   const loginPage = new LoginPage(page);
   const projectSelectPage = new ProjectSelectPage(page);
+
+  if (!opts.url && !env.applicationUrl && !env.baseUrl) {
+    throw new Error(
+      'BASE_URL or APPLICATION_URL missing - set them in .env (or pass opts.url)',
+    );
+  }
 
   await loginPage.open(opts.url);
 

@@ -8,6 +8,9 @@
  * Project Name : TopTeam-Automation
  * Changes log : Added repository-explorer-setup + storageState for saved login reuse
  *  - Switch Repository Explorer from WebKit to Chrome
+ *  - Use machine screen size: viewport null + Chrome --start-maximized (no fixed 1920x1080)
+ *  - Drop deviceScaleFactor when viewport is null (Playwright rejects the combo)
+ *  - Default trace retain-on-failure for RE and Link Type (override RE via PW_TRACE)
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -17,13 +20,24 @@ require('dotenv').config();
 const { defineConfig, devices } = require('@playwright/test');
 const {AUTH_STATE_PATH, } = require('./helpers/repository-explorer/authState');
 
+// Fill the OS window (maximized) instead of a fixed viewport that may exceed the machine.
+const maximizedWindow = {
+  viewport: null,
+  launchOptions: {
+    args: ['--start-maximized'],
+  },
+};
+
+const { deviceScaleFactor: _ignoredScale, ...desktopChrome } =
+  devices['Desktop Chrome'];
+
 const reUse = {
-  ...devices['Desktop Chrome'],
+  ...desktopChrome,
   channel: 'chrome',
   baseURL: process.env.BASE_URL,
-  viewport: { width: 1920, height: 1080 },
+  ...maximizedWindow,
   actionTimeout: 15_000,
-  trace: process.env.PW_TRACE || 'on',
+  trace: process.env.PW_TRACE || 'retain-on-failure',
   screenshot: 'only-on-failure',
   video: 'retain-on-failure',
   headless: process.env.PW_HEADLESS === '1',
@@ -61,9 +75,9 @@ module.exports = defineConfig({
       use: {
         // Playwright baseURL is origin only; the full editor URL stays in LINK_TYPE_URL
         baseURL: (process.env.LINK_TYPE_URL || '').split('#')[0],
-        viewport: { width: 1600, height: 900 },
+        ...maximizedWindow,
         actionTimeout: 12_000,
-        trace: 'on',
+        trace: process.env.PW_TRACE || 'retain-on-failure',
       },
     },
   ],

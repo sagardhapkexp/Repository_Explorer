@@ -6,6 +6,7 @@
  * Changed by : SagarD
  * Project Name : TopTeam-Automation
  * Changes log : AFTER_CREATE_MS for post-create auto-select pause before locate
+ *  - POLL_MS for short Ext menu/tool poll loops
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -18,6 +19,7 @@ const Timeouts = {
   MASK: 15000,
   SHORT_WAIT_MS: 500,
   MEDIUM_WAIT_MS: 800,
+  POLL_MS: 150,
   AFTER_NAV_MS: 2000,
   AFTER_ACTION_MS: 1500,
   AFTER_CREATE_MS: 1000,

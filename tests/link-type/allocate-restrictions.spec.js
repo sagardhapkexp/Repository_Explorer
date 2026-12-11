@@ -1,13 +1,13 @@
-require('dotenv').config();
 const { test, expect } = require('@playwright/test');
 const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
+const { env } = require('../../shared');
 const { openEditor } = require('./openEditor');
 
 test('TC-514972 — restricted/system fields are not offered in Add Fields', async ({ page }, testInfo) => {
   test.setTimeout(180_000);
 
   const fieldsPage = new LinkTypeFieldsPage(page);
-  const linkType = process.env.LINK_TYPE_PRIMARY || 'Composed Of';
+  const linkType = env.linkTypePrimary;
   const evidence = [];
 
   await openEditor(page, fieldsPage);
@@ -32,7 +32,7 @@ test('TC-488485 — included Text field caption is locked; Usage Hint stays edit
   test.setTimeout(180_000);
 
   const fieldsPage = new LinkTypeFieldsPage(page);
-  const linkType = process.env.LINK_TYPE_PRIMARY || 'Composed Of';
+  const linkType = env.linkTypePrimary;
   const caption = `PW_AllocProps_${Date.now()}`;
   const evidence = [];
 
