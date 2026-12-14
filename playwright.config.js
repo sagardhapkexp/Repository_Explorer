@@ -11,6 +11,7 @@
  *  - Use machine screen size: viewport null + Chrome --start-maximized (no fixed 1920x1080)
  *  - Drop deviceScaleFactor when viewport is null (Playwright rejects the combo)
  *  - Default trace retain-on-failure for RE and Link Type (override RE via PW_TRACE)
+ *  - Headless (PW_HEADLESS=1): fixed 1920x1080 — maximize is unreliable and clips Ext wizard footers
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -20,13 +21,22 @@ require('dotenv').config();
 const { defineConfig, devices } = require('@playwright/test');
 const {AUTH_STATE_PATH, } = require('./helpers/repository-explorer/authState');
 
-// Fill the OS window (maximized) instead of a fixed viewport that may exceed the machine.
-const maximizedWindow = {
-  viewport: null,
-  launchOptions: {
-    args: ['--start-maximized'],
-  },
-};
+const isHeadless = process.env.PW_HEADLESS === '1';
+
+// Headed: fill the OS window. Headless: fixed size so Ext wizard Next/Exit stay in view.
+const windowUse = isHeadless
+  ? {
+      viewport: { width: 1920, height: 1080 },
+      launchOptions: {
+        args: ['--window-size=1920,1080'],
+      },
+    }
+  : {
+      viewport: null,
+      launchOptions: {
+        args: ['--start-maximized'],
+      },
+    };
 
 const { deviceScaleFactor: _ignoredScale, ...desktopChrome } =
   devices['Desktop Chrome'];
@@ -35,12 +45,12 @@ const reUse = {
   ...desktopChrome,
   channel: 'chrome',
   baseURL: process.env.BASE_URL,
-  ...maximizedWindow,
+  ...windowUse,
   actionTimeout: 15_000,
   trace: process.env.PW_TRACE || 'retain-on-failure',
   screenshot: 'only-on-failure',
   video: 'retain-on-failure',
-  headless: process.env.PW_HEADLESS === '1',
+  headless: isHeadless,
 };
 
 module.exports = defineConfig({
@@ -75,7 +85,7 @@ module.exports = defineConfig({
       use: {
         // Playwright baseURL is origin only; the full editor URL stays in LINK_TYPE_URL
         baseURL: (process.env.LINK_TYPE_URL || '').split('#')[0],
-        ...maximizedWindow,
+        ...windowUse,
         actionTimeout: 12_000,
         trace: process.env.PW_TRACE || 'retain-on-failure',
       },

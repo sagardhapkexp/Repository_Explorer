@@ -1,5 +1,14 @@
 /**
  * Unique captions / names for automation rows (PW_ prefix + run stamp).
+ *
+ * ChangeId : 2026-12-13-13-50-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation
+ * Changes log : Remove unused uniqueOfLength export; keep runStamp internal
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
 
 function runStamp() {
@@ -11,11 +20,4 @@ function uniqueCaption(prefix) {
   return `${prefix}_${runStamp()}`;
 }
 
-/** Unique caption/list name of exact `length` using a run stamp. */
-function uniqueOfLength(length, stamp, pad = 'A') {
-  const seed = `PW${stamp}`;
-  if (length <= seed.length) return `${seed}${pad.repeat(length)}`.slice(0, length);
-  return seed + pad.repeat(length - seed.length);
-}
-
-module.exports = { uniqueCaption, uniqueOfLength, runStamp };
+module.exports = { uniqueCaption };

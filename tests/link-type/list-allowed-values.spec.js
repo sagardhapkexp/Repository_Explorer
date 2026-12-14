@@ -1,19 +1,24 @@
-require('dotenv').config();
-const { test, expect } = require('@playwright/test');
-const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
-const { openEditor } = require('./openEditor');
-const cases = require('./data/list-allowed-values.cases');
-
 /**
  * Data-driven Allowed Values Management (CLLG-491817).
- * One List field; cases from tests/data/list-allowed-values.cases.js.
+ * One List field; cases from tests/link-type/data/list-allowed-values.cases.js.
+ *
+ * ChangeId : 2026-12-13-13-55-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation Link Type
+ * Changes log : Use shared LT fixtures/test.js; drop redundant dotenv
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
+const { test, expect, openEditor } = require('./fixtures/test');
+const cases = require('./data/list-allowed-values.cases');
+
 test.describe.configure({ mode: 'serial' });
 
-test('List Allowed Values — data-driven', async ({ page }, testInfo) => {
+test('List Allowed Values — data-driven', async ({ page, fieldsPage }, testInfo) => {
   test.setTimeout(420_000);
 
-  const fieldsPage = new LinkTypeFieldsPage(page);
   const editor = fieldsPage.splitEditor;
   const caption = `PW_LOV_${Date.now()}`;
   const evidence = [];

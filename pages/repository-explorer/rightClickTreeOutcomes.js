@@ -1,18 +1,39 @@
 /**
- * Right-click outcome helpers restored onto RepositoryExpPage facade.
- * Tree order, sibling proof, drag-move, Non-Trace Links membership.
+ * Right-click tree outcomes — expand/order/siblings/drag/Non-Trace Links proof.
+ * Wired onto RepositoryExpPage so right-click helpers still call repo.* methods.
  *
  * ChangeId : 2026-12-11-11-40-00
  * Changed Dt : 11-12-2026
  * Changed by : ShubhamB
  * Project Name : TopTeam-Automation Repository Explorer
- * Changes log : Restored right-click tree/outcome methods as mixin (facade API)
+ * Changes log : Right-click tree outcome methods (functionality-named file)
+ *  - Renamed from mixins/rightClickExtras.js → rightClickTreeOutcomes.js
+ *  - isTreeCaptionInDom + getSubtreeDepthSnapshot for Expand/Collapse (lazy DOM, no search)
+ *  - isTreeNodeUnderParent honors expandParent:false (do not reload collapsed children)
+ *  - scrollTreeUntilCaption for buffered/virtualized tree after Expand All
+ *  - createChildRecordUnderPackage: settleAfterCreateSubmit + Information dismiss
+ *  - createChildRecordUnderPackage: select parent via scroll/search (virtualized tree)
+ *  - createChildRecordUnderPackage: expand QA + refresh before child visibility proof
+ *  - clearTreeSearch: opts.dismissInformation (default true)
+ *  - getSubtreeDepthSnapshot: one page.evaluate batch (failure-message use)
+ *  - dragTreeNodeOntoNode: scroll both captions into view before dragTo
+ *  - isTreeCaptionInDom / getCaptionOrderIndexes tolerate Show Record Disp.Id suffix
  * Reviewer : SourabhR
  * Status : Pending
  * Review Dt :
  */
-const { settleBusy, Timeouts } = require('../../../shared');
-const { TreeNavigator } = require('../TreeNavigator');
+const { expect } = require('@playwright/test');
+const { settleBusy, Timeouts } = require('../../shared');
+const { TreeNavigator, captionMatch } = require('./TreeNavigator');
+const { selectNode } = require('../../helpers/repository-explorer/selectNode');
+
+/** @param {string} caption */
+function stripDispIdSuffix(caption) {
+  return String(caption)
+    .replace(/\s*\[[^\]]+\]\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 module.exports = {
   /**
@@ -113,6 +134,23 @@ module.exports = {
   },
 
   /**
+   * @param {string} nodeName
+   * @returns {Promise<number>}
+   */
+  async getTreeNodeAriaLevel(nodeName) {
+    const tree = new TreeNavigator(this.page);
+    const { byCell, bySpan } = tree.nodeByName(nodeName);
+    const label = (await byCell.isVisible().catch(() => false)) ? byCell : bySpan;
+    if (!(await label.isVisible().catch(() => false))) return 0;
+    const row = label
+      .locator('xpath=ancestor::*[@role="row"][1]')
+      .or(label.locator('xpath=ancestor::tr[1]'));
+    return Number(
+      (await row.first().getAttribute('aria-level').catch(() => null)) || 0,
+    );
+  },
+
+  /**
    * Visible tree captions in document order (exact text of node labels).
    * @returns {Promise<string[]>}
    */
@@ -134,7 +172,12 @@ module.exports = {
    */
   async getCaptionOrderIndexes(captions) {
     const all = await this.getVisibleTreeCaptionsInOrder();
-    return captions.map((c) => all.indexOf(c));
+    const stripped = all.map(stripDispIdSuffix);
+    return captions.map((c) => {
+      const exact = all.indexOf(c);
+      if (exact >= 0) return exact;
+      return stripped.indexOf(stripDispIdSuffix(c));
+    });
   },
 
   /**
@@ -293,6 +336,11 @@ module.exports = {
    */
   async dragTreeNodeOntoNode(sourceName, targetName) {
     this.log(`Drag tree node "${sourceName}" onto "${targetName}"`);
+    await this.scrollTreeUntilCaption(targetName, 15000);
+    await this.scrollTreeUntilCaption(sourceName, 15000);
+    if (!(await this.isTreeCaptionInDom(targetName))) {
+      await this.scrollTreeUntilCaption(targetName, 15000);
+    }
     const tree = new TreeNavigator(this.page);
     const src = tree.nodeByName(sourceName);
     const dst = tree.nodeByName(targetName);
@@ -304,9 +352,11 @@ module.exports = {
       : dst.bySpan;
     await source.waitFor({ state: 'visible', timeout: 15000 });
     await target.waitFor({ state: 'visible', timeout: 15000 });
+    await this.closeOpenMenus().catch(() => {});
     await source.scrollIntoViewIfNeeded();
     await target.scrollIntoViewIfNeeded();
-    await source.dragTo(target);
+    // force: true — virtualized tree / side panels often intercept mid-drag.
+    await source.dragTo(target, { force: true });
     await this.waitForMaskToDisappear();
     await settleBusy(this.page, 10000);
     await this.confirmVisibleDialog({ accept: true }).catch(() => {});
@@ -328,19 +378,163 @@ module.exports = {
       `Creating "${childName}" (${recordType}) under package "${packageName}"`,
     );
     await this.returnToRepositoryExplorer();
-    await this.selectNodeByName(packageName, 15000, { waitForEditor: false });
+    // Virtualized tree: bare selectNodeByName times out when the package is off-screen.
+    await selectNode(this, packageName, { allowSearch: true });
     await this.selectRecordNewMenuOption(recordType);
     await this.waitForMaskToDisappear();
     await this.submitNamedCreate(childName);
-    await this.waitForMaskToDisappear();
+    await this.settleAfterCreateSubmit();
     await this.forceCloseAllWindows().catch(() => {});
     await this.returnToRepositoryExplorer();
-    await this.ensureCreatedNodeVisible(childName, { parentName: packageName });
+    await this.dismissInfoDialogIfPresent().catch(() => {});
+    // Groups under Mind Map packages often nest under Quality Assurance.
+    await this.expandTreeNode(packageName).catch(() => {});
+    await this.expandTreeNode('Quality Assurance').catch(() => {});
+    try {
+      await this.ensureCreatedNodeVisible(childName, { parentName: packageName });
+    } catch {
+      await this.refreshExplorer().catch(() => {});
+      await this.expandTreeNode(packageName).catch(() => {});
+      await this.expandTreeNode('Quality Assurance').catch(() => {});
+      await this.ensureCreatedNodeVisible(childName, { parentName: packageName });
+    }
+    await expect
+      .poll(
+        async () => {
+          if (await this.isTreeCaptionInDom(childName)) return true;
+          await this.expandTreeNode(packageName).catch(() => {});
+          await this.expandTreeNode('Quality Assurance').catch(() => {});
+          if (await this.scrollTreeUntilCaption(childName, 4000).catch(() => false)) {
+            return true;
+          }
+          try {
+            await this.selectNodeViaSearch(childName, {
+              waitForEditor: false,
+              parentName: packageName,
+            });
+            return this.isTreeCaptionInDom(childName);
+          } catch {
+            return false;
+          }
+        },
+        {
+          timeout: 25000,
+          message: `Expected created "${childName}" visible in RE tree after create`,
+        },
+      )
+      .toBe(true);
   },
 
-  /** Clear RE Name/Title / repository search so filtered tree does not poison later asserts. */
-  async clearTreeSearch() {
-    await this._clearTreeSearchBox().catch(() => {});
+  /**
+   * Clear RE Name/Title search so filtered tree does not poison later asserts.
+   * @param {{ dismissInformation?: boolean }} [opts] dismissInformation defaults true
+   */
+  async clearTreeSearch(opts = {}) {
+    await this._clearTreeSearchBox(opts);
+  },
+
+  /**
+   * True when caption exists as an attached tree node text (lazy-load aware).
+   * Collapsed / never-expanded children are typically absent from the DOM.
+   * Never uses tree search.
+   * @param {string} caption
+   */
+  async isTreeCaptionInDom(caption) {
+    const count = await this.page
+      .locator('.x-tree-view span.x-tree-node-text, [role="tree"] span.x-tree-node-text')
+      .getByText(captionMatch(caption))
+      .count()
+      .catch(() => 0);
+    return count > 0;
+  },
+
+  /**
+   * Scroll the RE tree scroller until caption is rendered (buffered store).
+   * Does not use Search. Returns false if still absent after timeout.
+   * @param {string} caption
+   * @param {number} [timeoutMs]
+   */
+  async scrollTreeUntilCaption(caption, timeoutMs = 20000) {
+    if (await this.isTreeCaptionInDom(caption)) return true;
+    const tree = new TreeNavigator(this.page);
+    const scroller = tree.treeScroller;
+    if ((await scroller.count().catch(() => 0)) === 0) {
+      return this.isTreeCaptionInDom(caption);
+    }
+    await tree.scrollToTop();
+    const deadline = Date.now() + timeoutMs;
+    let lastTop = -1;
+    while (Date.now() < deadline) {
+      if (await this.isTreeCaptionInDom(caption)) return true;
+      const top = await scroller
+        .evaluate((el) => el.scrollTop)
+        .catch(() => 0);
+      await scroller
+        .evaluate((el) => {
+          el.scrollTop = Math.min(el.scrollTop + 280, el.scrollHeight);
+        })
+        .catch(() => {});
+      await this.page.waitForTimeout(Timeouts.POLL_MS);
+      const next = await scroller
+        .evaluate((el) => el.scrollTop)
+        .catch(() => 0);
+      if (next === lastTop) {
+        // Reached bottom — one more top→bottom pass then stop.
+        if (top === 0 || lastTop === next) {
+          await tree.scrollToBottom();
+          await this.page.waitForTimeout(Timeouts.POLL_MS);
+          if (await this.isTreeCaptionInDom(caption)) return true;
+          break;
+        }
+      }
+      lastTop = next;
+    }
+    return this.isTreeCaptionInDom(caption);
+  },
+
+  /**
+   * DOM-present rows under package (until next peer/ancestor level).
+   * Does not expand nodes — only what is already loaded.
+   * One page.evaluate batch (for failure messages; avoid per-row Playwright IPC).
+   * @param {string} packageName
+   * @returns {Promise<Array<{ caption: string, ariaLevel: number, index: number }>>}
+   */
+  async getSubtreeDepthSnapshot(packageName) {
+    return this.page.evaluate((pkg) => {
+      const rows = Array.from(
+        document.querySelectorAll(
+          '.x-tree-view [role="row"], [role="tree"] [role="row"]',
+        ),
+      );
+      let started = false;
+      let pLevel = 0;
+      /** @type {Array<{ caption: string, ariaLevel: number, index: number }>} */
+      const out = [];
+      let index = 0;
+      for (const row of rows) {
+        const textEl = row.querySelector('span.x-tree-node-text');
+        const text = (textEl && textEl.textContent
+          ? textEl.textContent
+          : ''
+        )
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!text) continue;
+        const level = Number(row.getAttribute('aria-level') || 0);
+        if (!started) {
+          if (text === pkg) {
+            started = true;
+            pLevel = level;
+            if (!pLevel) return [];
+            out.push({ caption: text, ariaLevel: level, index: index++ });
+          }
+          continue;
+        }
+        if (level > 0 && level <= pLevel) break;
+        out.push({ caption: text, ariaLevel: level, index: index++ });
+      }
+      return out;
+    }, packageName);
   },
 
   /**
@@ -349,9 +543,12 @@ module.exports = {
    * with child aria-level deeper than parent.
    * @param {string} childName
    * @param {string} parentName
+   * @param {{ expandParent?: boolean }} [opts] expandParent:false after Collapse All
    */
-  async isTreeNodeUnderParent(childName, parentName) {
-    await this.expandTreeNode(parentName).catch(() => {});
+  async isTreeNodeUnderParent(childName, parentName, opts = {}) {
+    if (opts.expandParent !== false) {
+      await this.expandTreeNode(parentName).catch(() => {});
+    }
     if (!(await this.isTreeNodeVisible(parentName))) return false;
     if (!(await this.isTreeNodeVisible(childName))) return false;
 

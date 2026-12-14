@@ -133,12 +133,18 @@
       "Collapse All"
     ],
     "rightClickHorizontalTools": [
+      "Move Up",
       "Move Down",
       "Move To",
       "Arrange Records Alphabetically",
       "Search within this hierarchy"
     ],
     "rightClickHorizontalToolsNoSearch": [
+      "Move Down",
+      "Move To",
+      "Arrange Records Alphabetically"
+    ],
+    "oneviewRightClickHorizontalTools": [
       "Move Down",
       "Move To",
       "Arrange Records Alphabetically"
@@ -781,7 +787,7 @@
         {
           "id": "right_click_horizontal_tools",
           "surface": "contextMenu",
-          "expectedCluster": "rightClickHorizontalToolsNoSearch"
+          "expectedCluster": "oneviewRightClickHorizontalTools"
         }
       ]
     },

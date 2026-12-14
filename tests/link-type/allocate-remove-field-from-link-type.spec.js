@@ -1,16 +1,25 @@
-const { test, expect } = require('@playwright/test');
-const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
-const { env } = require('../../shared');
-const { openEditor } = require('./openEditor');
-
 /**
  * TC-491626 — explicit confirm required to remove a field from a link type
  * TC-491632 — after confirm, master field still exists on Define Fields
+ *
+ * ChangeId : 2026-12-13-13-55-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation Link Type
+ * Changes log : Use shared LT fixtures/test.js for fieldsPage + openEditor
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
-test('Allocate Remove — cancel keeps field; confirm removes it; master is preserved', async ({ page }, testInfo) => {
+const { test, expect, openEditor } = require('./fixtures/test');
+const { env } = require('../../shared');
+
+test('Allocate Remove — cancel keeps field; confirm removes it; master is preserved', async ({
+  page,
+  fieldsPage,
+}, testInfo) => {
   test.setTimeout(180_000);
 
-  const fieldsPage = new LinkTypeFieldsPage(page);
   const linkType = env.linkTypePrimary;
   const caption = `PW_AllocRemove_${Date.now()}`;
   const evidence = [];

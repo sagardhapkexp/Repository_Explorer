@@ -1,16 +1,25 @@
-const { test, expect } = require('@playwright/test');
-const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
-const { env } = require('../../shared');
-const { openEditor } = require('./openEditor');
-
 /**
  * TC-491617 — cannot delete a master field while it is still allocated to a link type.
  * After it is removed from the link type, master delete is allowed.
+ *
+ * ChangeId : 2026-12-13-13-55-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation Link Type
+ * Changes log : Use shared LT fixtures/test.js for fieldsPage + openEditor
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
-test('TC-491617 — cannot delete master field while allocated', async ({ page }, testInfo) => {
+const { test, expect, openEditor } = require('./fixtures/test');
+const { env } = require('../../shared');
+
+test('TC-491617 — cannot delete master field while allocated', async ({
+  page,
+  fieldsPage,
+}, testInfo) => {
   test.setTimeout(180_000);
 
-  const fieldsPage = new LinkTypeFieldsPage(page);
   const linkType = env.linkTypePrimary;
   const caption = `PW_AllocBlockDel_${Date.now()}`;
   const evidence = [];

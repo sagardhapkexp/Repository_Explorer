@@ -1,6 +1,7 @@
 
 /**
- * Resolve accessibility expected-menu clusters and contexts from JSON.
+ * Resolve Info Screen expected-menu clusters and contexts from JSON (TC-210080).
+ * "Accessibility" here means menu/trigger presence — not WCAG.
  *
  * ChangeId : 2026-12-10-11-25-00
  * Changed Dt : 10-12-2026
@@ -18,6 +19,7 @@
  *  - component_record: Publish on recordToolbar only; drop Derive Artifacts submenu (opens wizard)
  *  - component_project + component_record right_click (projectRightClick / rightClick)
  *  - Drop component_package More checks; primary Component right-click only on record
+ *  - Clarify Info Screen menus (TC-210080), not WCAG
  *  - Removed all softExpected — every accessibility check hard-fails on missing options
  *  - Aligned projectMore/Integration/RightClick to live Kitchen-Sink captions
  *  - componentRecordRightClick + More/New aligned to live primary Component menus
@@ -26,14 +28,18 @@
  *  - Horizontal tools: Move Down/Move To/Arrange/Search (enabled qtips); drop Move up / Move
  *  - Tab trigger Detail → Record Details (live caption)
  *  - OneView horizontal tools omit Search within (no child hierarchy)
+ *  - INFO_SCREEN_CONTEXTS primary name; drop unused PROJECT_TOOLBAR_CHECKS (e2e phaseSteps removed)
+ *  - OneView horizontal includes Move Down; skipped at runtime if last sibling
+ *  - Horizontal Move Down: skip expected when node is last sibling (all nodes)
  *  - folderMore aligned to live Folder More (no Check In/Out / Promote to Library)
  *  - Defects: no Document View; right-click Delete/Copy only; horizontal tools no Search
  *  - package context: no defaultName (Mind Map via package_node create-if-missing only)
+ *  - rightClickHorizontalTools: include Move Up (Ideas live toolbar)
  * Reviewer : SagarD
  * Status : Pending
  * Review Dt :
  */
-const catalog = require('./accessibilityExpectedMenus.json');
+const catalog = require('./infoScreenExpectedMenus.json');
 
 const clusters = catalog.clusters || {};
 
@@ -46,7 +52,7 @@ function resolveCluster(name) {
   const value = clusters[name];
   if (!Array.isArray(value)) {
     throw new Error(
-      `accessibilityExpectedMenus.json: unknown cluster "${name}"`,
+      `infoScreenExpectedMenus.json: unknown cluster "${name}"`,
     );
   }
   return [...value];
@@ -135,7 +141,9 @@ function buildContexts() {
   }));
 }
 
-const ACCESSIBILITY_CONTEXTS = buildContexts();
+const INFO_SCREEN_CONTEXTS = buildContexts();
+/** @deprecated Use INFO_SCREEN_CONTEXTS */
+const ACCESSIBILITY_CONTEXTS = INFO_SCREEN_CONTEXTS;
 
 /**
  * Resolve node name from testData override or context default.
@@ -151,24 +159,6 @@ function resolveNodeName(context, testData = {}) {
   }
   return context.node.defaultName || '';
 }
-
-/**
- * Legacy project-toolbar tuples for e2e phaseSteps compatibility.
- * Shape: [checkId, buttonProp, methodName, expectedItems|null]
- */
-const PROJECT_TOOLBAR_CHECKS = (catalog.projectToolbarLegacy || []).map(
-  (entry) => {
-    const expected = Object.prototype.hasOwnProperty.call(
-      entry,
-      'expectedCluster',
-    )
-      ? resolveCluster(entry.expectedCluster)
-      : entry.expected === null
-        ? null
-        : [...(entry.expected || [])];
-    return [entry.id, entry.buttonProp, entry.methodName, expected];
-  },
-);
 
 const SHARE_CLUSTER = resolveCluster('share');
 const PRINT_CUSTOMIZE_CLUSTER = resolveCluster('printCustomize');
@@ -206,7 +196,7 @@ module.exports = {
   PROJECT_TOOLS_OPTIONS,
   PROJECT_IMPORT_OPTIONS,
   PROJECT_SHARE_OPTIONS,
+  INFO_SCREEN_CONTEXTS,
   ACCESSIBILITY_CONTEXTS,
-  PROJECT_TOOLBAR_CHECKS,
   resolveNodeName,
 };

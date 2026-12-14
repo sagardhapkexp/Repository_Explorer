@@ -1,6 +1,16 @@
 /**
  * Administration → Manage User Accounts.
  * Creates Author users via New User Wizard and verifies them in the users grid.
+ *
+ * ChangeId : 2026-12-13-13-50-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation
+ * Changes log : Moved from pages/repository-explorer/ to pages/admin/ (Admin, not RE tree)
+ *  - createUser Next steps via clickRobust (headless/outside-viewport Ext footers)
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
 const { env } = require('../../shared/config/env');
 const { clickRobust } = require('../../shared/helpers/clickRobust');
@@ -235,7 +245,7 @@ class ManageUserAccountsPage {
     await authorDialog
       .waitFor({ state: 'hidden', timeout: 15000 })
       .catch(() => {});
-    await this.nextButton.filter({ visible: true }).first().click();
+    await clickRobust(this.nextButton.filter({ visible: true }).first(), 15000);
 
     // STEP 3: CONFIGURE PROJECT ACCESS — prefer the journey project under
     // Sample Projects. Select All can hit projects the login cannot manage.
@@ -245,7 +255,7 @@ class ManageUserAccountsPage {
       .catch(() => {});
     await this.#selectProjectForNewUser(projectName);
     await this.nextButton.waitFor({ state: 'visible', timeout: 5000 });
-    await this.nextButton.click();
+    await clickRobust(this.nextButton.filter({ visible: true }).first(), 15000);
 
     if (await this.confirmYesButton.isVisible().catch(() => false)) {
       await this.confirmYesButton.click();

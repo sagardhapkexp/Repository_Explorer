@@ -7,6 +7,7 @@
  * Changed by : SagarD
  * Project Name : TopTeam-Automation Repository Explorer
  * Changes log : repositoryExplorerReady uses ensureRepositoryExplorerReady (saved auth only)
+ *  - Stop re-exporting ensureRepositoryExplorerReady (import helper directly if needed)
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -61,5 +62,4 @@ const test = playwright.test.extend({
 module.exports = {
   test,
   expect,
-  ensureRepositoryExplorerReady,
 };

@@ -1,10 +1,19 @@
-const { expect } = require('@playwright/test');
-const { DefineFieldSplitEditor } = require('./DefineFieldSplitEditor');
-
 /**
  * Configure Link Type Fields editor (#Admin/ConfigureLinkTypeFields).
  * Define Fields and Allocate each have their own Search / Delete / Refresh.
+ *
+ * ChangeId : 2026-12-13-13-50-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation Link Type
+ * Changes log : Remove unused editScreenLayoutButton and deleteAutomationFields
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
+const { expect } = require('@playwright/test');
+const { DefineFieldSplitEditor } = require('./DefineFieldSplitEditor');
+
 class LinkTypeFieldsPage {
   constructor(page) {
     this.page = page;
@@ -26,7 +35,6 @@ class LinkTypeFieldsPage {
     this.allocateDeleteButton = this.allocateToolbar.getByRole('button', { name: 'Delete Field', exact: true });
     this.allocateRefreshButton = this.allocateToolbar.locator('a[role="button"][data-qtip="Refresh"]');
     this.allocateSearchField = this.allocateToolbar.getByPlaceholder('Search Field');
-    this.editScreenLayoutButton = page.getByRole('button', { name: 'Edit Screen Layout', exact: true });
     this.splitEditor = new DefineFieldSplitEditor(page, this.definePanel);
   }
 
@@ -360,15 +368,6 @@ class LinkTypeFieldsPage {
     const stillThere = await this.gridCell('define', caption).isVisible().catch(() => false);
     await this.filterDefineSearch('');
     return { blocked: stillThere, deleted: !stillThere, message };
-  }
-
-  /** Delete leftover automation fields (PW_*). Prefer running when the list is small. */
-  async deleteAutomationFields(prefix = 'PW_') {
-    const { custom } = await this.listAvailableFields();
-    const captions = custom.map((f) => f.caption).filter((c) => String(c).startsWith(prefix));
-    if (captions.length === 0) return 0;
-    await this.deleteFieldsExcept(null, captions);
-    return captions.length;
   }
 
   /** Delete created fields; leave keepCaption for inclusion (pass null to delete all listed). */

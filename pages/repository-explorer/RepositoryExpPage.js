@@ -1,27 +1,21 @@
 /**
- * Repository Explorer toolbar, project create, package wizards, and menu checks.
+ * Repository Explorer page object — tree, toolbars, Switch Project, creates.
  *
- * ChangeId : 2026-12-10-16-00-00
- * Changed Dt : 10-12-2026
- * Changed by : SagarD
+ * ChangeId : 2026-12-14-15-40-00
+ * Changed Dt : 14-12-2026
+ * Changed by : ShubhamB
  * Project Name : TopTeam-Automation Repository Explorer
- * Changes log : Added createProjectGroup + createComponentCatalogProject wizard completers
- *  - Added switchProject (header Switch Project → Select a Project dialog)
- *  - getSelectedProjectName / verifySelectedProject for active project check
- *  - getSelectedProjectName reads only .tsHeader7 (header project label; near .tsIntroProjectLink)
- *  - refreshCompleteBrowser + verifyHeaderMatchesTreeProject after Component switch
- *  - switchProject waits for dialog close + mask/load after Select a Project OK
- *  - trySwitchProject: one search, dismiss if missing (no 4x retry on stale names)
- *  - createComponentCatalogProject requires success text + project listed in Switch Project
- *  - Set Project Administrator to display name "Test User Author" so creator can view Component
- *  - Project Admin + team member from TOPTEAM_DISPLAY_NAME (add current user only, not Add-all)
- *  - After Component load re-select project root (exact); Publish hard-fail for component_project
- *  - closeOpenMenus uses Escape / safe chrome click — not Wiki empty-page body
- *  - _closeDropdownClickElsewhere Escape-only (no .tsHeader7 click → Switch Project/mask)
- *  - Menu dismiss: Escape then safe tree-header click (not Wiki/.tsHeader7); dismiss Select a Project
- *  - getVisibleContextMenuHorizontalToolNames reads context-menu toolbar qtips (not vertical items)
- * Approver : SagarD
- *  - Info panel + right-click extras via pages/repository-explorer/mixins/* (facade API)
+ * Changes log : dismissIntroTourIfPresent removes leftover introjs overlay
+ *  - openMenu: dismiss intro before trigger click (Ideas/Defects menu opens)
+ *  - failIfCreateBlockedDialog: report already-exists / create error text instead of OK-dismiss
+ *  - submitNamedCreate: one primary click; Finish only (no second Create/OK/Save)
+ *  - settleAfterCreateSubmit: fail on already exists (do not clear and continue)
+ *  - dismissIntroTourIfPresent: also ×-close RE "quick tour of TopTeam" when Skip absent
+ *  - createProject: pass readyTestData through to wizardCreates settle
+ *  - createProject: opts.projectAdmin forwarded to wizardCreates
+ *  - selectRecordNewMenuOption: dismiss intro before New (DE tour overlay)
+ *  - dismissIntroTourIfPresent: thin wrap of shared global helper (introjs-floating)
+ * Reviewer : SourabhR
  * Status : Pending
  * Review Dt :
  */
@@ -33,8 +27,15 @@ const {
   clearExtMasks,
   settleBusy,
   dismissScriptErrorIfPresent,
+  dismissIntroTourIfPresent,
 } = require('../../shared');
+const { clickRobust } = require('../../shared/helpers/clickRobust');
 const { TreeNavigator } = require('./TreeNavigator');
+const wizardCreates = require('./wizardCreates');
+
+function escapeRegExp(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 class RepositoryExpPage {
   constructor(page) {
@@ -50,7 +51,7 @@ class RepositoryExpPage {
     // Lives beside .tsIntroProjectLink / Switch Project — not nested under it.
     // Never use Select a Project dialog or RE tree for “currently set project.”
     this.headerProjectName = page
-      .locator('.tsHeader7')
+      .locator('.tsHeader7, #tsWtLblAppHdrProjectName')
       .filter({ visible: true })
       .first();
     this.recordActionToolbar = page.locator(
@@ -81,21 +82,40 @@ class RepositoryExpPage {
     this.configureProjectButton = this.actionToolbar.getByRole('button', {
       name: 'Configure Project',
     });
-    this.branchButton = this.actionToolbar.getByRole('button', {
-      name: 'Branch',
-    });
+    // Branch / Baseline / Tools may be icon-only (title or data-qtip) on some builds.
+    this.branchButton = this.actionToolbar
+      .getByRole('button', { name: 'Branch' })
+      .or(
+        this.actionToolbar.locator(
+          '.x-btn[title*="Branch"], .x-btn[data-qtip*="Branch"]',
+        ),
+      )
+      .filter({ visible: true })
+      .first();
     this.integrationButton = this.actionToolbar.getByRole('button', {
       name: 'Integration',
     });
-    this.baselineButton = this.actionToolbar.getByRole('button', {
-      name: /Baseline/,
-    });
+    this.baselineButton = this.actionToolbar
+      .getByRole('button', { name: /Baseline/ })
+      .or(
+        this.actionToolbar.locator(
+          '.x-btn[title*="Baseline"], .x-btn[data-qtip*="Baseline"]',
+        ),
+      )
+      .filter({ visible: true })
+      .first();
     this.moreButton = this.actionToolbar.getByRole('button', {
       name: 'More',
     });
-    this.toolsButton = this.actionToolbar.getByRole('button', {
-      name: 'Tools',
-    });
+    this.toolsButton = this.actionToolbar
+      .getByRole('button', { name: 'Tools' })
+      .or(
+        this.actionToolbar.locator(
+          '.x-btn[title*="Tools"], .x-btn[data-qtip*="Tools"]',
+        ),
+      )
+      .filter({ visible: true })
+      .first();
     // Icon-only Tools/Import/Share often expose title= (not data-qtip) on project toolbar.
     this.importButton = this.actionToolbar
       .getByRole('button', { name: 'Import' })
@@ -106,6 +126,7 @@ class RepositoryExpPage {
       .locator(
         '.x-btn[title*="Share"], .x-btn[title*="Permalink"], .x-btn[data-qtip*="Share"], .x-btn[data-qtip*="Permalink"]',
       )
+      .or(this.actionToolbar.getByRole('button', { name: /Share|Permalink/i }))
       .filter({ visible: true })
       .first();
 
@@ -242,22 +263,56 @@ class RepositoryExpPage {
     console.log(`[${ts}] [RepositoryExpPage] ${message}`);
   }
 
+  /**
+   * Global intro dismiss (RE / Detail Editor / Traceability — same introjs-floating).
+   * Delegates to shared/helpers/dismissIntroTour.js.
+   */
   async dismissIntroTourIfPresent() {
-    if (await this.reposIntro.isVisible().catch(() => false)) {
-      await this.reposIntro.click();
-      this.log('Intro tour dismissed');
-    }
+    await dismissIntroTourIfPresent(this.page);
   }
 
   async selectProjectNodeInTree(projectName, timeout = 15000) {
     await this.dismissIntroTourIfPresent();
     await this.waitForMaskToDisappear();
     const tree = new TreeNavigator(this.page);
-    await tree.selectProjectNode(projectName, timeout);
-    await this.actionToolbar
-      .filter({ visible: true })
-      .first()
-      .waitFor({ state: 'visible', timeout });
+    const toolbar = this.actionToolbar.filter({ visible: true }).first();
+    const deadline = Date.now() + timeout;
+    let lastErr;
+    let refreshed = false;
+    while (Date.now() < deadline) {
+      try {
+        await this._clearTreeSearchBox({ dismissInformation: true }).catch(
+          () => {},
+        );
+        await this.closeOpenMenus().catch(() => {});
+        await this.page.keyboard.press('Escape').catch(() => {});
+        await tree.selectProjectNode(
+          projectName,
+          Math.min(10000, Math.max(2000, deadline - Date.now())),
+        );
+        await this.dismissIntroTourIfPresent();
+        if (await toolbar.isVisible().catch(() => false)) return;
+        await toolbar.waitFor({
+          state: 'visible',
+          timeout: Math.min(8000, Math.max(2000, deadline - Date.now())),
+        });
+        return;
+      } catch (e) {
+        lastErr = e;
+        await this.closeOpenMenus().catch(() => {});
+        await this.page.keyboard.press('Escape').catch(() => {});
+        await this.waitForMaskToDisappear().catch(() => {});
+        // One Refresh mid-retry — Detail Editor sometimes keeps project toolbar hidden.
+        if (!refreshed && Date.now() < deadline - 5000) {
+          refreshed = true;
+          await this.refreshExplorer().catch(() => {});
+        }
+      }
+    }
+    throw lastErr ||
+      new Error(
+        `selectProjectNodeInTree("${projectName}"): .tsIntroActionsToolbar not visible after retries`,
+      );
   }
 
   async forceCloseAllWindows() {
@@ -405,103 +460,54 @@ class RepositoryExpPage {
   }
 
   async addFeature(featureName) {
-    const featureTextEl = this.featureList
+    // Component wizard title is "Create Component Project Wizard" — not the
+    // exact "Create Project Wizard" scope used by createProject locators.
+    const wizard = this.visibleDialog(
+      /Create (Component )?Project Wizard|Create Project Wizard/i,
+    );
+    const inWizard = wizard
+      .locator(
+        '.x-grid-cell.x-grid-td.x-wrap-cell.x-grid-cell-first.x-unselectable, .x-grid-cell.x-wrap-cell, .x-grid-cell',
+      )
       .filter({ hasText: featureName })
+      .filter({ visible: true })
       .first();
+    const featureTextEl = (await inWizard.isVisible().catch(() => false))
+      ? inWizard
+      : this.featureList.filter({ hasText: featureName }).first();
     // Feature list is scrollable; QA options are often below the fold.
     await featureTextEl.scrollIntoViewIfNeeded();
     await featureTextEl.waitFor({ state: 'visible', timeout: 15000 });
 
-    const row = featureTextEl.locator('..');
-    const html = await row.innerHTML();
+    const row = featureTextEl.locator('xpath=ancestor::tr[1]').or(featureTextEl.locator('..'));
+    const html = await row.first().innerHTML();
+    // Already enabled — do not click again.
     if (!html.includes('x-grid-checkcolumn-checked')) {
       await featureTextEl.click();
       await expect
         .poll(async () => {
-          const after = await row.innerHTML();
+          const after = await row.first().innerHTML();
           return after.includes('x-grid-checkcolumn-checked');
         }, { timeout: 5000 })
         .toBeTruthy();
     }
   }
 
-  async createProject(projectName, projectDesc, projectCode) {
-    await this.actionToolbar.waitFor({ state: 'visible', timeout: 15000 });
-    await this.newButton.waitFor({ state: 'visible', timeout: 10000 });
-    await this.dismissIntroTourIfPresent();
-    await this.newButton.click();
-    await this.dismissIntroTourIfPresent();
-    await this.newProject.click();
-    await this.createAndConfigurePrj.click();
-    await this.prjNextBtn.click();
-    await this.prjName.fill(projectName);
-    if (projectCode) await this.projectCode.fill(projectCode);
-    await this.prjDesc.click();
-    await this.prjDesc.fill(projectDesc);
-    await this.prjNextBtn.click();
-    await this.prjAdmin.click();
-    await this.adminOption.click();
-    await this.prjNextBtn.click();
-    await this.addAllUsersBtn.click();
-    await this.prjNextBtn.click();
-    await this.addFeature('Quality Assurance - Author Test Cases');
-    await this.addFeature('Quality Assurance - Test Execution');
-    await this.prjNextBtn.click();
-    await this.addRecords(['Constraints', 'Mind Maps', 'Wireframes']);
-    await this.prjNextBtn.click();
-    await this.crtBtn.click();
-    this.log(`Creating project: ${projectName}`);
-
-    // Create can surface a transient Script Error (server timeout) before success UI.
-    const finishVisible = this.finishButton.filter({ visible: true }).first();
-    const deadline = Date.now() + 45000;
-    let sawSuccess = false;
-    while (Date.now() < deadline) {
-      await dismissScriptErrorIfPresent(this.page);
-      if (await this.prjCrtSuccessMsg.isVisible().catch(() => false)) {
-        sawSuccess = true;
-        break;
-      }
-      if (await finishVisible.isVisible().catch(() => false)) {
-        break;
-      }
-      await this.page.waitForTimeout(500);
-    }
-
-    try {
-      if (sawSuccess) {
-        await expect(this.prjCrtSuccessMsg).toBeVisible({ timeout: 5000 });
-      }
-      await expect(this.qaEnabled).toBeVisible({ timeout: 3000 });
-    } catch (e) {
-      this.log(`WARNING: Validation issue, closing dialog: ${e}`);
-    }
-
-    if (await finishVisible.isVisible().catch(() => false)) {
-      await this.waitForMaskToDisappear();
-      try {
-        await finishVisible.click({ timeout: 15000 });
-      } catch {
-        await finishVisible.click({ force: true }).catch(async () => {
-          await finishVisible.evaluate((el) => el.click());
-        });
-      }
-    } else if (!sawSuccess) {
-      throw new Error(
-        `Create Project did not show success or Finish for '${projectName}'.`,
-      );
-    }
-
-    await this.waitForMaskToDisappear();
-    this.log(`Project '${projectName}' created successfully`);
-
-    // Avoid full-page reload here.
-    // Reloading can trigger an "application cache" refresh and produce a TopTeam
-    // Script Error dialog (TimeoutError). Waiting for the toolbar is sufficient.
-    await dismissScriptErrorIfPresent(this.page);
-    await this.dismissIntroTourIfPresent();
-    await this.actionToolbar.waitFor({ state: 'visible', timeout: 60000 });
-    await dismissScriptErrorIfPresent(this.page);
+  /**
+   * Create Project Wizard — single entry for all suites (see wizardCreates.createProject).
+   * @param {string} projectName
+   * @param {string} projectDesc
+   * @param {string} [projectCode]
+   * @param {{ projectAdmin?: string, readyTestData?: Record<string, string> }} [opts]
+   */
+  async createProject(projectName, projectDesc, projectCode, opts = {}) {
+    return wizardCreates.createProject(
+      this,
+      projectName,
+      projectDesc,
+      projectCode,
+      opts,
+    );
   }
 
   async _closeDropdownClickElsewhere() {
@@ -716,17 +722,15 @@ class RepositoryExpPage {
     await this.closeOpenMenus();
     await this._dismissSelectProjectIfOpen();
     await this.waitForMaskToDisappear().catch(() => {});
+    await this.dismissIntroTourIfPresent();
     await triggerLocator.waitFor({ state: 'visible', timeout: 8000 });
-    try {
-      await triggerLocator.click({ timeout: 5000 });
-    } catch {
-      await triggerLocator.click({ force: true, timeout: 5000 }).catch(() =>
-        triggerLocator.evaluate((el) => el.click()),
-      );
-    }
-    await this.visibleMenuItemTexts()
-      .first()
-      .waitFor({ state: 'visible', timeout: 8000 });
+    await clickRobust(triggerLocator, 8000);
+    const firstItem = this.visibleMenuItemTexts().first();
+    if (await firstItem.isVisible().catch(() => false)) return;
+    // Icon-only / split buttons sometimes need a second DOM click.
+    await this.dismissIntroTourIfPresent();
+    await clickRobust(triggerLocator, 5000);
+    await firstItem.waitFor({ state: 'visible', timeout: 8000 });
   }
 
   /**
@@ -735,11 +739,50 @@ class RepositoryExpPage {
    */
   async openContextMenuOnNode(nodeName) {
     await this.closeOpenMenus();
+    await this.waitForMaskToDisappear().catch(() => {});
+    await dismissScriptErrorIfPresent(this.page).catch(() => {});
     const tree = new TreeNavigator(this.page);
-    await tree.rightClickNode(nodeName);
-    await this.visibleMenuItemTexts()
-      .first()
-      .waitFor({ state: 'visible', timeout: 3000 });
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await tree.waitTreeVisible(15000);
+        // Do not re-select by name when already selected — .first() would steal
+        // focus to level-1 when project root and level-2 share the same caption.
+        const alreadySelected = this.page
+          .locator(
+            '.x-tree-view [role="row"].x-grid-item-selected, .x-tree-view [role="row"][aria-selected="true"]',
+          )
+          .filter({
+            has: this.page.getByRole('gridcell', {
+              name: nodeName,
+              exact: true,
+            }),
+          })
+          .filter({ visible: true })
+          .first();
+        if (!(await alreadySelected.isVisible().catch(() => false))) {
+          await tree.selectNodeByName(nodeName, 10000);
+          await settleBusy(this.page, 1000);
+        }
+        await tree.rightClickNode(nodeName);
+        const menu = this.page
+          .locator('.x-menu')
+          .filter({ visible: true })
+          .first();
+        await menu.waitFor({ state: 'visible', timeout: 10000 });
+        await this.visibleMenuItemTexts()
+          .first()
+          .waitFor({ state: 'visible', timeout: 5000 });
+        return;
+      } catch (e) {
+        lastErr = e;
+        await this.closeOpenMenus().catch(() => {});
+        await this.waitForMaskToDisappear().catch(() => {});
+        await this.page.keyboard.press('Escape').catch(() => {});
+        await settleBusy(this.page, 2000);
+      }
+    }
+    throw lastErr || new Error(`Context menu did not open on "${nodeName}"`);
   }
 
   /**
@@ -815,49 +858,50 @@ class RepositoryExpPage {
   }
 
   /**
-   * Open a submenu by hovering (and clicking if needed) a parent menuitem.
+   * Open a submenu: click the parent item (More, Expand To, …), assert flyout visible.
    * @param {string} name
+   * @param {{ proofLabels?: string[] }} [_opts] kept for callers; unused
    */
-  async hoverMenuItem(name) {
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const byRole = this.page
-      .getByRole('menuitem', { name, exact: true })
-      .filter({ visible: true })
-      .first();
-    const byText = this.page
-      .locator('.x-menu-item')
-      .filter({ visible: true })
-      .filter({ has: this.page.locator('.x-menu-item-text', {
-        hasText: new RegExp(`^\\s*${escaped}\\s*$`),
-      }) })
-      .first();
-    const item = (await byRole.isVisible().catch(() => false)) ? byRole : byText;
-    if (!(await item.isVisible().catch(() => false))) {
-      throw new Error(`Menu item "${name}" is not visible`);
-    }
-
+  async hoverMenuItem(name, _opts = {}) {
     const menusBefore = await this.page
       .locator('.x-menu')
       .filter({ visible: true })
       .count();
 
-    await item.hover();
-    let opened = await this.page
+    const item = this.page
+      .locator('.x-menu-item')
+      .filter({ visible: true })
+      .filter({
+        has: this.page.locator('.x-menu-item-text').getByText(name, {
+          exact: true,
+        }),
+      })
+      .first();
+
+    if (!(await item.isVisible().catch(() => false))) {
+      throw new Error(
+        `Menu item "${name}" is not visible. Labels: ${(
+          await this.getVisibleMenuItemNames()
+        ).join(', ') || '(none)'}`,
+      );
+    }
+
+    await item.locator('.x-menu-item-text').first().click({ timeout: 3000 });
+
+    const flyout = this.page
       .locator('.x-menu')
       .filter({ visible: true })
-      .nth(menusBefore)
-      .waitFor({ state: 'visible', timeout: 1200 })
+      .nth(menusBefore);
+    const opened = await flyout
+      .waitFor({ state: 'visible', timeout: 3000 })
       .then(() => true)
       .catch(() => false);
-
     if (!opened) {
-      await item.click({ timeout: 1500 }).catch(() => {});
-      await this.page
-        .locator('.x-menu')
-        .filter({ visible: true })
-        .nth(menusBefore)
-        .waitFor({ state: 'visible', timeout: 1500 })
-        .catch(() => {});
+      throw new Error(
+        `Submenu under "${name}" did not open after click. Labels: ${(
+          await this.getVisibleMenuItemNames()
+        ).join(', ') || '(none)'}`,
+      );
     }
   }
 
@@ -977,22 +1021,39 @@ class RepositoryExpPage {
     await this.waitForMaskToDisappear();
     await this.actionToolbar.waitFor({ state: 'visible', timeout: 15000 });
     await this.newButton.waitFor({ state: 'visible', timeout: 10000 });
-    try {
-      await this.newButton.click({ timeout: 10000 });
-    } catch {
-      // Occasionally the toolbar renders in a way WebKit considers off-viewport.
-      // Fall back to a DOM click.
-      await this.newButton.evaluate((el) => el.click());
+
+    const pickOption = () =>
+      this.page
+        .locator('.x-menu-item-text')
+        .filter({ visible: true })
+        .filter({ hasText: new RegExp(`^${escapeRegExp(optionName)}$`) })
+        .first()
+        .or(
+          this.page
+            .getByRole('menuitem', { name: optionName, exact: true })
+            .filter({ visible: true })
+            .first(),
+        )
+        .first();
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await clickRobust(this.newButton, 10000);
+      const item = pickOption();
+      if (await item.isVisible().catch(() => false)) {
+        await clickRobust(item, 10000);
+        return;
+      }
+      await this.closeOpenMenus().catch(() => {});
+      // Retry once after ensuring project toolbar is still the active surface.
+      await this.actionToolbar
+        .filter({ visible: true })
+        .first()
+        .waitFor({ state: 'visible', timeout: 10000 })
+        .catch(() => {});
     }
-    const item = this.page
-      .getByRole('menuitem', {
-        name: optionName,
-        exact: true,
-      })
-      .filter({ visible: true })
-      .first();
+    const item = pickOption();
     await item.waitFor({ state: 'visible', timeout: 10000 });
-    await item.click();
+    await clickRobust(item, 10000);
   }
 
   async verifyDialogTitle(expectedTitle) {
@@ -1008,18 +1069,26 @@ class RepositoryExpPage {
       .getByRole('button', { name: closeButtonName, exact: true })
       .filter({ visible: true })
       .first();
-    await btn.click();
+    await clickRobust(btn, 15000);
     const yesBtn = this.page
       .getByRole('button', { name: 'Yes', exact: true })
       .filter({ visible: true });
-    if ((await yesBtn.count()) > 0) await yesBtn.first().click();
+    if ((await yesBtn.count()) > 0) {
+      await clickRobust(yesBtn.first(), 10000);
+    }
   }
 
   async waitForMaskToDisappear() {
-    await settleBusy(this.page, 20000);
-    await this.mask.first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
+    // Exit quickly when idle — do not always burn the full settle budget.
+    const busy = this.page
+      .locator('[role="progressbar"]:visible, .x-mask:visible')
+      .first();
+    if (await busy.isVisible().catch(() => false)) {
+      await settleBusy(this.page, 8000);
+    }
+    await this.mask.first().waitFor({ state: 'hidden', timeout: 8000 }).catch(() => {});
     if ((await this.maskMsg.count()) > 0) {
-      await this.maskMsg.first().waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+      await this.maskMsg.first().waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
     }
     if (await this.mask.first().isVisible().catch(() => false)) {
       await clearExtMasks(this.page);
@@ -1073,164 +1142,15 @@ class RepositoryExpPage {
   }
 
   async createSingleRecordPackage(packageName, recordType) {
-    this.log(`Creating Single Record Type Package: ${packageName}`);
-    await this.selectNewMenuOption('Package');
-    await this.radioConfigPkg.click({ force: true });
-    await this.nextBtn.click({ force: true });
-    await this.radioSinglePkg.click({ force: true });
-    await this.nextBtn.click({ force: true });
-
-    await this.recTypSelDropdown.click();
-    const searchRt = this.page
-      .getByPlaceholder(/Search for a Record Type/i)
-      .filter({ visible: true })
-      .first();
-    if (await searchRt.isVisible().catch(() => false)) {
-      await searchRt.fill(recordType);
-    }
-    await this.recTypDropdownRows.first().waitFor({ state: 'visible', timeout: 5000 });
-    const allRows = await this.recTypDropdownRows.all();
-    const options = [];
-    let found = false;
-    for (const row of allRows) {
-      const text = (await row.innerText()).trim();
-      options.push(text);
-      if (text.includes(recordType)) {
-        await row.scrollIntoViewIfNeeded();
-        await row.click({ force: true });
-        found = true;
-        break;
-      }
-    }
-    if (!found) {
-      throw new Error(
-        `Record Type '${recordType}' not found in dropdown options: ${options}`,
-      );
-    }
-
-    await this.nextBtn.click({ force: true });
-    await this.nextBtn.click({ force: true });
-
-    if (await this.enableQualityAssurance.isVisible().catch(() => false)) {
-      if (!(await this.enableQualityAssurance.isChecked())) {
-        await this.enableQualityAssurance.check();
-      }
-      await this.selectAllLink.click();
-      await this.nextBtn.click({ force: true });
-    }
-
-    await this.nameField.waitFor({ state: 'visible', timeout: 10000 });
-    await this.nameField.fill(packageName);
-    const fr = this.page.locator('.fr-element');
-    if (await fr.isVisible().catch(() => false)) {
-      await fr.fill(
-        `Creating an automated test package with a single record type ${recordType}.`,
-      );
-    }
-    await this.nextBtn.click({ force: true });
-    await this.createBtn.waitFor({ state: 'visible', timeout: 5000 });
-    await this.createBtn.click();
-    await this.wizard.waitFor({ state: 'hidden', timeout: 60000 });
-    await this.waitForMaskToDisappear();
-    await this.dismissIntroTourIfPresent();
-    await this.ensureCreatedNodeVisible(packageName);
-    // Prefer a visible New control; Ext often keeps hidden toolbar clones in the DOM.
-    try {
-      await this.dtlNewButton.waitFor({ state: 'visible', timeout: 5000 });
-      await this.dismissIntroTourIfPresent();
-      await this._verifyNewMenuRecordTypes([recordType], this.dtlNewButton);
-      await this.page.keyboard.press('Escape');
-    } catch (e) {
-      this.log(`WARNING: post-create New-menu verify skipped: ${e.message || e}`);
-    }
+    return wizardCreates.createSingleRecordPackage(this, packageName, recordType);
   }
 
   async createMultipleRecordPackage(packageName, recordTypesList) {
-    this.log(`Creating Multiple Record Type Package: ${packageName}`);
-    await this.selectNewMenuOption('Package');
-    await this.radioConfigPkg.click({ force: true });
-    await expect(this.nextBtn).toBeVisible();
-    await this.nextBtn.click();
-    await this.radioMultiplePkg.click({ force: true });
-    await this.nextBtn.click();
-
-    if (await this.skipPkgStructureBtn.isVisible().catch(() => false)) {
-      await this.skipPkgStructureBtn.click();
-      await this.nextBtn.click();
-    }
-
-    const gridRows = await this.wizard.locator('.x-grid-row').all();
-    for (const rt of recordTypesList) {
-      let targetRow = null;
-      for (const r of gridRows) {
-        if ((await r.innerText()).includes(rt)) {
-          targetRow = r;
-          break;
-        }
-      }
-      await this.waitForMaskToDisappear();
-      if (targetRow) {
-        await targetRow.getByText(rt).first().dblclick({ force: true });
-      } else {
-        await this.page.getByText(rt).first().dblclick({ force: true });
-      }
-    }
-    await this.nextBtn.waitFor({ state: 'visible', timeout: 5000 });
-    await this.nextBtn.click({ force: true });
-
-    for (let i = 0; i < 3; i++) {
-      if (await this.nameField.isVisible().catch(() => false)) break;
-      if (await this.nextBtn.isVisible().catch(() => false)) {
-        if (await this.enableQualityAssurance.isVisible().catch(() => false)) {
-          await this.enableQualityAssurance.click();
-          await this.selectAllLink.click();
-          await this.nextBtn.click({ force: true });
-        } else {
-          await this.nextBtn.click({ force: true });
-        }
-      } else {
-        await this.nameField
-          .waitFor({ state: 'visible', timeout: 2000 })
-          .catch(() => {});
-      }
-    }
-
-    await this.nameField.waitFor({ state: 'visible', timeout: 10000 });
-    await this.nameField.fill(packageName);
-    await this.nextBtn.click({ force: true });
-    await this.createBtn.waitFor({ state: 'visible', timeout: 10000 });
-    await this.createBtn.click({ force: true });
-    await this.wizard.waitFor({ state: 'hidden', timeout: 60000 });
-    await this.waitForMaskToDisappear();
-    await this.dismissIntroTourIfPresent();
-    await this.ensureCreatedNodeVisible(packageName);
-    try {
-      await this.dtlNewButton.waitFor({ state: 'visible', timeout: 5000 });
-      await this._verifyNewMenuRecordTypes(recordTypesList, this.dtlNewButton);
-    } catch (e) {
-      this.log(`WARNING: post-create New-menu verify skipped: ${e.message || e}`);
-    }
+    return wizardCreates.createMultipleRecordPackage(this, packageName, recordTypesList);
   }
 
   async createNewFolder(folderName) {
-    this.log(`Creating folder: ${folderName}`);
-    await this.selectNewMenuOption('Folder');
-    const dialog = this.visibleDialog(/Create Folder|Folder/i);
-    const name = dialog
-      .getByRole('textbox', { name: /Name/i })
-      .filter({ visible: true })
-      .first()
-      .or(this.nameField);
-    await name.waitFor({ state: 'visible', timeout: 10000 });
-    await name.fill(folderName);
-    await dialog
-      .getByRole('button', { name: 'OK', exact: true })
-      .filter({ visible: true })
-      .first()
-      .or(this.okButton)
-      .click({ force: true });
-    await this.waitForMaskToDisappear();
-    await this.ensureCreatedNodeVisible(folderName);
+    return wizardCreates.createNewFolder(this, folderName);
   }
 
   /**
@@ -1245,17 +1165,20 @@ class RepositoryExpPage {
   }
 
   async waitForTreeNode(nodeName, timeout = 20000) {
+    const { captionMatch } = require('./TreeNavigator');
     const tree = new TreeNavigator(this.page);
     await tree.waitTreeVisible(timeout).catch(() => {});
     // Do not scrollToBottom — Ext tree selection follows scroll and hops every package.
+    // Match bare name or "Name [TYPE-n]" when Show Record Disp.Id is on.
+    const match = captionMatch(nodeName);
     const bySpan = this.page
       .locator('span.x-tree-node-text')
-      .getByText(nodeName, { exact: true })
+      .getByText(match)
       .filter({ visible: true })
       .first();
     if (await bySpan.isVisible().catch(() => false)) return;
     const byCell = this.page
-      .getByRole('gridcell', { name: nodeName, exact: true })
+      .getByRole('gridcell', { name: match })
       .filter({ visible: true })
       .first();
     await bySpan
@@ -1277,49 +1200,155 @@ class RepositoryExpPage {
   }
 
   /**
-   * Dismiss Ext Information / message-box overlays that block wizards.
+   * Locator for the Search-within scope Information dialog
+   * ("Search results are limited within the hierarchy of the selected scope").
+   */
+  searchWithinScopeInfoDialog() {
+    return this.page
+      .getByRole('dialog')
+      .filter({ visible: true })
+      .filter({ hasText: /Search results are limited/i })
+      .first();
+  }
+
+  /**
+   * After enabling Search within hierarchy: dismiss the scope tip.
+   * Codegen sequence: getByText('×Search results are limited') then button Close.
+   * Must run before typing in Search Name/Title, Id.
+   */
+  async dismissSearchWithinScopeInfo() {
+    const scopeTip = this.page
+      .getByText(/×?\s*Search results are limited/i)
+      .filter({ visible: true })
+      .first();
+    const appeared = await scopeTip
+      .waitFor({ state: 'visible', timeout: 8000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!appeared) return false;
+
+    // Focus/activate tip (codegen), then Close.
+    await scopeTip.click().catch(() => {});
+    await this.page
+      .getByRole('button', { name: 'Close', exact: true })
+      .filter({ visible: true })
+      .first()
+      .click();
+    await expect(
+      scopeTip,
+      'Search-within scope Information should be gone after Close',
+    ).toBeHidden({ timeout: 10000 });
+    return true;
+  }
+
+  /**
+   * If create failed (already exists / Error / Warning), fail with the dialog text.
+   * Does not click OK — the failure message must stay visible in the report.
+   * @param {string} actionLabel
+   */
+  async failIfCreateBlockedDialog(actionLabel = 'Create') {
+    const box = this.page
+      .locator('.x-message-box, .x-window')
+      .or(this.page.getByRole('dialog'))
+      .or(this.page.getByRole('alertdialog'))
+      .filter({ visible: true })
+      .filter({
+        hasText:
+          /already exists|already present|could not be created|unable to create|Error|Warning|Information/i,
+      })
+      .last();
+    if (!(await box.isVisible().catch(() => false))) return false;
+
+    const text = (await box.innerText().catch(() => ''))
+      .replace(/\s+/g, ' ')
+      .trim();
+    // Benign tips (search scope) are not create failures.
+    if (/Search results are limited|selected scope/i.test(text)) return false;
+    if (
+      /already exists|already present|could not be created|unable to create/i.test(
+        text,
+      ) ||
+      (/Information|Error|Warning/i.test(text) &&
+        /exists|failed|error|cannot|unable|not created|duplicate/i.test(text))
+    ) {
+      throw new Error(
+        `${actionLabel} blocked by application dialog (not dismissed):\n${text.slice(0, 500)}`,
+      );
+    }
+    return false;
+  }
+
+  /**
+   * Dismiss Ext Information overlays (message-box or tip) that block the UI.
+   * Handles OK (wizards) and Close (Search-within scope tip: "limited within the hierarchy").
    * Throws if the message says the current user cannot view the project
    * (Project Administrator was not set to the creating user).
+   * Throws if the message is a create failure (already exists) — do not clear and continue.
    * @returns {Promise<string|null>} dismissed message text, if any
    */
   async dismissInfoDialogIfPresent() {
+    // Prefer the known Search-within scope tip (role=dialog + Close).
+    if (await this.searchWithinScopeInfoDialog().isVisible().catch(() => false)) {
+      await this.dismissSearchWithinScopeInfo();
+    }
+
     let lastText = null;
     for (let i = 0; i < 5; i++) {
       const box = this.page
-        .locator('.x-message-box, .x-window')
+        .locator('.x-message-box, .x-window, .x-tip')
+        .or(this.page.getByRole('dialog'))
         .filter({ visible: true })
         .filter({
           hasText:
-            /Information|No templates available|not able to view|product administrator|system admin/i,
+            /Information|Search results are limited|selected scope|No templates available|not able to view|product administrator|system admin|already exists|already present/i,
         })
         .last();
       if (!(await box.isVisible().catch(() => false))) return lastText;
       const text = (await box.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
       lastText = text;
+      if (
+        /already exists|already present|could not be created|unable to create/i.test(
+          text,
+        )
+      ) {
+        throw new Error(
+          `Create blocked by Information dialog (not dismissed):\n${text.slice(0, 500)}`,
+        );
+      }
       if (/not able to view|product administrator|system admin/i.test(text)) {
-        const ok = box
-          .getByRole('button', { name: 'OK', exact: true })
-          .or(box.locator('a.x-btn').filter({ hasText: /^OK$/i }))
+        const dismiss = box
+          .getByRole('button', { name: /^(OK|Close)$/i })
+          .or(box.locator('a.x-btn').filter({ hasText: /^(OK|Close)$/i }))
           .filter({ visible: true })
           .first();
-        if (await ok.isVisible().catch(() => false)) {
-          await ok.click({ force: true });
+        if (await dismiss.isVisible().catch(() => false)) {
+          await dismiss.click({ force: true });
         }
         throw new Error(
           `Component create left the project unviewable (set Project Administrator to the login user). Info: ${text.slice(0, 300)}`,
         );
       }
-      const ok = box
-        .getByRole('button', { name: 'OK', exact: true })
-        .or(box.locator('a.x-btn').filter({ hasText: /^OK$/i }))
+      const dismiss = box
+        .getByRole('button', { name: /^(OK|Close)$/i })
+        .or(box.locator('a.x-btn').filter({ hasText: /^(OK|Close)$/i }))
         .filter({ visible: true })
         .first();
-      if (await ok.isVisible().catch(() => false)) {
-        await ok.click({ force: true });
+      if (await dismiss.isVisible().catch(() => false)) {
+        await dismiss.click({ force: true });
         await this.waitForMaskToDisappear();
-      } else {
-        return lastText;
+        continue;
       }
+      const headerClose = box
+        .getByRole('button', { name: '×' })
+        .or(box.locator('.x-tool-close, .x-message-box-close, a.x-tool'))
+        .filter({ visible: true })
+        .first();
+      if (await headerClose.isVisible().catch(() => false)) {
+        await headerClose.click({ force: true });
+        await this.waitForMaskToDisappear();
+        continue;
+      }
+      return lastText;
     }
     return lastText;
   }
@@ -1339,17 +1368,18 @@ class RepositoryExpPage {
   }
 
   /**
-   * Project Administrator step: select TOPTEAM_DISPLAY_NAME so the creator can
-   * see the new Component in Switch Project.
+   * Project Administrator step: select the given display name (or TOPTEAM_DISPLAY_NAME)
+   * so the creator can see the new Component after create.
+   * @param {string} [displayNameOverride]
    */
-  async ensureProjectAdministratorSelected() {
+  async ensureProjectAdministratorSelected(displayNameOverride) {
     const admin = this.page
       .getByRole('combobox', { name: /Project Administrator/i })
       .filter({ visible: true })
       .first();
     if (!(await admin.isVisible().catch(() => false))) return false;
 
-    const displayName = this.requireDisplayName();
+    const displayName = String(displayNameOverride || '').trim() || this.requireDisplayName();
     await admin.click({ force: true });
     await this.page.waitForTimeout(Timeouts.SHORT_WAIT_MS);
 
@@ -1379,11 +1409,12 @@ class RepositoryExpPage {
   }
 
   /**
-   * Add only the current user (TOPTEAM_DISPLAY_NAME) as a team member.
+   * Add only the given user (or TOPTEAM_DISPLAY_NAME) as a team member.
    * Does not click "Add all users and groups".
+   * @param {string} [displayNameOverride]
    */
-  async addCurrentUserAsTeamMember() {
-    const displayName = this.requireDisplayName();
+  async addCurrentUserAsTeamMember(displayNameOverride) {
+    const displayName = String(displayNameOverride || '').trim() || this.requireDisplayName();
     const available = this.page
       .locator('.x-grid-cell-tsGrdColAvailable, .x-grid-cell')
       .filter({ hasText: new RegExp(`^\\s*${displayName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) })
@@ -1391,9 +1422,9 @@ class RepositoryExpPage {
       .first();
 
     if (!(await available.isVisible().catch(() => false))) {
-      // Already on the selected/team side — OK.
+      // Already on the Project Users side (often "Name (Project Administrator)").
       const selected = this.page
-        .getByText(displayName, { exact: true })
+        .getByText(new RegExp(`^\\s*${displayName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*\\(.*\\))?\\s*$`))
         .filter({ visible: true })
         .first();
       if (await selected.isVisible().catch(() => false)) {
@@ -1435,17 +1466,24 @@ class RepositoryExpPage {
    * @param {string} optionName
    */
   async selectRecordNewMenuOption(optionName) {
-    await this.closeOpenMenus();
-    await this.waitForMaskToDisappear();
-    const newBtn = this.recordActionToolbar
-      .getByRole('button', { name: 'New', exact: true })
-      .filter({ visible: true })
-      .first();
-    await newBtn.waitFor({ state: 'visible', timeout: 10000 });
-    await newBtn.click();
-    await this.visibleMenuItemTexts()
-      .first()
-      .waitFor({ state: 'visible', timeout: 5000 });
+    const openNewMenu = async () => {
+      await this.closeOpenMenus();
+      await this.waitForMaskToDisappear();
+      // New-user Detail Editor tour overlay blocks New until dismissed.
+      await this.dismissIntroTourIfPresent();
+      const newBtn = this.recordActionToolbar
+        .getByRole('button', { name: 'New', exact: true })
+        .filter({ visible: true })
+        .first();
+      await newBtn.waitFor({ state: 'visible', timeout: 10000 });
+      await this.dismissIntroTourIfPresent();
+      await newBtn.click();
+      await this.visibleMenuItemTexts()
+        .first()
+        .waitFor({ state: 'visible', timeout: 8000 });
+    };
+
+    await openNewMenu();
 
     const direct = this.page
       .locator('.x-menu-item-text')
@@ -1457,17 +1495,78 @@ class RepositoryExpPage {
       return;
     }
 
-    // Group / Folder often sit under New → More.
-    await this.hoverMenuItem('More');
-    const nested = this.page
-      .locator('.x-menu')
-      .filter({ visible: true })
-      .last()
+    // Group / Folder sit under New → More flyout (Ideas shows Idea|Bulk|More).
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) await openNewMenu();
+
+      const menusBefore = await this.page
+        .locator('.x-menu')
+        .filter({ visible: true })
+        .count();
+      const moreItem = this.page
+        .locator('.x-menu-item')
+        .filter({ visible: true })
+        .filter({
+          has: this.page
+            .locator('.x-menu-item-text')
+            .getByText('More', { exact: true }),
+        })
+        .first();
+      if (!(await moreItem.isVisible().catch(() => false))) break;
+
+      // Ext submenu: hover the row, then click the arrow if flyout stays closed.
+      await moreItem.hover();
+      let flyout = await this.page
+        .locator('.x-menu')
+        .filter({ visible: true })
+        .nth(menusBefore)
+        .waitFor({ state: 'visible', timeout: 1500 })
+        .then(() => true)
+        .catch(() => false);
+      if (!flyout) {
+        const arrow = moreItem
+          .locator('.x-menu-item-arrow, .x-menu-item-icon')
+          .last();
+        if (await arrow.isVisible().catch(() => false)) {
+          await arrow.hover();
+          await arrow.click({ force: true }).catch(() => {});
+        } else {
+          await moreItem.click({ force: true });
+        }
+        flyout = await this.page
+          .locator('.x-menu')
+          .filter({ visible: true })
+          .nth(menusBefore)
+          .waitFor({ state: 'visible', timeout: 3000 })
+          .then(() => true)
+          .catch(() => false);
+      }
+
+      const nested = this.page
+        .locator('.x-menu')
+        .filter({ visible: true })
+        .locator('.x-menu-item-text')
+        .filter({ visible: true })
+        .getByText(optionName, { exact: true })
+        .first();
+      const shown = await nested
+        .waitFor({ state: 'visible', timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (shown) {
+        await nested.click();
+        return;
+      }
+    }
+    const seen = await this.page
       .locator('.x-menu-item-text')
-      .getByText(optionName, { exact: true })
-      .first();
-    await nested.waitFor({ state: 'visible', timeout: 5000 });
-    await nested.click();
+      .filter({ visible: true })
+      .allInnerTexts()
+      .catch(() => []);
+    await this.closeOpenMenus().catch(() => {});
+    throw new Error(
+      `New menu option "${optionName}" not found (direct or under More). Visible: ${JSON.stringify(seen)}`,
+    );
   }
 
   /**
@@ -1550,7 +1649,29 @@ class RepositoryExpPage {
   }
 
   /**
+   * After create Save/OK: fail on already-exists / create errors; dismiss only benign tips.
+   * Call before the next tree/menu action so a stuck prompt does not block clicks.
+   */
+  async settleAfterCreateSubmit() {
+    await this.waitForMaskToDisappear();
+    await this.failIfCreateBlockedDialog('Create Save/OK');
+    await this.dismissInfoDialogIfPresent();
+    await this.failIfCreateBlockedDialog('Create Save/OK');
+    const infoBox = this.page
+      .locator('.x-message-box')
+      .filter({ visible: true })
+      .filter({ hasText: /Information/i })
+      .first();
+    await expect(
+      infoBox,
+      'Information prompt should be cleared after create Save/OK (or reported as create failure)',
+    ).toBeHidden({ timeout: 10000 });
+  }
+
+  /**
    * Enter a name and click Create/OK whether a wizard dialog or detail editor opened.
+   * One primary submit only — a second Create/OK/Save can fire two commands
+   * (e.g. Group → "already exists").
    * @param {string} value
    */
   async submitNamedCreate(value) {
@@ -1560,9 +1681,9 @@ class RepositoryExpPage {
       .catch(() => false);
     if (dialogVisible) {
       await this.fillVisibleNameField(value);
-      // OneView wizard uses Next after name; Group uses OK.
+      // OneView wizard uses Next after name; Group uses OK — click once.
       const primary = this.visibleDialog()
-        .getByRole('button', { name: /^(OK|Create|Finish)$/i })
+        .getByRole('button', { name: /^(OK|Create)$/i })
         .filter({ visible: true })
         .first();
       if (await primary.isVisible().catch(() => false)) {
@@ -1571,14 +1692,17 @@ class RepositoryExpPage {
         await this.clickDialogNextIfPresent();
       }
       await this.waitForMaskToDisappear();
+      await this.failIfCreateBlockedDialog(`Create '${value}'`);
+      // Only Finish after create — never a second Create/OK/Save.
       const finish = this.visibleDialog()
-        .getByRole('button', { name: /^(Finish|Create|OK)$/i })
+        .getByRole('button', { name: /^Finish$/i })
         .filter({ visible: true })
         .first();
       if (await finish.isVisible().catch(() => false)) {
         await finish.click({ force: true }).catch(() => {});
         await this.waitForMaskToDisappear();
       }
+      await this.settleAfterCreateSubmit();
       return;
     }
 
@@ -1593,8 +1717,9 @@ class RepositoryExpPage {
       .getByRole('button', { name: /^(Create|OK|Save)$/i })
       .filter({ visible: true })
       .first();
+    // Single Save/Create/OK click.
     await create.click({ force: true });
-    await this.waitForMaskToDisappear();
+    await this.settleAfterCreateSubmit();
   }
 
   /**
@@ -1681,66 +1806,143 @@ class RepositoryExpPage {
   }
 
   /**
-   * Run Name/Title search once (no select).
-   * @param {string} nodeName
-   * @param {{ waitForEditor?: boolean }} [opts]
+   * Repository Explorer tree search box (placeholder Search Name/Title, Id).
+   * Not global "Search in Repository".
    */
-  async _runTreeSearch(nodeName, opts = {}) {
-    const search = this.page
-      .getByPlaceholder(/Search Name\/Title/i)
+  explorerTreeSearchBox() {
+    return this.page
+      .getByPlaceholder('Search Name/Title, Id')
       .filter({ visible: true })
-      .first();
-    await search.waitFor({ state: 'visible', timeout: 10000 });
-    await search.fill('');
-    await search.fill(nodeName);
-    await this.page.keyboard.press('Enter');
-    if (opts.waitForEditor === false) {
-      await settleBusy(this.page, 2000);
-      await clearExtMasks(this.page);
-    } else {
-      await this.waitForMaskToDisappear();
-    }
+      .first()
+      .or(
+        this.page
+          .getByPlaceholder(/Search Name\/Title/i)
+          .filter({ visible: true })
+          .first(),
+      );
   }
 
-  async _clearTreeSearchBox() {
-    const search = this.page
-      .getByPlaceholder(/Search Name\/Title/i)
+  /**
+   * Type into RE tree Search Name/Title, Id and pick a result.
+   * Picker shows a Name/Id grid (and sometimes boundlist). Never press Enter.
+   * @param {string} nodeName
+   * @param {{ waitForEditor?: boolean, requireHit?: boolean }} [opts]
+   * @returns {Promise<boolean>} true when a picker hit was clicked
+   */
+  async _runTreeSearch(nodeName, opts = {}) {
+    const requireHit = opts.requireHit !== false;
+    await this.dismissSearchWithinScopeInfo().catch(() => {});
+    await this.dismissInfoDialogIfPresent().catch(() => {});
+    const search = this.explorerTreeSearchBox();
+    await search.waitFor({ state: 'visible', timeout: 10000 });
+    await search.click({ force: true });
+    await search.fill('');
+    // Ext picker needs key events to load results.
+    await search.pressSequentially(String(nodeName), { delay: 20 });
+
+    const escaped = String(nodeName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Primary: Name/Id picker grid under Search Name/Title, Id (not Advanced Search).
+    const pickerGrid = this.page
+      .getByRole('grid')
       .filter({ visible: true })
+      .filter({
+        has: this.page.getByRole('columnheader', { name: 'Name', exact: true }),
+      })
+      .filter({
+        has: this.page.getByRole('columnheader', { name: 'Id', exact: true }),
+      })
       .first();
+    const gridRow = pickerGrid
+      .getByRole('row')
+      .filter({ hasText: new RegExp(escaped, 'i') })
+      .filter({
+        hasNot: this.page.getByRole('columnheader'),
+      })
+      .first();
+    const boundItem = this.page
+      .locator('.x-boundlist-item')
+      .filter({ visible: true })
+      .filter({ hasText: new RegExp(escaped, 'i') })
+      .first();
+
+    const gridHit = await gridRow
+      .waitFor({ state: 'visible', timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+    if (gridHit) {
+      await gridRow.click({ force: true });
+      await this.waitForMaskToDisappear();
+      return true;
+    }
+
+    const boundHit = await boundItem
+      .waitFor({ state: 'visible', timeout: 2000 })
+      .then(() => true)
+      .catch(() => false);
+    if (boundHit) {
+      await boundItem.click({ force: true });
+      await this.waitForMaskToDisappear();
+      return true;
+    }
+
+    if (requireHit) {
+      throw new Error(
+        `RE tree search: no picker hit for "${nodeName}" under Search Name/Title, Id`,
+      );
+    }
+    return false;
+  }
+
+  /**
+   * Clear RE Search Name/Title, Id and optionally dismiss Information.
+   * @param {{ dismissInformation?: boolean }} [opts] dismissInformation defaults true
+   */
+  async _clearTreeSearchBox(opts = {}) {
+    const dismissInformation = opts.dismissInformation !== false;
+    const search = this.explorerTreeSearchBox();
     if (await search.isVisible().catch(() => false)) {
-      await search.fill('');
+      await search.click({ force: true }).catch(() => {});
       await this.page.keyboard.press('Escape').catch(() => {});
+      const clearTrigger = search
+        .locator(
+          'xpath=ancestor::*[contains(@class,"x-form-trigger-wrap") or contains(@class,"x-form-item")][1]//*[contains(@class,"x-form-clear-trigger") or contains(@class,"x-form-clear-trigger-over")]',
+        )
+        .first();
+      if (await clearTrigger.isVisible().catch(() => false)) {
+        await clearTrigger.click({ force: true }).catch(() => {});
+      } else {
+        await search.fill('');
+      }
+      await this.page.keyboard.press('Escape').catch(() => {});
+    }
+    if (dismissInformation) {
+      await this.dismissInfoDialogIfPresent().catch(() => {});
     }
   }
 
   /**
-   * True when Search Name/Title finds the caption in the result popup.
-   * Does not click Locate / select the tree (avoids package hop).
+   * True when RE tree Search Name/Title, Id picker lists the caption.
    * @param {string} nodeName
    */
   async treeSearchHasHit(nodeName) {
     try {
-      await this._runTreeSearch(nodeName, { waitForEditor: false });
-      const popup = this.page
-        .locator('.x-panel, .x-layer')
+      const search = this.explorerTreeSearchBox();
+      await search.waitFor({ state: 'visible', timeout: 10000 });
+      await search.click({ force: true });
+      await search.fill('');
+      await search.fill(nodeName);
+      const escaped = String(nodeName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const item = this.page
+        .locator('.x-boundlist-item')
         .filter({ visible: true })
-        .filter({ has: this.page.getByText(/Advanced Text Search/i) })
-        .last();
-      const row = popup
-        .locator('.x-grid-item')
-        .filter({ hasText: new RegExp(`^\\s*${nodeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) })
+        .filter({ hasText: new RegExp(escaped, 'i') })
         .first();
-      const inPopup = await row
+      const hit = await item
         .waitFor({ state: 'visible', timeout: 5000 })
         .then(() => true)
         .catch(() => false);
-      const exactCell = popup
-        .getByRole('gridcell', { name: nodeName, exact: true })
-        .filter({ visible: true })
-        .first();
-      const inCell = await exactCell.isVisible().catch(() => false);
       await this._clearTreeSearchBox();
-      return inPopup || inCell;
+      return hit;
     } catch {
       await this._clearTreeSearchBox().catch(() => {});
       return false;
@@ -1748,18 +1950,17 @@ class RepositoryExpPage {
   }
 
   /**
-   * Use explorer search to locate and select a node by caption.
-   * If missing: Refresh Explorer → search again. Optional parent expand for groups.
+   * Locate and select a node via RE tree Search Name/Title, Id picker (no Enter).
    * @param {string} nodeName
    * @param {{ waitForEditor?: boolean, parentName?: string }} [opts]
    */
   async selectNodeViaSearch(nodeName, opts = {}) {
-    await this._runTreeSearch(nodeName, opts);
+    await this._runTreeSearch(nodeName, { ...opts, requireHit: true });
     try {
       await this.waitForTreeNode(nodeName, 8000);
     } catch {
       this.log(
-        `Node "${nodeName}" not in search results — refreshing explorer and retrying`,
+        `Node "${nodeName}" not selected after picker — refreshing explorer and retrying`,
       );
       await this.refreshExplorer();
       if (opts.parentName) {
@@ -1774,7 +1975,7 @@ class RepositoryExpPage {
           );
         }
       }
-      await this._runTreeSearch(nodeName, opts);
+      await this._runTreeSearch(nodeName, { ...opts, requireHit: true });
       await this.waitForTreeNode(nodeName, 15000);
     }
     await this.selectNodeByName(nodeName, 8000, opts);
@@ -1824,6 +2025,53 @@ class RepositoryExpPage {
   }
 
   /**
+   * Click a visible Ext menu item by label (normalizeMenuLabel match).
+   * @param {string} label
+   * @param {{ withinLastMenu?: boolean }} [opts]
+   */
+  async clickVisibleMenuItemByLabel(label, opts = {}) {
+    const want = this.normalizeMenuLabel(label);
+    const scope = opts.withinLastMenu
+      ? this.page.locator('.x-menu').filter({ visible: true }).last()
+      : this.page;
+    const texts = scope
+      .locator('.x-menu-item-text')
+      .filter({ visible: true });
+    const count = await texts.count();
+    /** @type {{ el: import('@playwright/test').Locator, score: number }[]} */
+    const hits = [];
+    for (let i = 0; i < count; i++) {
+      const el = texts.nth(i);
+      const raw = (await el.innerText().catch(() => '')).trim();
+      const got = this.normalizeMenuLabel(raw);
+      let score = 0;
+      if (got === want) score = 3;
+      else if (got.startsWith(want) || want.startsWith(got)) score = 2;
+      else if (want.length > 2 && (got.includes(want) || want.includes(got)))
+        score = 1;
+      if (score) hits.push({ el, score });
+    }
+    hits.sort((a, b) => b.score - a.score);
+    if (hits.length) {
+      const el = hits[0].el;
+      const item = el
+        .locator('xpath=ancestor::*[contains(@class,"x-menu-item")][1]')
+        .or(el);
+      await item.click({ timeout: 5000 }).catch(async () => {
+        await el.click({ force: true });
+      });
+      return;
+    }
+    const seen = await texts.allInnerTexts().catch(() => []);
+    throw new Error(
+      `Menu item "${label}" is not visible. Found: ${(seen || [])
+        .map((t) => String(t).replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .join(', ') || '(none)'}`,
+    );
+  }
+
+  /**
    * Right-click a tree node and click a context-menu item (optional submenu).
    * @param {string} nodeName
    * @param {string} label
@@ -1833,23 +2081,11 @@ class RepositoryExpPage {
     await this.openContextMenuOnNode(nodeName);
     if (opts.submenuLabel) {
       await this.hoverMenuItem(label);
-      const child = this.page
-        .locator('.x-menu')
-        .filter({ visible: true })
-        .last()
-        .locator('.x-menu-item-text')
-        .getByText(opts.submenuLabel, { exact: true })
-        .first();
-      await child.waitFor({ state: 'visible', timeout: 5000 });
-      await child.click();
+      await this.clickVisibleMenuItemByLabel(opts.submenuLabel, {
+        withinLastMenu: true,
+      });
     } else {
-      const item = this.page
-        .locator('.x-menu-item-text')
-        .filter({ visible: true })
-        .getByText(label, { exact: true })
-        .first();
-      await item.waitFor({ state: 'visible', timeout: 5000 });
-      await item.click();
+      await this.clickVisibleMenuItemByLabel(label);
     }
     await settleBusy(this.page, 5000);
   }
@@ -2019,82 +2255,15 @@ class RepositoryExpPage {
    * @param {string} documentName
    */
   async createOneViewDocument(documentName) {
-    this.log(`Creating OneView Document: ${documentName}`);
-    await this.forceCloseAllWindows().catch(() => {});
-    await dismissScriptErrorIfPresent(this.page);
-    await this.selectNewMenuOption('OneView Document');
-    await this.waitForMaskToDisappear();
-    await this.dismissInfoDialogIfPresent();
-
-    const wizard = this.visibleDialog(/Create OneView Document Wizard/i);
-    await wizard.waitFor({ state: 'visible', timeout: 15000 });
-
-    // Welcome → Next until create-mode radios appear.
-    for (let i = 0; i < 3; i++) {
-      const hasRadios =
-        (await wizard.locator('.x-form-cb-label').filter({ visible: true }).count()) >
-        0;
-      if (hasRadios) break;
-      if (!(await this.clickDialogNextIfPresent(wizard))) break;
-    }
-
-    const mode = await this.chooseOneViewCreateMode(wizard);
-    if (mode === 'clone') {
-      await this.clickDialogNextIfPresent(wizard);
-      await this.pickOneViewCloneSource();
-    }
-
-    for (let step = 0; step < 8; step++) {
-      await this.dismissInfoDialogIfPresent();
-      await dismissScriptErrorIfPresent(this.page);
-      if (await this.dialogHasNameField(wizard)) break;
-      const clicked = await this.clickDialogNextIfPresent(wizard);
-      if (!clicked) {
-        throw new Error(
-          'OneView wizard did not expose a Name field. ' +
-            `Reason: create mode="${mode}"; Next unavailable or blocked.`,
-        );
-      }
-    }
-
-    await this.fillVisibleNameField(documentName, wizard);
-
-    for (let i = 0; i < 8; i++) {
-      await this.dismissInfoDialogIfPresent();
-      await dismissScriptErrorIfPresent(this.page);
-      if (!(await wizard.isVisible().catch(() => false))) break;
-
-      const create = wizard
-        .getByRole('button', { name: /^(Create|Finish|OK)$/i })
-        .or(wizard.locator('a.x-btn').filter({ hasText: /^(Create|Finish|OK)$/i }))
-        .filter({ visible: true })
-        .first();
-      if (await create.isVisible().catch(() => false)) {
-        await create.click({ force: true });
-        await this.waitForMaskToDisappear();
-        continue;
-      }
-      if (!(await this.clickDialogNextIfPresent(wizard))) break;
-      try {
-        await this.fillVisibleNameField(documentName, wizard);
-      } catch {
-        // ignore
-      }
-    }
-
-    await dismissScriptErrorIfPresent(this.page);
-    await this.forceCloseAllWindows().catch(() => {});
-    await this.returnToRepositoryExplorer();
-    await this.ensureCreatedNodeVisible(documentName);
+    return wizardCreates.createOneViewDocument(this, documentName);
   }
 
   /**
-   * After create: wait 1s for auto-select, then search, then refresh+search.
+   * After create: prefer expand parent + tree scroll; RE Search Name/Title, Id picker last.
    * @param {string} nodeName
    * @param {{ parentName?: string }} [opts]
    */
   async ensureCreatedNodeVisible(nodeName, opts = {}) {
-    await this.page.waitForTimeout(Timeouts.AFTER_CREATE_MS);
     await this.returnToRepositoryExplorer().catch(() => {});
 
     if (opts.parentName) {
@@ -2113,6 +2282,11 @@ class RepositoryExpPage {
       return;
     }
 
+    if (await this.scrollTreeUntilCaption(nodeName, 12000)) {
+      await this.selectNodeByName(nodeName, 8000, { waitForEditor: false });
+      return;
+    }
+
     try {
       await this.selectNodeViaSearch(nodeName, {
         waitForEditor: false,
@@ -2120,45 +2294,74 @@ class RepositoryExpPage {
       });
     } catch (e) {
       throw new Error(
-        `Created node "${nodeName}" not found after wait, search, and Refresh Explorer. ` +
+        `Created node "${nodeName}" not found after scroll and RE tree Search Name/Title, Id. ` +
           `Reason: ${e.message || e}`,
       );
     }
   }
 
   /**
+   * Cached mode: RE Search often misses a just-created node until Refresh Explorer.
+   * Refresh, then ensure the created node is visible/selectable.
+   * Use after any create when Query Mode is Cached.
+   * @param {string} nodeName
+   * @param {{ parentName?: string }} [opts]
+   */
+  async ensureCreatedNodeVisibleInCached(nodeName, opts = {}) {
+    await this.refreshExplorer();
+    await this.ensureCreatedNodeVisible(nodeName, opts);
+  }
+
+  /**
+   * Open Show record location (pin) and return hierarchy path captions if menu opens.
+   * @returns {Promise<{ opened: boolean, path: string[] }>}
+   */
+  async openRecordLocationMenu() {
+    const pin = this.page
+      .locator(
+        '[data-qtip*="Show record location" i], [data-qtip*="record location" i], [data-qtip*="Record Location" i]',
+      )
+      .filter({ visible: true })
+      .first();
+    if (!(await pin.isVisible().catch(() => false))) {
+      return { opened: false, path: [] };
+    }
+    await pin.click({ force: true });
+    const menu = this.page
+      .locator('.x-menu, .x-panel.x-layer')
+      .filter({ visible: true })
+      .filter({ hasText: /Record Location/i })
+      .first();
+    const opened = await menu
+      .waitFor({ state: 'visible', timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!opened) return { opened: false, path: [] };
+    const pathText = ((await menu.innerText().catch(() => '')) || '')
+      .split('\n')
+      .map((s) => s.trim())
+      .filter((s) => s && !/^Open In$/i.test(s) && !/^Record Location$/i.test(s));
+    return { opened: true, path: pathText };
+  }
+
+  /**
    * Create a Group under an existing package via record New → More → Group.
    * @param {string} packageName
    * @param {string} groupName
+   * @param {{ refreshAfterCreate?: boolean }} [opts] — Cached: Refresh before ensure (Search miss until Refresh)
    */
-  async createGroupUnderPackage(packageName, groupName) {
-    this.log(`Creating Group '${groupName}' under package '${packageName}'`);
-    await this.returnToRepositoryExplorer();
-    await this.selectNodeByName(packageName);
-    await this.selectRecordNewMenuOption('Group');
-    await this.waitForMaskToDisappear();
+  async createGroupUnderPackage(packageName, groupName, opts = {}) {
+    return wizardCreates.createGroupUnderPackage(this, packageName, groupName, opts);
+  }
 
-    const dialog = this.visibleDialog();
-    await dialog
-      .getByText(/Create Group/i)
-      .first()
-      .waitFor({ state: 'visible', timeout: 15000 })
-      .catch(() => {});
-    const nameInput = dialog
-      .getByPlaceholder(/Enter Name for Group/i)
-      .filter({ visible: true })
-      .first();
-    await nameInput.waitFor({ state: 'visible', timeout: 10000 });
-    await nameInput.fill(groupName);
-    await dialog
-      .getByRole('button', { name: 'OK', exact: true })
-      .filter({ visible: true })
-      .first()
-      .click({ force: true });
-    await this.waitForMaskToDisappear();
-    await this.forceCloseAllWindows().catch(() => {});
-    await this.returnToRepositoryExplorer();
-    await this.ensureCreatedNodeVisible(groupName, { parentName: packageName });
+  /**
+   * Create Group under package while Query Mode is Cached.
+   * Create → Refresh Explorer → ensure child visible (Search misses until Refresh).
+   * @param {string} packageName
+   * @param {string} groupName
+   */
+  async createGroupUnderPackageInCached(packageName, groupName) {
+    return wizardCreates.createGroupUnderPackageInCached(this, packageName, groupName);
   }
 
   /**
@@ -2322,8 +2525,10 @@ class RepositoryExpPage {
    * @param {string[]} names
    * @returns {Promise<string|null>}
    */
-  async clickWizardButton(names) {
-    const win = this.visibleDialog();
+  async clickWizardButton(names, dialogTitle) {
+    const win = dialogTitle
+      ? this.visibleDialog(dialogTitle)
+      : this.visibleDialog();
     await this.waitForMaskToDisappear();
     for (const name of names) {
       const btn = win
@@ -2341,7 +2546,12 @@ class RepositoryExpPage {
       try {
         await btn.click({ timeout: 5000 });
       } catch {
-        await btn.click({ force: true });
+        try {
+          await btn.click({ force: true });
+        } catch {
+          // Ext wizard footers are often "outside viewport" under masks — DOM click.
+          await btn.evaluate((el) => el.click());
+        }
       }
       return name;
     }
@@ -2354,251 +2564,40 @@ class RepositoryExpPage {
    * @param {string} groupName
    */
   async createProjectGroup(groupName) {
-    this.log(`Creating Project Group: ${groupName}`);
-    await this.selectNewMenuOption('Project Group');
-    const wizard = this.visibleDialog(/Create Project Group Wizard/i);
-    await wizard.waitFor({ state: 'visible', timeout: 15000 });
-    const nameInput = wizard.getByPlaceholder('Enter name').filter({ visible: true }).first();
-    await nameInput.waitFor({ state: 'visible', timeout: 10000 });
-    await nameInput.fill(groupName);
-    const next = await this.clickWizardButton(['Next >', 'Next']);
-    if (!next) {
-      throw new Error('Create Project Group Wizard: Next button not found.');
-    }
-    await this.waitForMaskToDisappear();
-    const created = await this.clickWizardButton(['Create', 'Finish', 'OK']);
-    if (!created) {
-      throw new Error('Create Project Group Wizard: Create/Finish not found.');
-    }
-    await this.waitForMaskToDisappear();
-    await this.page.waitForTimeout(1000);
-    if (await this.clickWizardButton(['Finish', 'Close', 'OK'])) {
-      await this.waitForMaskToDisappear();
-    }
-    await this.forceCloseAllWindows().catch(() => {});
-    await this.returnToRepositoryExplorer();
-    // After create, RE often focuses the new Project Group — select in tree (no search).
-    if (await this.isTreeNodeVisible(groupName)) {
-      await this.selectNodeByName(groupName, 15000, { waitForEditor: false });
-    }
+    return wizardCreates.createProjectGroup(this, groupName);
   }
 
   /**
-   * Create a Component / Catalog Project via New menu wizard.
-   * Prefer "Create and Configure new Component Project", then name/code path.
-   * Requires visible "created successfully" (or Finish after Create) — does not
-   * force-close mid-wizard. Caller should Switch Project afterward.
+   * Create a Component Project via New → Component / Catalog Project (linear wizard).
+   * Path: Create and Configure → type → details → admin/team → features → record types → Create.
+   * Proof: header and tree root must equal projectName after Finish.
    * @param {string} projectName
-   * @param {string} [projectDesc]
-   * @param {string} [projectCode]
+   * @param {string} componentType e.g. 'Block [BLOCK]'
+   * @param {string} projectAdmin display name for Project Administrator + team member
+   * @param {string[]} [features] feature row labels to enable if not already checked
+   * @param {string} [description]
    */
-  async createComponentCatalogProject(
-    projectName,
-    projectDesc = 'Component project for accessibility',
-    projectCode = '',
-  ) {
-    this.log(`Creating Component / Catalog Project: ${projectName}`);
-    await this.selectNewMenuOption('Component / Catalog Project');
-    await this.waitForMaskToDisappear();
-    const wizard = this.visibleDialog(
-      /Create (Component )?Project Wizard|Create Project Wizard/i,
-    );
-    await wizard.waitFor({ state: 'visible', timeout: 20000 });
-
-    const configureOpt = this.page
-      .getByText(/Create and Configure new Component Project/i)
-      .filter({ visible: true })
-      .first();
-    if (await configureOpt.isVisible().catch(() => false)) {
-      await configureOpt.click({ force: true });
-      await this.page.waitForTimeout(300);
-      await this.clickWizardButton(['Next']);
-      await this.waitForMaskToDisappear();
-    }
-    await dismissScriptErrorIfPresent(this.page);
-
-    // "What type of Primary Component you want to create?"
-    const typeBox = this.visibleDialog()
-      .getByPlaceholder(/Select a Component Type/i)
-      .filter({ visible: true })
-      .first();
-    if (await typeBox.isVisible().catch(() => false)) {
-      await typeBox.click({ force: true });
-      await this.page.waitForTimeout(1000);
-      const typeOption = this.page
-        .getByText(/Block\s*\[BLOCK\]/i)
-        .filter({ visible: true })
-        .first()
-        .or(this.page.getByText(/^Block\b/i).filter({ visible: true }).first());
-      try {
-        await typeOption.click({ force: true, timeout: 8000 });
-      } catch {
-        await typeBox.press('ArrowDown').catch(() => {});
-        await this.page.keyboard.press('Enter').catch(() => {});
-      }
-      await this.waitForMaskToDisappear();
-      await this.clickWizardButton(['Next >', 'Next']);
-      await this.waitForMaskToDisappear();
-    }
-
-    const nameInput = this.visibleDialog()
-      .getByPlaceholder('Enter name')
-      .filter({ visible: true })
-      .first();
-    if (!(await nameInput.isVisible().catch(() => false))) {
-      await this.clickWizardButton(['Next >', 'Next']);
-      await this.waitForMaskToDisappear();
-    }
-    const nameField = this.visibleDialog()
-      .getByPlaceholder('Enter name')
-      .filter({ visible: true })
-      .first()
-      .or(
-        this.page
-          .getByRole('textbox', { name: /Name/i })
-          .filter({ visible: true })
-          .first(),
-      );
-    await nameField.waitFor({ state: 'visible', timeout: 20000 });
-    await nameField.fill(projectName);
-    if (projectCode) {
-      const code = this.page
-        .getByRole('textbox', { name: /Project Code|Code/i })
-        .filter({ visible: true })
-        .first();
-      if (await code.isVisible().catch(() => false)) await code.fill(projectCode);
-    }
-    const desc = this.page
-      .getByRole('textbox', { name: /Description/i })
-      .filter({ visible: true })
-      .first();
-    if (await desc.isVisible().catch(() => false)) await desc.fill(projectDesc);
-
-    const successMsg = this.page
-      .getByText(/created successfully|successfully created/i)
-      .filter({ visible: true })
-      .first();
-
-    let clickedCreate = false;
-    let sawSuccess = false;
-
-    for (let i = 0; i < 16; i++) {
-      await dismissScriptErrorIfPresent(this.page);
-      await this.dismissInfoDialogIfPresent().catch((e) => {
-        throw e;
-      });
-      await this.waitForMaskToDisappear();
-
-      if (await successMsg.isVisible().catch(() => false)) {
-        sawSuccess = true;
-        await this.clickWizardButton(['Finish', 'Close', 'OK']);
-        await this.waitForMaskToDisappear();
-        break;
-      }
-
-      // Must set Project Administrator before Create — otherwise Info says
-      // the login user cannot view the project and it never shows in Switch Project.
-      await this.ensureProjectAdministratorSelected().catch((e) => {
-        if (/Project Administrator|TOPTEAM_DISPLAY_NAME/.test(String(e.message || e)))
-          throw e;
-      });
-      // Add only the current display-name user — never "Add all users".
-      await this.addCurrentUserAsTeamMember().catch((e) => {
-        if (/TOPTEAM_DISPLAY_NAME|Add-selected|refusing Add-all/.test(String(e.message || e)))
-          throw e;
-      });
-
-      // Never Finish before Create — that abandons an incomplete wizard.
-      if (!clickedCreate && (await this.clickWizardButton(['Create']))) {
-        clickedCreate = true;
-        const deadline = Date.now() + 60000;
-        while (Date.now() < deadline) {
-          await dismissScriptErrorIfPresent(this.page);
-          await this.dismissInfoDialogIfPresent();
-          if (await successMsg.isVisible().catch(() => false)) {
-            sawSuccess = true;
-            break;
-          }
-          await this.page.waitForTimeout(1000);
-        }
-        if (sawSuccess) {
-          await this.clickWizardButton(['Finish', 'Close', 'OK']);
-          await this.waitForMaskToDisappear();
-          break;
-        }
-        throw new Error(
-          `Component / Catalog Project '${projectName}': Create clicked but no success message within 60s.`,
-        );
-      }
-
-      if (clickedCreate && (await this.clickWizardButton(['Finish', 'Close', 'OK']))) {
-        await this.waitForMaskToDisappear();
-        break;
-      }
-
-      if (!(await this.clickWizardButton(['Next', 'Next >']))) {
-        break;
-      }
-      await this.page.waitForTimeout(800);
-    }
-
-    if (!clickedCreate && !sawSuccess) {
-      throw new Error(
-        `Component / Catalog Project '${projectName}': Create was never clicked / no success UI.`,
-      );
-    }
-    if (clickedCreate && !sawSuccess) {
-      // Finish may have closed without success text — still require list proof below.
-      this.log(
-        `WARNING: No explicit success text for '${projectName}' after Create/Finish`,
-      );
-    }
-
-    // Do not force-close until wizard is gone — avoid killing an in-progress create.
-    const wizardStill = this.visibleDialog(
-      /Create (Component )?Project Wizard|Create Project Wizard/i,
-    );
-    if (await wizardStill.isVisible().catch(() => false)) {
-      await this.clickWizardButton(['Finish', 'Close', 'OK']);
-      await this.waitForMaskToDisappear();
-    }
-    if (await wizardStill.isVisible().catch(() => false)) {
-      throw new Error(
-        `Component / Catalog Project '${projectName}': wizard still open after Finish — create incomplete.`,
-      );
-    }
-
-    await this.forceCloseAllWindows().catch(() => {});
-    await this.returnToRepositoryExplorer();
-    await this.waitForMaskToDisappear().catch(() => {});
-
-    // Proof of create: project must appear in Select a Project (single open + refresh).
-    const listed = await this._assertProjectListedInSwitchDialog(projectName);
-    if (!listed) {
-      throw new Error(
-        `Component / Catalog Project '${projectName}' was not created successfully — not found in Select a Project after wizard.`,
-      );
-    }
-    this.log(`Component / Catalog Project '${projectName}' created and listed`);
-  }
-
-  /**
-   * Open Switch Project, refresh once, search once — true if project row exists.
-   * Always dismisses the dialog afterward (does not switch).
-   * @param {string} projectName
-   * @returns {Promise<boolean>}
-   */
-  async _assertProjectListedInSwitchDialog(projectName) {
-    const projectSelect = await this.openSwitchProjectDialog();
-    await projectSelect.refresh();
-    const listed = await projectSelect.isProjectListed(projectName);
-    await projectSelect.dismiss();
-    return listed;
+  async createComponentProject(projectName,
+    componentType,
+    projectAdmin,
+    features = [],
+    description = 'Component project for accessibility',) {
+    return wizardCreates.createComponentProject(this, projectName, componentType, projectAdmin, features, description);
   }
 }
 
-// Collaborator mixins — same public API, focused extracts.
-Object.assign(RepositoryExpPage.prototype, require('./mixins/infoPanel'));
-Object.assign(RepositoryExpPage.prototype, require('./mixins/rightClickExtras'));
+/**
+ * Mixins attached explicitly so "where is isInfoPanelVisible / dragTreeNodeOntoNode?"
+ * is discoverable: see infoPanelVsDetailEditor.js and rightClickTreeOutcomes.js.
+ */
+RepositoryExpPage.mixins = {
+  infoPanelVsDetailEditor: require('./infoPanelVsDetailEditor'),
+  rightClickTreeOutcomes: require('./rightClickTreeOutcomes'),
+};
+Object.assign(
+  RepositoryExpPage.prototype,
+  RepositoryExpPage.mixins.infoPanelVsDetailEditor,
+  RepositoryExpPage.mixins.rightClickTreeOutcomes,
+);
 
 module.exports = { RepositoryExpPage };

@@ -1,12 +1,24 @@
-const { test, expect } = require('@playwright/test');
-const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
+/**
+ * Allocate field restrictions (system fields + locked caption).
+ *
+ * ChangeId : 2026-12-13-13-55-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation Link Type
+ * Changes log : Use shared LT fixtures/test.js for fieldsPage + openEditor
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
+ */
+const { test, expect, openEditor } = require('./fixtures/test');
 const { env } = require('../../shared');
-const { openEditor } = require('./openEditor');
 
-test('TC-514972 — restricted/system fields are not offered in Add Fields', async ({ page }, testInfo) => {
+test('TC-514972 — restricted/system fields are not offered in Add Fields', async ({
+  page,
+  fieldsPage,
+}, testInfo) => {
   test.setTimeout(180_000);
 
-  const fieldsPage = new LinkTypeFieldsPage(page);
   const linkType = env.linkTypePrimary;
   const evidence = [];
 
@@ -28,10 +40,12 @@ test('TC-514972 — restricted/system fields are not offered in Add Fields', asy
   await testInfo.attach('field-evidence', { body: evidence.join('\n'), contentType: 'text/plain' });
 });
 
-test('TC-488485 — included Text field caption is locked; Usage Hint stays editable', async ({ page }, testInfo) => {
+test('TC-488485 — included Text field caption is locked; Usage Hint stays editable', async ({
+  page,
+  fieldsPage,
+}, testInfo) => {
   test.setTimeout(180_000);
 
-  const fieldsPage = new LinkTypeFieldsPage(page);
   const linkType = env.linkTypePrimary;
   const caption = `PW_AllocProps_${Date.now()}`;
   const evidence = [];

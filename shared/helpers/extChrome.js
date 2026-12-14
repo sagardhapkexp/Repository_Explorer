@@ -1,5 +1,14 @@
 /**
- * ExtJS chrome that has no locatable Close (loadmasks, stuck windows, busy overlay).
+ * Ext JS UI helpers (loadmasks / busy overlay) — not Google Chrome browser.
+ *
+ * ChangeId : 2026-12-13-13-50-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation
+ * Changes log : Clarify Ext UI purpose; remove unused closeExtWindowByTitle
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
 
 /** Hide stuck Ext loadmasks so toolbar / pane clicks work. */
@@ -31,27 +40,6 @@ async function clearExtMasks(page) {
     .catch(() => {});
 }
 
-/** Close a stuck Ext window by title when there is no Close button. */
-async function closeExtWindowByTitle(page, titlePattern) {
-  await page
-    .evaluate((patternSource) => {
-      if (typeof Ext === 'undefined') return;
-      const re = new RegExp(patternSource, 'i');
-      (Ext.ComponentQuery.query('window') || []).forEach((w) => {
-        try {
-          if (w.isVisible && !w.isVisible()) return;
-          const title = String((w.getTitle && w.getTitle()) || w.title || '');
-          if (!re.test(title)) return;
-          if (typeof w.close === 'function') w.close();
-          else if (typeof w.hide === 'function') w.hide();
-        } catch (_) {
-          /* ignore */
-        }
-      });
-    }, titlePattern.source || String(titlePattern))
-    .catch(() => {});
-}
-
 /**
  * Wait for visible Ext busy overlay to hide; if it sticks, clear masks.
  */
@@ -70,6 +58,5 @@ async function settleBusy(page, maxBusyMs = 20000) {
 
 module.exports = {
   clearExtMasks,
-  closeExtWindowByTitle,
   settleBusy,
 };

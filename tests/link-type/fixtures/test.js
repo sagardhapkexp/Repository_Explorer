@@ -7,6 +7,7 @@
  * Changed by : ShubhamB
  * Project Name : TopTeam-Automation Link Type
  * Changes log : Thin LT fixture with fieldsPage + openEditor helper export
+ *  - All LT specs should import test/expect/openEditor from this fixture
  * Reviewer : SourabhR
  * Status : Pending
  * Review Dt :

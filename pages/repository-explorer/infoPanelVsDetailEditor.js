@@ -1,11 +1,15 @@
 /**
- * Info Panel / Detail Editor visibility helpers for Repository Explorer.
+ * Info Panel vs Detail Editor — helpers for TC-210305 style verification.
+ * Wired onto RepositoryExpPage so specs still call repo.isInfoPanelVisible(), etc.
  *
  * ChangeId : 2026-12-11-11-40-00
  * Changed Dt : 11-12-2026
  * Changed by : ShubhamB
  * Project Name : TopTeam-Automation Repository Explorer
- * Changes log : Extracted from RepositoryExpPage facade (info/detail visibility)
+ * Changes log : Extracted Info Panel / Detail Editor visibility (functionality-named file)
+ *  - Renamed from mixins/infoPanel.js → infoPanelVsDetailEditor.js
+ *  - TC-210305 Project Group: same Info Panel / no Detail Editor helpers
+ *  - Package Properties positive: header + Record Types Allowed on Mind Map package
  * Reviewer : SourabhR
  * Status : Pending
  * Review Dt :
@@ -47,6 +51,8 @@ module.exports = {
 
   /**
    * True when Package Properties section header is visible inside Detail Editor.
+   * On a configured package this sits above "Record Types Allowed in This Package".
+   * Must be false on Project / Project Group (TC-210305).
    */
   async isPackagePropertiesVisible() {
     return this.packagePropertiesHeader

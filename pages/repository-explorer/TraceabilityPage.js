@@ -6,15 +6,13 @@
  * Changed by : SagarD
  * Project Name : TopTeam-Automation Repository Explorer
  * Changes log : Dismiss intro/info dialogs; fall back to first available traced record type when Test Case is missing
+ *  - _dismissIntro / Getting Started: shared dismissIntroTourIfPresent (introjs-floating)
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
  */
 const { expect } = require('@playwright/test');
-const {
-  locators: { INTRO_SKIP_BUTTON },
-  clickRobust,
-} = require('../../shared');
+const { clickRobust, dismissIntroTourIfPresent } = require('../../shared');
 
 class TraceabilityPage {
   constructor(page) {
@@ -38,7 +36,6 @@ class TraceabilityPage {
       name: 'Save',
       exact: true,
     });
-    this.introTourButton = page.locator(INTRO_SKIP_BUTTON);
     this.quickExplorerDialog = page.getByRole('dialog', {
       name: 'Quick Explorer',
     });
@@ -52,16 +49,9 @@ class TraceabilityPage {
     this.linkCreatedMessage = page.getByText('Link created successfully');
   }
 
-  async _dismissIntro(timeout = 2000) {
-    try {
-      await this.introTourButton.waitFor({ state: 'visible', timeout });
-      await this.introTourButton.click();
-      await this.introTourButton
-        .waitFor({ state: 'hidden', timeout: 2000 })
-        .catch(() => {});
-    } catch {
-      // Intro tour not shown
-    }
+  async _dismissIntro() {
+    // Same introjs-floating tour as RE / Detail Editor.
+    await dismissIntroTourIfPresent(this.page);
   }
 
   async _dismissInfoDialogs() {
@@ -76,48 +66,31 @@ class TraceabilityPage {
   }
 
   async _dismissGettingStarted() {
-    const tour = this.page.getByRole('dialog').filter({
-      hasText: /Getting Started with Traceability/i,
-    });
-    if (!(await tour.isVisible().catch(() => false))) return;
-
-    for (let i = 0; i < 6; i++) {
-      if (!(await tour.isVisible().catch(() => false))) return;
-      const skip = tour.getByRole('button', { name: /Skip|Close|Done/i }).first();
-      if (await skip.isVisible().catch(() => false)) {
-        await skip.click().catch(() => {});
-        break;
-      }
-      const next = tour.getByRole('button', { name: /Next/i }).first();
-      if (await next.isVisible().catch(() => false)) {
-        await next.click().catch(() => {});
-        await this.page.waitForTimeout(300);
-        continue;
-      }
-      break;
-    }
-    await this._dismissIntro(1000);
+    await dismissIntroTourIfPresent(this.page);
   }
 
   async createTraceRecord(testCaseName) {
-    await this._dismissIntro(2000);
+    await this._dismissIntro();
     await this._dismissGettingStarted();
     await this._dismissInfoDialogs();
 
     // STEP 1: OPEN TRACEABILITY AND CREATE TRACED RECORD
     await this.traceabilityTab.click();
-    await this._dismissIntro(1500);
+    await this._dismissIntro();
     await this._dismissGettingStarted();
     await this.createTracedRecordButton.click({ force: true });
+    await this._dismissIntro();
 
     const testCaseVisible = await this.testCaseMenuItem
-      .waitFor({ state: 'visible', timeout: 5000 })
+      .waitFor({ state: 'attached', timeout: 5000 })
       .then(() => true)
       .catch(() => false);
 
     if (testCaseVisible) {
-      await this.testCaseMenuItem.click();
+      // introjs-floating can leave the menuitem attached but not "visible".
+      await this.testCaseMenuItem.click({ force: true });
       await this._dismissInfoDialogs();
+      await this._dismissIntro();
 
       // STEP 2: NAME AND SAVE THE TEST CASE
       await this.testCaseNameInput.click();

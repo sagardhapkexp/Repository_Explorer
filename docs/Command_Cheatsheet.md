@@ -33,7 +33,7 @@ Copy-Item .env.example .env
 |------|---------|
 | All RE project tests | `npm run test:repository-explorer` |
 | RE headed | `npm run test:repository-explorer:headed` |
-| Accessibility (TC-210080) headed | `npm run test:accessibility` |
+| Info Screen menus (TC-210080) headed | `npm run test:info-screen` |
 | Right-click actions (execute) headed | `npm run test:right-click` |
 | RE e2e journey headed | `npm run test:e2e` |
 | New-menu specs headed | `npm run test:new-menu` |
@@ -52,17 +52,17 @@ After changing **shared** code (`shared/`, `pages/common/`), run **both** RE and
 
 ```powershell
 # One file
-npx playwright test accessibility.spec.js --project=repository-explorer --headed
+npx playwright test info-screen-menus.spec.js --project=repository-explorer --headed
 
 # Title / name filter (-g = grep)
-npx playwright test accessibility.spec.js --project=repository-explorer --headed -g "Component Project"
-npx playwright test accessibility.spec.js --project=repository-explorer --headed -g "when Project is selected"
+npx playwright test info-screen-menus.spec.js --project=repository-explorer --headed -g "Component Project"
+npx playwright test info-screen-menus.spec.js --project=repository-explorer --headed -g "when Project is selected"
 
 # Auth setup only (refresh storage state)
 npx playwright test tests/repository-explorer/auth.setup.js --project=repository-explorer-setup
 
 # Step-through debugger (Playwright Inspector)
-npx playwright test accessibility.spec.js --project=repository-explorer --debug -g "Component Project"
+npx playwright test info-screen-menus.spec.js --project=repository-explorer --debug -g "Component Project"
 
 # UI mode (pick tests in browser UI)
 npx playwright test --ui --project=repository-explorer
@@ -139,15 +139,16 @@ Source files you change should keep the project **file-header changelog** commen
 
 | Area | Path |
 |------|------|
-| Accessibility expectations | `helpers/repository-explorer/accessibilityExpectedMenus.json` |
-| Expectation loader | `helpers/repository-explorer/accessibilityMenus.js` |
-| Select / verify actions | `helpers/repository-explorer/accessibilityActions.js` |
-| Spec (TC flow only) | `tests/repository-explorer/accessibility.spec.js` |
+| Info Screen expectations | `helpers/repository-explorer/infoScreenExpectedMenus.json` |
+| Expectation loader | `helpers/repository-explorer/infoScreenMenus.js` |
+| Select / verify actions | `helpers/repository-explorer/infoScreenActions.js` |
+| Spec (TC flow only) | `tests/repository-explorer/info-screen-menus.spec.js` |
+| Shared tree select | `helpers/repository-explorer/selectNode.js` |
 | RE page object | `pages/repository-explorer/RepositoryExpPage.js` |
 | Tree select / right-click | `pages/repository-explorer/TreeNavigator.js` |
 | Switch Project dialog | `pages/common/ProjectSelectPage.js` |
 | Env | `shared/config/env.js`, `.env` |
-| Right-click *action* runners (execute menu items) | `helpers/repository-explorer/repositoryActions.js` |
+| Right-click helpers (execute menu items) | `helpers/repository-explorer/rightClick/*` |
 
 Current feature branch for executing right-click options: `feature/automate-right-click-options`.
 
@@ -162,8 +163,8 @@ Test-Path .env
 # 2) Auth works
 npx playwright test tests/repository-explorer/auth.setup.js --project=repository-explorer-setup
 
-# 3) Accessibility green (headed)
-npm run test:accessibility
+# 3) Info Screen menus green (headed)
+npm run test:info-screen
 
 # 4) Clean git (no secrets staged)
 git status

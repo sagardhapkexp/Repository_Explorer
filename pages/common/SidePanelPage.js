@@ -1,9 +1,12 @@
-const { INTRO_SKIP_BUTTON } = require('../../shared/config/locators');
 const { Timeouts } = require('../../shared/config/timeouts');
+const { env } = require('../../shared/config/env');
 const { settleBusy, clearExtMasks } = require('../../shared/helpers/extChrome');
 const {
   dismissScriptErrorIfPresent,
 } = require('../../shared/helpers/appScriptError');
+const {
+  dismissIntroTourIfPresent,
+} = require('../../shared/helpers/dismissIntroTour');
 
 /**
  * Left rail navigation (Administration, Repository Explorer, etc.).
@@ -14,6 +17,8 @@ const {
  * Project Name : TopTeam-Automation Repository Explorer
  * Changes log : Clear Ext masks / dismiss Script Error before rail hover clicks
  *  - Import helpers directly to avoid circular dependency via shared/index
+ *  - Manage User Accounts via #Admin/ManageUserAccounts hash (no rail hover)
+ *  - open RE: shared dismissIntroTourIfPresent (introjs-floating)
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -32,7 +37,6 @@ class SidePanelPage {
       .locator('.x-treelist-item-text')
       .filter({ hasText: 'Repository Explorer' })
       .filter({ visible: true });
-    this.introSkip = page.locator(INTRO_SKIP_BUTTON);
   }
 
   async #prepareRail() {
@@ -41,14 +45,20 @@ class SidePanelPage {
     await clearExtMasks(this.page);
   }
 
+  /** Open Manage User Accounts via app hash (avoids rail hover / intro mask). */
   async navigateToManageUserAccounts() {
-    await this.#prepareRail();
-    await this.administrationTool.hover({ force: true }).catch(async () => {
-      await clearExtMasks(this.page);
-      await this.administrationTool.hover({ force: true });
+    if (!env.baseUrl) {
+      throw new Error('BASE_URL missing — set it in .env');
+    }
+    await dismissScriptErrorIfPresent(this.page);
+    await this.page.goto(`${env.baseUrl}#Admin/ManageUserAccounts`, {
+      waitUntil: 'domcontentloaded',
+      timeout: Timeouts.DIALOG,
     });
-    await this.page.waitForTimeout(Timeouts.SHORT_WAIT_MS);
-    await this.manageUserAccounts.click({ force: true });
+    await settleBusy(this.page).catch(() => {});
+    await this.page
+      .getByRole('button', { name: 'New', exact: true })
+      .waitFor({ state: 'visible', timeout: Timeouts.ELEMENT_VISIBLE });
   }
 
   async navigateToRepositoryExplorer() {
@@ -68,15 +78,7 @@ class SidePanelPage {
     });
     await this.repositoryExplorer.click({ force: true });
     await this.page.waitForTimeout(Timeouts.SHORT_WAIT_MS);
-    try {
-      await this.introSkip.waitFor({
-        state: 'visible',
-        timeout: Timeouts.ELEMENT_VISIBLE_SHORT,
-      });
-      await this.introSkip.click();
-    } catch {
-      // Intro tour not present
-    }
+    await dismissIntroTourIfPresent(this.page);
   }
 }
 

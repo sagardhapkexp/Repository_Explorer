@@ -11,6 +11,20 @@
  *  - Pass projectName into createUser for scoped project access
  *  - After create, refresh Select a Project dialog (not explorer) before switching project
  *  - Use saved storageState for initial session; drop UI login steps 01-02
+ *  - expected_title: TopTeam Requirements or Repository Explorer (land-state flip)
+ *  - ManageUserAccountsPage import from pages/admin/
+ *  - Journey smoke only — do not double-count vs focused TC specs
+ *  - Dropped duplicate Info Screen / wizards / new-menu phases (focused specs own them)
+ *  - afterAll: restore admin AUTH_STATE so later fixture specs are not poisoned by e2e logout
+ *  - Step 09: prove created project is listed in Select a Project before step 10
+ *  - Step 09/10: fail on Script Error / create dialogs — do not dismiss and claim create worked
+ *  - After new-user login (07/08): loginAndSelectProject + ensureRepositoryExplorerReady (RE intro)
+ *  - New-user first opens: RE tour (08), Detail Editor tour (11/US create), Trace tour (12)
+ *  - Step 02: wait on sidePanel.administrationTool (no raw fa-cog CSS in the spec)
+ *  - Step 09: createProject owns RE settle (readyTestData); spec only proves list
+ *  - Step 10: use repo.switchProject (no inline Switch Project / ProjectSelectPage)
+ *  - Step 09: pass projectAdmin=created_username into shared createProject
+ *  - Step 08: ready waits system header (.tsHeader7) before create
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -19,7 +33,6 @@ const { test, expect } = require('./fixtures/test');
 const {
   SidePanelPage,
   MyAccountPage,
-  LoginPage,
   ProjectSelectPage,
   env,
   failIfScriptErrorPresent,
@@ -29,17 +42,15 @@ const {
 
 const { loadTestData } = require('../../config/testData');
 const { AUTH_STATE_PATH } = require('../../helpers/repository-explorer/authState');
-const { ManageUserAccountsPage } = require('../../pages/repository-explorer/ManageUserAccountsPage');
+const {
+  ensureRepositoryExplorerReady,
+} = require('../../helpers/repository-explorer/repositoryExplorerReady');
+const { ManageUserAccountsPage } = require('../../pages/admin/ManageUserAccountsPage');
 const { RepositoryExpPage } = require('../../pages/repository-explorer/RepositoryExpPage');
-const { DetailEditorPage } = require('../../pages/repository-explorer/DetailEditorPage');
 const { TraceabilityPage } = require('../../pages/repository-explorer/TraceabilityPage');
 const {
-  ACCESSIBILITY_CHECKS,
-  NEW_MENU_ACTIONS,
-  runAccessibilityCheck,
-  runCompleteWizards,
-  runNewMenuAction,
-} = require('../../helpers/repository-explorer/phaseSteps');
+  createUserStoryByName,
+} = require('../../helpers/repository-explorer/createUserStory');
 
 test.describe.configure({ mode: 'serial' });
 
@@ -67,6 +78,23 @@ test.describe('Repository Explorer journey', () => {
   });
 
   test.afterAll(async () => {
+    // e2e logs out of the admin session that auth.setup wrote into AUTH_STATE_PATH.
+    // Refresh admin cookies so later repositoryExplorerReady fixtures do not see login.
+    try {
+      if (sharedPage && !sharedPage.isClosed()) {
+        await loginAndSelectProject(sharedPage, {
+          username: testData?.sysadmin_username || env.username,
+          password: testData?.sysadmin_password || env.password,
+          projectName: testData?.project_to_select || env.projectName,
+          url: env.applicationUrl
+            ? undefined
+            : `${env.baseUrl}#ReposExplorer`,
+        });
+        await sharedPage.context().storageState({ path: AUTH_STATE_PATH });
+      }
+    } catch {
+      // Best-effort — repositoryExplorerReady also re-logins on login form.
+    }
     await sharedPage?.context()?.close();
   });
 
@@ -79,9 +107,11 @@ test.describe('Repository Explorer journey', () => {
         : `${env.baseUrl}#ReposExplorer`,
     });
     await dismissScriptErrorIfPresent(sharedPage);
-    await expect(sharedPage).toHaveTitle(
-      new RegExp(testData.expected_title || 'TopTeam', 'i'),
-    );
+    const titlePattern = /TopTeam Requirements|Repository Explorer/i;
+    await expect(
+      sharedPage,
+      `Expected document title to match ${titlePattern} (product title); got current page title`,
+    ).toHaveTitle(titlePattern);
   });
 
   test('02 ensure project selected', async () => {
@@ -99,14 +129,20 @@ test.describe('Repository Explorer journey', () => {
     }
 
     await dismissScriptErrorIfPresent(sharedPage);
-
-    await sharedPage
-      .locator('.x-treelist-item-tool.x-fa.fa-cog')
-      .waitFor({ state: 'visible', timeout: 20000 });
+    const sidePanel = new SidePanelPage(sharedPage);
+    await sidePanel.administrationTool.waitFor({
+      state: 'visible',
+      timeout: 20000,
+    });
+    // RE land may show "quick tour" — existing dismiss before leaving for Admin.
+    repo = new RepositoryExpPage(sharedPage);
+    await repo.dismissIntroTourIfPresent();
   });
 
   test('03 navigate to user management', async () => {
     const sidePanel = new SidePanelPage(sharedPage);
+    repo = repo || new RepositoryExpPage(sharedPage);
+    await repo.dismissIntroTourIfPresent();
     await sidePanel.administrationTool.waitFor({
       state: 'visible',
       timeout: 15000,
@@ -141,109 +177,101 @@ test.describe('Repository Explorer journey', () => {
   });
 
   test('07 relogin and select project', async () => {
-    const loginPage = new LoginPage(sharedPage);
-    const projectSelect = new ProjectSelectPage(sharedPage);
-
-    await loginPage.login(
-      testData.created_username,
-      testData.created_password,
-    );
-    await dismissScriptErrorIfPresent(sharedPage);
-
-    await projectSelect.projectSelectDialog
-      .waitFor({ state: 'visible', timeout: 15000 })
-      .catch(() => {});
-
-    if (await projectSelect.isOpen()) {
-      await projectSelect.selectProject(
-        testData.project_to_select || env.projectName,
-      );
-    }
+    // Same helper as everywhere else — credentials + project select + settle.
+    await loginAndSelectProject(sharedPage, {
+      username: testData.created_username,
+      password: testData.created_password,
+      projectName: testData.project_to_select || env.projectName,
+      url: env.applicationUrl
+        ? undefined
+        : `${env.baseUrl}#ReposExplorer`,
+    });
   });
 
   test('08 navigate to repository', async () => {
-    const sidePanel = new SidePanelPage(sharedPage);
-    await sidePanel.navigateToRepositoryExplorer();
-    repo = new RepositoryExpPage(sharedPage);
-    await repo.dismissIntroTourIfPresent();
+    // Land RE fully — ready helper waits tree + system header (.tsHeader7).
+    repo = await ensureRepositoryExplorerReady(sharedPage, {
+      ...testData,
+      project_to_select: testData.project_to_select || env.projectName,
+      sysadmin_username: testData.created_username,
+      sysadmin_password: testData.created_password,
+    });
+    await repo.headerProjectName.waitFor({ state: 'visible', timeout: 30000 });
     await repo.actionToolbar.waitFor({ state: 'visible', timeout: 15000 });
   });
 
   test('09 create project', async () => {
     repo = repo || new RepositoryExpPage(sharedPage);
+    // One shared createProject: admin = new user; settle RE after Finish.
     await repo.createProject(
       testData.project_name,
       testData.project_description,
       testData.project_code,
+      {
+        projectAdmin: testData.created_username,
+        readyTestData: {
+          project_to_select: testData.project_to_select || env.projectName,
+          sysadmin_username: testData.created_username,
+          sysadmin_password: testData.created_password,
+        },
+      },
     );
-    await dismissScriptErrorIfPresent(sharedPage);
-    await repo.dismissIntroTourIfPresent();
-    await repo.actionToolbar.waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
+    await repo.failIfCreateBlockedDialog(
+      `e2e create project '${testData.project_name}'`,
+    );
+
+    // Prove the project is listable — Finish/success UI alone is not enough for step 10.
+    const projectSelect = await repo.openSwitchProjectDialog();
+    const listed = await projectSelect.isProjectListed(testData.project_name);
+    if (!listed) {
+      await projectSelect.dismiss().catch(() => {});
+      await failIfScriptErrorPresent(sharedPage, test.info());
+      await repo.failIfCreateBlockedDialog(
+        `e2e create project '${testData.project_name}'`,
+      );
+      throw new Error(
+        `Create Project reported success UI but "${testData.project_name}" is not in Select a Project list ` +
+          `(create likely failed or was rolled back — see logs/dialogs above, do not treat Finish as proof).`,
+      );
+    }
+    await projectSelect.dismiss().catch(() => {});
   });
 
   test('10 select created project node', async () => {
     repo = repo || new RepositoryExpPage(sharedPage);
-    await dismissScriptErrorIfPresent(sharedPage);
-
-    for (let i = 0; i < 3; i++) {
-      const ok = sharedPage
-        .getByRole('alertdialog')
-        .getByRole('button', { name: 'OK', exact: true });
-      if (!(await ok.isVisible().catch(() => false))) break;
-      await ok.click().catch(() => {});
-    }
+    await failIfScriptErrorPresent(sharedPage, test.info());
+    await repo.failIfCreateBlockedDialog(
+      `e2e select project '${testData.project_name}'`,
+    );
 
     await repo.dismissIntroTourIfPresent();
-
-    const switchProject = sharedPage.getByRole('link', {
-      name: 'Switch Project',
-      exact: true,
-    });
-    if (await switchProject.isVisible().catch(() => false)) {
-      await switchProject.click();
-      const projectSelect = new ProjectSelectPage(sharedPage);
-      await projectSelect.waitUntilOpen();
-      await projectSelect.selectProject(testData.project_name, {
-        refreshFirst: true,
-      });
-    } else {
-      await repo.selectProjectNodeInTree(testData.project_name);
-    }
-
-    await dismissScriptErrorIfPresent(sharedPage);
+    // Existing page helper: Switch Project → select → wait for header/tree load.
+    await repo.switchProject(testData.project_name, { refreshFirst: true });
+    await failIfScriptErrorPresent(sharedPage, test.info());
     await repo.dismissIntroTourIfPresent();
     await repo.actionToolbar.waitFor({ state: 'visible', timeout: 20000 });
   });
 
   test('11 create user story', async () => {
-    const detailEditor = new DetailEditorPage(sharedPage);
-    await detailEditor.navigateToPackage(testData.package_name);
-    await detailEditor.createUserStory(testData);
+    repo = repo || new RepositoryExpPage(sharedPage);
+    const usName =
+      testData.user_story_name_full ||
+      testData.user_story_name ||
+      `US_E2E_${Date.now().toString().slice(-6)}`;
+    await repo.selectNodeByName(testData.package_name, 15000, {
+      waitForEditor: false,
+    });
+    await repo.dismissIntroTourIfPresent();
+    await createUserStoryByName(repo, usName);
+    await repo.dismissIntroTourIfPresent();
+    await repo.ensureCreatedNodeVisible(usName, {
+      parentName: testData.package_name,
+    });
   });
 
   test('12 create trace record', async () => {
+    // Trace tab intro / Getting Started — handled inside TraceabilityPage for first-time user.
     const traceability = new TraceabilityPage(sharedPage);
     await traceability.createTraceRecord(testData.test_case_name);
   });
-
-  for (const check of ACCESSIBILITY_CHECKS) {
-    const checkId = check[0];
-    test(`13 accessibility: ${checkId}`, async () => {
-      repo = repo || new RepositoryExpPage(sharedPage);
-      await runAccessibilityCheck(repo, check);
-    });
-  }
-
-  test('14 complete wizards: package and folder', async () => {
-    repo = repo || new RepositoryExpPage(sharedPage);
-    await runCompleteWizards(repo, testData.project_name, { expect });
-  });
-
-  for (const action of NEW_MENU_ACTIONS) {
-    const optionName = action[0];
-    test(`15 new menu opens then dismisses: ${optionName}`, async () => {
-      repo = repo || new RepositoryExpPage(sharedPage);
-      await runNewMenuAction(repo, action);
-    });
-  }
 });

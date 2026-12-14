@@ -1,5 +1,14 @@
 /**
  * Shared TopTeam Playwright building blocks used by every suite.
+ *
+ * ChangeId : 2026-12-14-17-30-00
+ * Changed Dt : 14-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation
+ * Changes log : Export dismissIntroTourIfPresent (global introjs-floating dismiss)
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
 const { env } = require('./config/env');
 const { Timeouts } = require('./config/timeouts');
@@ -13,6 +22,9 @@ const extChrome = require('./helpers/extChrome');
 const uniqueName = require('./helpers/uniqueName');
 const appScriptError = require('./helpers/appScriptError');
 const { clickRobust } = require('./helpers/clickRobust');
+const {
+  dismissIntroTourIfPresent,
+} = require('./helpers/dismissIntroTour');
 
 module.exports = {
   env,
@@ -24,6 +36,7 @@ module.exports = {
   MyAccountPage,
   loginAndSelectProject,
   clickRobust,
+  dismissIntroTourIfPresent,
   ...extChrome,
   ...uniqueName,
   ...appScriptError,

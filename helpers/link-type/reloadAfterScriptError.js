@@ -1,6 +1,12 @@
 /**
- * TopTeam "Script Error" is a product defect.
- * Log it, reload the page, wait for New Field, then the test continues.
+ * Link Type workflow-only Script Error policy.
+ *
+ * Default across the framework (Repository Explorer and most suites):
+ * fail the test via shared/helpers/appScriptError.js (failIfScriptErrorPresent).
+ *
+ * This helper is the exception for tests/link-type/workflow.spec.js only:
+ * screenshot/attach, reload, wait for New Field, then continue. Do not use it
+ * to hide product defects in outcome-focused allocate/LOV tests.
  */
 async function reloadAfterScriptError(page, testInfo) {
   const dialog = page.getByRole('dialog', { name: 'Script Error' });

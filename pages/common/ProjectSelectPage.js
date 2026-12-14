@@ -21,6 +21,7 @@ function escapeRegExp(text) {
  *  - maxFindAttempts + isProjectListed/dismiss so missing projects are not re-searched 4x
  *  - Switch Recent → All (or View All Projects) so search box is visible
  *  - Simplified: search shows results — no expand/collapse catalog trees
+ *  - Exact project miss after search (e.g. Kitchen-Sink vs Kitchen-Sink 2.0): clear search, expand Sample Projects, find exact cell
  * Reviewer : SagarD
  * Status : Pending
  * Review Dt :
@@ -253,13 +254,39 @@ class ProjectSelectPage {
   }
 
   /**
-   * Search, click the matching row, press OK. No expand/collapse of trees.
+   * When search lists cousins (Kitchen-Sink 2.0) but not the exact caption,
+   * clear the filter and expand Sample Projects so the exact row can render.
+   * @param {string} projectName
+   */
+  async #findExactAfterClearingSearch(projectName) {
+    if (await this.projectSelectSearch.isVisible().catch(() => false)) {
+      await this.projectSelectSearch.fill('');
+      await this.page.waitForTimeout(Timeouts.MEDIUM_WAIT_MS);
+    }
+    await this.ensureAllProjectsView();
+    const sample = this.projectSelectDialog
+      .getByRole('gridcell', { name: 'Sample Projects', exact: true })
+      .filter({ visible: true })
+      .first();
+    if (await sample.isVisible().catch(() => false)) {
+      const row = sample.locator('xpath=ancestor::*[@role="row"][1]');
+      const expanded = await row.getAttribute('aria-expanded').catch(() => null);
+      if (expanded !== 'true') {
+        await sample.dblclick({ force: true }).catch(() => sample.click({ force: true }));
+        await this.page.waitForTimeout(Timeouts.SHORT_WAIT_MS);
+      }
+    }
+    return this.#findProjectRow(projectName);
+  }
+
+  /**
+   * Search, click the matching row, press OK. No expand/collapse catalog trees.
    * @param {string} projectName
    * @param {{ maxFindAttempts?: number }} [opts]
    */
   async #chooseAndConfirm(projectName, opts = {}) {
     const maxFindAttempts =
-      opts.maxFindAttempts === undefined ? 1 : opts.maxFindAttempts;
+      opts.maxFindAttempts === undefined ? 2 : opts.maxFindAttempts;
 
     if (!(await this.projectSelectSearch.isVisible().catch(() => false))) {
       await this.waitUntilOpen();
@@ -274,6 +301,13 @@ class ProjectSelectPage {
       await this.ensureAllProjectsView();
       await this.#searchFor(projectName);
       projectRow = await this.#findProjectRow(projectName);
+      if (await projectRow.isVisible().catch(() => false)) break;
+      // Search can surface "Kitchen-Sink 2.0" / Branches and hide exact "Kitchen-Sink".
+      projectRow = await this.#findExactAfterClearingSearch(projectName);
+    }
+
+    if (!(await projectRow.isVisible().catch(() => false))) {
+      projectRow = await this.#findExactAfterClearingSearch(projectName);
     }
 
     if (!(await projectRow.isVisible().catch(() => false))) {

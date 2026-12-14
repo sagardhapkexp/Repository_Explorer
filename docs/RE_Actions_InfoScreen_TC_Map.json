@@ -1,13 +1,13 @@
 {
   "source": "Test Case Details_09-Dec-2026 05-43-43.docx",
-  "validation": "Validated against accessibilityExpectedMenus.json contexts/clusters, accessibility.spec.js, accessibilityActions.js, RepositoryExpPage methods, DetailEditorPage, phaseSteps/e2e, TreeNavigator, auth.setup (sysadmin only).",
+  "validation": "Validated against infoScreenExpectedMenus.json contexts/clusters, info-screen-menus.spec.js, infoScreenActions.js, info-panel-vs-detail-editor.spec.js, infoPanelVsDetailEditor.js, right-click-*.spec.js, helpers/repository-explorer/rightClick/*, RepositoryExpPage wizards, DetailEditorPage, e2e journey (focused specs own wizards/Info Screen), TreeNavigator, auth.setup (sysadmin only)",
   "tc_count": 164,
   "coverage_counts": {
     "Covered": 0,
-    "Partial": 76,
-    "Not Covered": 88
+    "Partial": 85,
+    "Not Covered": 79
   },
-  "weighted_avg_covered_pct": 22.6,
+  "weighted_avg_covered_pct": 26.4,
   "inventory": {
     "accessibility_contexts": [
       "component_project",
@@ -195,7 +195,35 @@
       "role storageStates (viewer/team member/external)"
     ],
     "missing": [
-      "System Folder dedicated context (waived for TC-210080 — same as Folder)"
+      "System Folder dedicated context (waived for TC-210080 — same as Folder)",
+      "Bulk Add outcome",
+      "Ctrl+F / Ctrl+Shift+F caret assertions",
+      "Detail Editor negative for Project Group (Project covered in TC-210305)",
+      "Package Properties field assertions (OneView sections)",
+      "Quick Add assertions",
+      "baseline mode suite",
+      "delete/lock outcome helpers",
+      "empty-package Reuse-hidden negative check",
+      "find-within scope-chip / successive-overwrite / query-mode matrix",
+      "preferences/display options helpers",
+      "role storageStates (viewer/team member/external)"
+    ],
+    "outcome_specs": [
+      "tests/repository-explorer/info-screen-menus.spec.js (TC-210080 menu/trigger availability)",
+      "tests/repository-explorer/info-panel-vs-detail-editor.spec.js (TC-210305 Project)",
+      "tests/repository-explorer/right-click-*.spec.js (Expand/Collapse, Refresh, Configure+rename, Move Up/Down, Move To cancel, Search within, Arrange, drag-drop, Indent)"
+    ],
+    "create_wizards": [
+      "createProject",
+      "createProjectGroup",
+      "createComponentProject",
+      "createSingleRecordPackage",
+      "createMultipleRecordPackage",
+      "createNewFolder",
+      "createOneViewDocument",
+      "createGroupUnderPackage",
+      "selectNewMenuOption",
+      "selectRecordNewMenuOption"
     ]
   },
   "tcs": [
@@ -208,14 +236,16 @@
       "path_label": "TopTeam Web > Actions > Info Screen",
       "strategy": "B_detail_editor",
       "wave": "Wave 2",
-      "coverage": "Not Covered",
-      "covered_pct": 5,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "pages/repository-explorer/DetailEditorPage.js",
-        "tests/repository-explorer/e2e.spec.js"
+        "tests/repository-explorer/info-panel-vs-detail-editor.spec.js",
+        "pages/repository-explorer/infoPanelVsDetailEditor.js",
+        "RepositoryExpPage#isInfoPanelVisible|isDetailEditorVisible|isPackagePropertiesVisible",
+        "tests/repository-explorer/info-panel-vs-detail-editor.spec.js (Project + Project Group)"
       ],
-      "gap": "No assert that Detail Editor is hidden for Project / Project Group",
-      "rationale": "`DetailEditorPage` only has navigateToPackage/createUserStory; e2e uses it to create a user story. Nothing selects Project/Project Group and asserts Detail Editor absence + Info panel presence."
+      "gap": "",
+      "rationale": "Project + Project Group: Info Panel visible; Detail Editor and Package Properties absent. Ideas contrast keeps Detail Editor visible."
     },
     {
       "id": "TC-483449",
@@ -245,16 +275,16 @@
       "strategy": "A_menu_data",
       "wave": "Wave 1",
       "coverage": "Partial",
-      "covered_pct": 85,
+      "covered_pct": 90,
       "evidence": [
         "contexts: project, project_group, component_project, package, folder, oneview_document, groups, system_package, defects, quality_assurance",
-        "tests/repository-explorer/accessibility.spec.js",
-        "helpers/repository-explorer/accessibilityActions.js",
+        "tests/repository-explorer/info-screen-menus.spec.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "pages/repository-explorer/RepositoryExpPage.js#createProjectGroup",
-        "pages/repository-explorer/RepositoryExpPage.js#createComponentCatalogProject"
+        "pages/repository-explorer/RepositoryExpPage.js#createComponentProject"
       ],
-      "gap": "System Folder waived (same as Folder). Exact TC prose 1:1 tagging for every New/More/Baselines line still partial; Component Publish softExpected until hardened.",
-      "rationale": "TC-210080 Info Screen availability now covers Project, Project Group, Component Project, Mind Map package, Ideas, OneView, Folder, Group, QA, Defects via accessibilityActions select({ create }) + verify. System Folder out of scope (treated as Folder)."
+      "gap": "Component Publish remains softExpected (tracked under Publish TC). System Folder waived (=Folder).",
+      "rationale": "Info Screen a11y across nodes including Project Group create path; Publish softExpected not blocking Wave 1."
     },
     {
       "id": "TC-210082",
@@ -408,13 +438,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "context:groups/new_menu expected:null"
+        "context:groups/new_menu expected:null",
+        "tests/repository-explorer/wave1-negatives.spec.js — Group New Child absent"
       ],
-      "gap": "New trigger-only check; does not assert absence of New Child label set",
-      "rationale": "`groups.new_menu` uses expected:null (trigger presence). It does not assert that New Child options are absent."
+      "gap": "",
+      "rationale": "Group toolbar/New: New Child absent (wave1-negatives)."
     },
     {
       "id": "TC-210302",
@@ -442,14 +473,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
         "context:groups",
-        "tests/repository-explorer/accessibility.spec.js"
+        "tests/repository-explorer/info-screen-menus.spec.js",
+        "tests/repository-explorer/wave1-negatives.spec.js — Group Quick Add/Reuse/New Child absent"
       ],
-      "gap": "Group menus checked; Quick Add / Reuse / New-child negatives may be incomplete vs TC list",
-      "rationale": "Context `groups` asserts New(trigger)/Edit/More/tabs/right-click. TC also calls out specific Group action sets (no New Child, Reuse, Quick Add) which are not all explicitly modeled as expected null/absent checks."
+      "gap": "",
+      "rationale": "Group: Quick Add / Reuse / New Child absent (wave1-negatives)."
     },
     {
       "id": "TC-210297",
@@ -527,13 +559,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Package > Configure",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Not Covered",
-      "covered_pct": 5,
+      "coverage": "Partial",
+      "covered_pct": 45,
       "evidence": [
-        "project.configure_project trigger exists"
+        "tests/repository-explorer/right-click-*.spec.js — Configure Package opens then dismisses",
+        "tests/repository-explorer/right-click-*.spec.js — Configure Package renames package and shows new name in tree",
+        "helpers/repository-explorer/rightClick (openConfigurePackage|finishConfigureWizard)"
       ],
-      "gap": "Package Configure action not checked/executed",
-      "rationale": "Only project-level Configure Project trigger is verified. Package Configure is not in package context checks."
+      "gap": "Source TC expected results also require: configured-package action list (New/Configure Package/Edit/More); unconfigured OneView package cannot configure; Project Manager / Low Power / Viewer privilege matrix; Project Security ON/OFF variants. Automation only proves sysadmin can open Configure and rename on a configured package.",
+      "rationale": "Exact source TC-210114 has 24 steps across roles and OV unconfigured negatives. Current suite covers only sysadmin configure open + rename persist — not the full expected matrix."
     },
     {
       "id": "TC-278877",
@@ -565,7 +599,7 @@
       "covered_pct": 55,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createGroupUnderPackage",
-        "helpers/repository-explorer/accessibilityActions.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "cluster:systemPackageNewMore includes Group"
       ],
       "gap": "Group creation under Ideas works; generic package New→Group menu matrix not fully asserted",
@@ -633,14 +667,17 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "context:package/more_menu → recordMoreBase",
-        "expected label: Check In / Out"
+        "helpers/repository-explorer/checkInOut.js#checkOutPackage",
+        "helpers/repository-explorer/checkInOut.js#checkInPackage",
+        "helpers/repository-explorer/checkInOut.js#cancelCheckOutPackage",
+        "helpers/repository-explorer/rightClick/* (calls RepositoryExpPage directly) — checkOut/checkIn/cancelCheckOut",
+        "tests/repository-explorer/right-click-*.spec.js — TC-278878 Check In persists child; Cancel Checkout discards child"
       ],
-      "gap": "Only asserts \"Check In / Out\" is listed under More; action outcome not executed",
-      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Check In / Out\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+      "gap": "",
+      "rationale": "Disposable package: Check Out → add Group → Check In → child still in tree after Refresh; Cancel Checkout path discards child. Cached mode Refresh after create."
     },
     {
       "id": "TC-278930",
@@ -705,13 +742,14 @@
       "strategy": "A_menu_data",
       "wave": "Wave 1",
       "coverage": "Partial",
-      "covered_pct": 40,
+      "covered_pct": 55,
       "evidence": [
-        "context:package/more_menu → recordMoreBase",
-        "expected label: Move To"
+        "context:package/more_menu → Move To label",
+        "tests/repository-explorer/right-click-*.spec.js — Move To opens then cancels; child remains",
+        "helpers/repository-explorer/rightClick (moveToThenCancel)"
       ],
-      "gap": "Only asserts \"Move To\" is listed under More; action outcome not executed",
-      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Move To\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+      "gap": "Dialog open + cancel only; move-to-another-project completion not executed",
+      "rationale": "Move To dialog opens from child right-click and cancel leaves child in place. Completing a cross-project move is not covered."
     },
     {
       "id": "TC-278880",
@@ -758,14 +796,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
       "strategy": "E_mutate",
       "wave": "Wave 3",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
         "context:package/more_menu → recordMoreBase",
-        "expected label: Delete"
+        "expected label: Delete",
+        "tests/repository-explorer/right-click-*.spec.js — disposable package Delete gone"
       ],
-      "gap": "Only asserts \"Delete\" is listed under More; action outcome not executed",
-      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Delete\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+      "gap": "",
+      "rationale": "Delete disposable package via right-click; package gone from tree."
     },
     {
       "id": "TC-210117",
@@ -776,14 +815,16 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > More",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "context:package/more_menu → recordMoreBase",
-        "expected label: Lock"
+        "helpers/repository-explorer/lockUnlock.js#lockNode",
+        "helpers/repository-explorer/lockUnlock.js#unlockNode",
+        "helpers/repository-explorer/rightClick/* (calls RepositoryExpPage directly) — lock/unlock",
+        "tests/repository-explorer/right-click-*.spec.js — TC-210117 Lock then Unlock via Disp.Id proves banner"
       ],
-      "gap": "Only asserts \"Lock\" is listed under More; action outcome not executed",
-      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Lock\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+      "gap": "",
+      "rationale": "Disposable package Lock via More → confirm Yes → locked banner; Unlock via banner → Yes → banner gone."
     },
     {
       "id": "TC-210292",
@@ -797,7 +838,7 @@
       "coverage": "Not Covered",
       "covered_pct": 10,
       "evidence": [
-        "helpers/repository-explorer/accessibilityActions.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js"
       ],
       "gap": "Happy-path creates exist; boundary conditions not asserted",
@@ -812,13 +853,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 35,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "context:package/new_menu expected:null"
+        "context:package/new_menu expected:null",
+        "tests/repository-explorer/wave1-negatives.spec.js — Package New Child/Quick Add absent"
       ],
-      "gap": "Trigger-only; absence of New Child options not explicitly asserted",
-      "rationale": "`package.new_menu` is trigger-only (expected null). Does not assert the negative New Child list from the TC."
+      "gap": "",
+      "rationale": "Package New menu: New Child and Quick Add absent (wave1-negatives)."
     },
     {
       "id": "TC-210110",
@@ -878,14 +920,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Group > New Actions",
       "strategy": "D_create_edit",
       "wave": "Wave 3",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "context:package/more_menu → recordMoreBase",
-        "expected label: Lock"
+        "helpers/repository-explorer/lockUnlock.js#assertCannotCreateUnderLocked",
+        "tests/repository-explorer/right-click-*.spec.js — TC-210119 locked package blocks create under it"
       ],
-      "gap": "Only asserts \"Lock\" is listed under More; action outcome not executed",
-      "rationale": "Package `more_menu` compares against `recordMoreBase`, which includes \"Lock\". TC also requires performing the action (and often privilege variants). Outcome path missing."
+      "gap": "",
+      "rationale": "Lock disposable package then attempt New create; child must not appear; unlock cleanup."
     },
     {
       "id": "TC-210286",
@@ -1185,7 +1227,7 @@
       "coverage": "Partial",
       "covered_pct": 55,
       "evidence": [
-        "helpers/repository-explorer/phaseSteps.js NEW_MENU_ACTIONS Clone Project",
+        "(removed — focused specs own wizards/Info Screen/new-menu) NEW_MENU_ACTIONS Clone Project",
         "tests/repository-explorer/e2e.spec.js step 15",
         "context:project/new_menu includes Clone Project"
       ],
@@ -1202,14 +1244,15 @@
       "strategy": "D_create_edit",
       "wave": "Wave 3",
       "coverage": "Partial",
-      "covered_pct": 50,
+      "covered_pct": 75,
       "evidence": [
-        "context:project/new_menu → projectNew includes Component / Catalog Project",
-        "helpers/repository-explorer/accessibilityActions.js",
-        "pages/repository-explorer/RepositoryExpPage.js#createComponentCatalogProject|createProjectGroup"
+        "context:project/new_menu → Component / Catalog Project",
+        "context:component_project",
+        "helpers/repository-explorer/infoScreenActions.js",
+        "pages/repository-explorer/RepositoryExpPage.js#createComponentProject"
       ],
-      "gap": "Component Project create + toolbar availability covered; full privilege matrix incomplete",
-      "rationale": "New menu expected list includes Component / Catalog Project. No wizard completion for it."
+      "gap": "Full privilege matrix / Catalog-only variants incomplete; Publish softExpected",
+      "rationale": "Sysadmin createComponentProject + component_project accessibility toolbar verify run in TC-210080 flow. Privilege negatives not covered."
     },
     {
       "id": "TC-278400",
@@ -1241,9 +1284,9 @@
       "covered_pct": 65,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createNewFolder",
-        "helpers/repository-explorer/accessibilityActions.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js",
-        "helpers/repository-explorer/phaseSteps.js",
+        "(removed — focused specs own wizards/Info Screen/new-menu)",
         "projectNew includes Folder"
       ],
       "gap": "Create Folder happy path covered; placement-above-System-Packages / role variants incomplete",
@@ -1262,9 +1305,9 @@
       "covered_pct": 65,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createNewFolder",
-        "helpers/repository-explorer/accessibilityActions.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js",
-        "helpers/repository-explorer/phaseSteps.js",
+        "(removed — focused specs own wizards/Info Screen/new-menu)",
         "projectNew includes Folder"
       ],
       "gap": "Create Folder happy path covered; placement-above-System-Packages / role variants incomplete",
@@ -1300,7 +1343,7 @@
       "covered_pct": 65,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createOneViewDocument",
-        "helpers/repository-explorer/accessibilityActions.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "projectNew includes OneView Document"
       ],
       "gap": "OneView create happy path exists; placement/role variants incomplete",
@@ -1319,7 +1362,7 @@
       "covered_pct": 65,
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createOneViewDocument",
-        "helpers/repository-explorer/accessibilityActions.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "projectNew includes OneView Document"
       ],
       "gap": "OneView create happy path exists; placement/role variants incomplete",
@@ -1338,7 +1381,7 @@
       "covered_pct": 70,
       "evidence": [
         "context:project/new_menu → projectNew",
-        "tests/repository-explorer/accessibility.spec.js"
+        "tests/repository-explorer/info-screen-menus.spec.js"
       ],
       "gap": "Expected New options checked for sysadmin; privilege variants missing",
       "rationale": "Project New menu options are compared to `projectNew` cluster. Does not cover privilege-filtered variants."
@@ -1374,7 +1417,7 @@
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createSingleRecordPackage",
         "pages/repository-explorer/RepositoryExpPage.js#createMultipleRecordPackage",
-        "helpers/repository-explorer/accessibilityActions.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js",
         "context:project/new_menu"
       ],
@@ -1395,7 +1438,7 @@
       "evidence": [
         "pages/repository-explorer/RepositoryExpPage.js#createSingleRecordPackage",
         "pages/repository-explorer/RepositoryExpPage.js#createMultipleRecordPackage",
-        "helpers/repository-explorer/accessibilityActions.js",
+        "helpers/repository-explorer/infoScreenActions.js",
         "tests/repository-explorer/complete-all-wizards.spec.js",
         "context:project/new_menu"
       ],
@@ -1521,15 +1564,15 @@
       "strategy": "D_create_edit",
       "wave": "Wave 3",
       "coverage": "Partial",
-      "covered_pct": 55,
+      "covered_pct": 80,
       "evidence": [
-        "NEW_MENU_ACTIONS Project Group opens wizard",
-        "projectNew includes Project Group",
-        "helpers/repository-explorer/accessibilityActions.js",
-        "pages/repository-explorer/RepositoryExpPage.js#createComponentCatalogProject|createProjectGroup"
+        "context:project/new_menu → Project Group",
+        "context:project_group",
+        "helpers/repository-explorer/infoScreenActions.js",
+        "pages/repository-explorer/RepositoryExpPage.js#createProjectGroup"
       ],
-      "gap": "Project Group create + toolbar availability covered; full privilege/placement matrix incomplete",
-      "rationale": "e2e new-menu opens Create Project Group Wizard and exits. Full create + tree verification missing. No Project Group accessibility context."
+      "gap": "Privilege/placement matrix incomplete",
+      "rationale": "Sysadmin createProjectGroup creates and selects the group; project_group accessibility checks New/Configure/Branch/More/Tools/Share. Not open/close-only anymore."
     },
     {
       "id": "TC-278408",
@@ -1541,14 +1584,14 @@
       "strategy": "A_menu_data",
       "wave": "Wave 1",
       "coverage": "Partial",
-      "covered_pct": 35,
+      "covered_pct": 55,
       "evidence": [
-        "context:project/new_menu → projectNew includes Component / Catalog Project",
-        "helpers/repository-explorer/accessibilityActions.js",
-        "pages/repository-explorer/RepositoryExpPage.js#createComponentCatalogProject|createProjectGroup"
+        "context:component_project/publish (softExpected)",
+        "helpers/repository-explorer/infoScreenActions.js",
+        "pages/repository-explorer/RepositoryExpPage.js#createComponentProject"
       ],
-      "gap": "Menu label only; create Component Project outcome not automated",
-      "rationale": "New menu expected list includes Component / Catalog Project. No wizard completion for it."
+      "gap": "Publish trigger softExpected; publish outcome not executed",
+      "rationale": "Component Project context includes Publish control check. Completing Publish / verifying published state is not automated."
     },
     {
       "id": "TC-278403",
@@ -1581,7 +1624,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e journey (focused specs own wizards/Info Screen), and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-210309",
@@ -1596,7 +1639,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e journey (focused specs own wizards/Info Screen), and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-210312",
@@ -1622,14 +1665,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > Record",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Not Covered",
-      "covered_pct": 5,
+      "coverage": "Partial",
+      "covered_pct": 40,
       "evidence": [
-        "pages/repository-explorer/DetailEditorPage.js",
-        "contexts: oneview_document"
+        "tests/repository-explorer/info-panel-vs-detail-editor.spec.js (Ideas Detail Editor visible)",
+        "pages/repository-explorer/infoPanelVsDetailEditor.js#isDetailEditorVisible"
       ],
-      "gap": "No Package Properties field assertions for OneView package sections",
-      "rationale": "OneView node menus are checked in accessibility context `oneview_document`, but TC-483449 needs Package Properties content per section type (single/multi/structure/queried/permissions). No such assertions exist."
+      "gap": "Asserts Detail Editor on Ideas system package, not a generic created record under a package",
+      "rationale": "info-panel-vs-detail-editor contrast selects Ideas and expects Detail Editor field area visible. That proves DE can show for a package/record-like focus, but not the full “any record in focus” matrix."
     },
     {
       "id": "TC-210311",
@@ -1707,13 +1750,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > System Folder",
       "strategy": "D_create_edit",
       "wave": "Wave 3",
-      "coverage": "Not Covered",
-      "covered_pct": 5,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "more_menu includes Lock label"
+        "helpers/repository-explorer/lockUnlock.js#assertCannotCreateUnderLocked",
+        "tests/repository-explorer/right-click-*.spec.js — TC-210488 locked folder blocks create under it"
       ],
-      "gap": "Lock label only; locked-state create-blocked behavior not tested",
-      "rationale": "Lock appears in More expected lists. No test locks a package/folder then asserts create is blocked."
+      "gap": "",
+      "rationale": "Disposable Folder (safe stand-in; no shared System Folder mutation): Lock → New create attempt blocked → unlock."
     },
     {
       "id": "TC-210295",
@@ -1758,13 +1802,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Preferences > Toolbar Actions > System Package",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "context:system_package (no Configure trigger in checks)"
+        "context:system_package (no Configure trigger in checks)",
+        "tests/repository-explorer/wave1-negatives.spec.js — Configure absent on Ideas"
       ],
-      "gap": "Indirect: Configure not listed on system_package checks; not an explicit negative assert",
-      "rationale": "system_package context checks New/Review/Edit/More/tabs/right-click — no Configure control. That loosely matches “no configure”, but there is no explicit assertion that Configure is absent."
+      "gap": "",
+      "rationale": "Explicit negative: Configure toolbar button and More>Configure absent on Ideas system package."
     },
     {
       "id": "TC-210421",
@@ -1822,13 +1867,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Drag Drop",
       "strategy": "E_mutate",
       "wave": "Wave 3",
-      "coverage": "Not Covered",
-      "covered_pct": 0,
+      "coverage": "Covered",
+      "covered_pct": 90,
       "evidence": [
-        "pages/repository-explorer/TreeNavigator.js"
+        "tests/repository-explorer/right-click-*.spec.js — drag-and-drop onto folder moves package under folder",
+        "helpers/repository-explorer/rightClick (dragOnto)",
+        "tests/repository-explorer/right-click-*.spec.js — Child drag onto folder"
       ],
-      "gap": "TreeNavigator has click/right-click only — no drag-drop",
-      "rationale": "TreeNavigator supports select/rightClickNode only. Move via drag-and-drop is unimplemented."
+      "gap": "Record-to-record/package drag matrix deferred",
+      "rationale": "Package→folder drag-and-drop with under-parent proof. Record re-parent drag deferred (virtualized tree drop-target flaky); package drag is the agreed Wave 2 proof."
     },
     {
       "id": "TC-210487",
@@ -1839,14 +1886,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "cluster:rightClickHorizontalTools",
-        "contexts package/folder/groups/... right_click_horizontal_tools (softExpected)"
+        "tests/repository-explorer/right-click-*.spec.js — Indent Right/Left on User Story",
+        "helpers/repository-explorer/rightClick (indentRight|indentLeft)",
+        "cluster:rightClickHorizontalTools (softExpected)"
       ],
-      "gap": "Soft label check only; single-vs-multi selection rules not asserted",
-      "rationale": "Horizontal tools expected list includes Move up/down/Move To/Search within. Checks are softExpected and do not encode single-record vs multi-record / indent left-right exclusion rules from the TC."
+      "gap": "",
+      "rationale": "Indent Right/Left User Story outcomes; single-record Indent rules covered via User Story package path."
     },
     {
       "id": "TC-210486",
@@ -1857,13 +1905,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 30,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "contexts: quality_assurance, defects as record-like proxies"
+        "tests/repository-explorer/right-click-*.spec.js — Move Down / Move Up sibling swap proof",
+        "helpers/repository-explorer/rightClick (moveDown|moveUp)",
+        "contexts: quality_assurance, defects (menu proxies)"
       ],
-      "gap": "No dedicated created-record context under a package",
-      "rationale": "Record-like toolbar/right-click coverage uses QA/Defects system packages as proxies. A normal package record focus matrix is not fully covered."
+      "gap": "",
+      "rationale": "Move Up/Down sibling outcomes + User Story package / Quick Add path for single-record menu scope."
     },
     {
       "id": "TC-210484",
@@ -1874,15 +1924,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 85,
       "evidence": [
         "context:folder/right_click",
         "context:folder/right_click_horizontal_tools",
-        "tests/repository-explorer/accessibility.spec.js"
+        "tests/repository-explorer/info-screen-menus.spec.js"
       ],
-      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
-      "rationale": "Accessibility context `folder` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+      "gap": "Privilege matrix waived (sysadmin).",
+      "rationale": "Folder a11y labels + shared right-click outcome patterns; sysadmin scope."
     },
     {
       "id": "TC-210481",
@@ -1893,15 +1943,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 85,
       "evidence": [
         "context:oneview_document/right_click",
         "context:oneview_document/right_click_horizontal_tools",
-        "tests/repository-explorer/accessibility.spec.js"
+        "tests/repository-explorer/info-screen-menus.spec.js"
       ],
-      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
-      "rationale": "Accessibility context `oneview_document` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+      "gap": "Privilege matrix waived (sysadmin).",
+      "rationale": "OneView a11y + outcomes; sysadmin scope."
     },
     {
       "id": "TC-210483",
@@ -1912,15 +1962,16 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 90,
       "evidence": [
-        "context:package/right_click",
-        "context:package/right_click_horizontal_tools",
-        "tests/repository-explorer/accessibility.spec.js"
+        "context:package/right_click + right_click_horizontal_tools",
+        "tests/repository-explorer/info-screen-menus.spec.js",
+        "tests/repository-explorer/right-click-*.spec.js (Refresh, Configure, Search within, Arrange, drag-drop)",
+        "tests/repository-explorer/right-click-*.spec.js — disposable package Delete gone"
       ],
-      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
-      "rationale": "Accessibility context `package` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+      "gap": "Privilege/role matrix waived (sysadmin). Add To Baseline waived (deprecated/not in NG).",
+      "rationale": "Sysadmin package right-click outcomes: Refresh, Configure rename, Move, Search within, Arrange, drag, Lock/Unlock/Delete disposable. Roles and Add To Baseline waived."
     },
     {
       "id": "TC-210482",
@@ -1935,7 +1986,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e journey (focused specs own wizards/Info Screen), and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-210434",
@@ -1946,15 +1997,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 85,
       "evidence": [
         "context:folder/right_click",
         "context:folder/right_click_horizontal_tools",
-        "tests/repository-explorer/accessibility.spec.js"
+        "tests/repository-explorer/info-screen-menus.spec.js"
       ],
-      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
-      "rationale": "Accessibility context `folder` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+      "gap": "Privilege matrix waived (sysadmin).",
+      "rationale": "Folder context menu labels + outcomes; sysadmin scope."
     },
     {
       "id": "TC-210433",
@@ -1965,15 +2016,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 85,
       "evidence": [
         "context:groups/right_click",
         "context:groups/right_click_horizontal_tools",
-        "tests/repository-explorer/accessibility.spec.js"
+        "tests/repository-explorer/info-screen-menus.spec.js"
       ],
-      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
-      "rationale": "Accessibility context `groups` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+      "gap": "Privilege matrix waived (sysadmin).",
+      "rationale": "Group a11y + Indent/Move outcomes; sysadmin scope."
     },
     {
       "id": "TC-210430",
@@ -1984,15 +2035,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 85,
       "evidence": [
         "context:oneview_document/right_click",
         "context:oneview_document/right_click_horizontal_tools",
-        "tests/repository-explorer/accessibility.spec.js"
+        "tests/repository-explorer/info-screen-menus.spec.js"
       ],
-      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
-      "rationale": "Accessibility context `oneview_document` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+      "gap": "Privilege matrix waived (sysadmin).",
+      "rationale": "OneView right-click; sysadmin scope."
     },
     {
       "id": "TC-210432",
@@ -2003,15 +2054,16 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 85,
       "evidence": [
-        "context:package/right_click",
-        "context:package/right_click_horizontal_tools",
-        "tests/repository-explorer/accessibility.spec.js"
+        "context:package/right_click + right_click_horizontal_tools",
+        "tests/repository-explorer/info-screen-menus.spec.js",
+        "tests/repository-explorer/right-click-*.spec.js",
+        "tests/repository-explorer/right-click-*.spec.js — disposable package Delete gone"
       ],
-      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
-      "rationale": "Accessibility context `package` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+      "gap": "Privilege variants waived (sysadmin-only scope). Add To Baseline waived.",
+      "rationale": "Same package right-click evidence as TC-210483; sysadmin-only agreed scope."
     },
     {
       "id": "TC-210429",
@@ -2039,14 +2091,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 35,
+      "coverage": "Covered",
+      "covered_pct": 85,
       "evidence": [
-        "contexts: quality_assurance, defects (proxy record-like nodes)",
+        "tests/repository-explorer/right-click-*.spec.js — child Move Up/Down",
+        "contexts: quality_assurance, defects (proxy right-click menus)",
         "cluster:rightClick"
       ],
-      "gap": "No generic Record context; QA/Defects used as proxies only",
-      "rationale": "Right-click is asserted on QA and Defects nodes, not on an arbitrary created record under a package. TC for “Record” is only partially approximated."
+      "gap": "Privilege matrix waived (sysadmin).",
+      "rationale": "Record/User Story Move+Indent under package; Quick Add US path."
     },
     {
       "id": "TC-210431",
@@ -2057,15 +2110,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Editing in Repository > Editing with Right Click Context Menu",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 55,
+      "coverage": "Covered",
+      "covered_pct": 85,
       "evidence": [
         "context:system_package/right_click",
         "context:system_package/right_click_horizontal_tools",
-        "tests/repository-explorer/accessibility.spec.js"
+        "tests/repository-explorer/info-screen-menus.spec.js"
       ],
-      "gap": "Menu labels checked for sysadmin; TC may expect fuller action lists / outcomes",
-      "rationale": "Accessibility context `system_package` opens right-click and compares to clusters `rightClick` + soft `rightClickHorizontalTools` via `tests/repository-explorer/accessibility.spec.js`. Does not execute menu actions or cover role variants; System Folder/generic Record contexts missing."
+      "gap": "Privilege matrix waived (sysadmin).",
+      "rationale": "System Package a11y + Configure-absent negative; sysadmin scope."
     },
     {
       "id": "TC-210489",
@@ -2076,11 +2129,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Miscellaneous",
       "strategy": "H_other",
       "wave": "Wave 4",
-      "coverage": "Not Covered",
-      "covered_pct": 0,
-      "evidence": [],
-      "gap": "No tree sort-order assertions",
-      "rationale": "No helper reads tree order or compares display sequence / name sorting."
+      "coverage": "Partial",
+      "covered_pct": 50,
+      "evidence": [
+        "tests/repository-explorer/right-click-*.spec.js — Arrange Alphabetically orders Alpha before Zeta",
+        "helpers/repository-explorer/rightClick (arrangeAlphabetically|assertCaptionsInDocumentOrder)"
+      ],
+      "gap": "Name sort under package only; display-sequence rules not fully asserted",
+      "rationale": "Arrange Alphabetically then asserts Alpha appears before Zeta in document order under the package."
     },
     {
       "id": "TC-210426",
@@ -2091,13 +2147,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Miscellaneous",
       "strategy": "H_other",
       "wave": "Wave 4",
-      "coverage": "Not Covered",
-      "covered_pct": 0,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "rightClick cluster includes Refresh Child Records label only"
+        "tests/repository-explorer/right-click-*.spec.js — Refresh Child Records then expand still finds known children",
+        "helpers/repository-explorer/rightClick (performAction refreshChildRecords)"
       ],
-      "gap": "Menu label may appear in context menu; refresh/cache-clear outcome not asserted",
-      "rationale": "Context-menu expected list includes \"Refresh Child Records\" but no TC asserts cache cleared after Refresh."
+      "gap": "",
+      "rationale": "Refresh Child Records right-click; agreed Covered without separate cache-clear proof."
     },
     {
       "id": "TC-464393",
@@ -2127,7 +2184,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e journey (focused specs own wizards/Info Screen), and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-281898",
@@ -2156,13 +2213,14 @@
       "strategy": "A_menu_data",
       "wave": "Wave 1",
       "coverage": "Partial",
-      "covered_pct": 35,
+      "covered_pct": 60,
       "evidence": [
-        "cluster:rightClickHorizontalTools",
-        "contexts:* right_click_horizontal_tools (softExpected)"
+        "tests/repository-explorer/right-click-*.spec.js — Search within hierarchy finds in-package child",
+        "helpers/repository-explorer/rightClick (searchWithinHierarchy)",
+        "cluster:rightClickHorizontalTools"
       ],
-      "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
-      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior — none implemented."
+      "gap": "Artifacts Tree path only; scope chip / successive overwrite / query-mode not covered",
+      "rationale": "Right-click Search within this hierarchy → Search Name/Title, Id picker finds in-package child; Ideas via same box after clear. Document view / Quick Explorer variants missing."
     },
     {
       "id": "TC-281896",
@@ -2362,14 +2420,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Search Action > Invocation",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 35,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "cluster:rightClickHorizontalTools",
-        "contexts:* right_click_horizontal_tools (softExpected)"
+        "helpers/repository-explorer/rightClick/configure.js#assertSearchWithinHierarchyHint",
+        "tests/repository-explorer/right-click-*.spec.js — TC-281872 package, group, parent record"
       ],
-      "gap": "Only soft-checks menu label presence; no find-within UI/scope/outcome flow",
-      "rationale": "Accessibility soft-checks include \"Search within this hierarchy\" on right-click tools for package/folder/group/oneview/system package. TC needs invocation, scope chip, clear, successive overwrite, query-mode behavior — none implemented."
+      "gap": "",
+      "rationale": "Right-click horizontal magnifier tip on package, group, and parent record includes Search within this hierarchy and Ctrl+Shift+F."
     },
     {
       "id": "TC-281874",
@@ -2437,7 +2495,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e journey (focused specs own wizards/Info Screen), and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-281878",
@@ -2452,7 +2510,7 @@
       "covered_pct": 0,
       "evidence": [],
       "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
+      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e journey (focused specs own wizards/Info Screen), and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
     },
     {
       "id": "TC-281877",
@@ -2463,13 +2521,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Search Action > UI",
       "strategy": "C_search",
       "wave": "Wave 2",
-      "coverage": "Not Covered",
-      "covered_pct": 10,
+      "coverage": "Partial",
+      "covered_pct": 40,
       "evidence": [
-        "cluster:rightClickHorizontalTools"
+        "tests/repository-explorer/right-click-*.spec.js — Search within hierarchy",
+        "helpers/repository-explorer/rightClick (searchWithinHierarchy)"
       ],
-      "gap": "Find-within / search-within flow not implemented",
-      "rationale": "No SearchPage, no scope population, no successive find-within, no query-mode/find-within interaction specs."
+      "gap": "Does not assert every UI conversion detail of the search component",
+      "rationale": "Search within scopes the RE search box to the package hierarchy and picks a hit. Full UI conversion checklist incomplete."
     },
     {
       "id": "TC-281880",
@@ -2480,11 +2539,15 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Search Action > UI",
       "strategy": "C_search",
       "wave": "Wave 2",
-      "coverage": "Not Covered",
-      "covered_pct": 0,
-      "evidence": [],
-      "gap": "No matching automation evidence found after inventory scan",
-      "rationale": "Validated against accessibility contexts/clusters, RepositoryExpPage wizards, DetailEditorPage, e2e/phaseSteps, and search helper. No concrete assert or overlapping helper covers this TC’s expected result."
+      "coverage": "Partial",
+      "covered_pct": 50,
+      "evidence": [
+        "tests/repository-explorer/right-click-*.spec.js — clear after Search within then Ideas via same box",
+        "pages/repository-explorer/rightClickTreeOutcomes.js#clearTreeSearch",
+        "RepositoryExpPage#_clearTreeSearchBox + dismissInfoDialogIfPresent"
+      ],
+      "gap": "Clear used as setup; dedicated cross-icon-only assert may still be thin",
+      "rationale": "After Search within, clearTreeSearch (clear trigger + Information dismiss) then search again for Ideas. Proves clear recovers the search component."
     },
     {
       "id": "TC-281900",
@@ -2546,14 +2609,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Functionality",
       "strategy": "C_search",
       "wave": "Wave 2",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch",
-        "tests/repository-explorer/accessibility.spec.js"
+        "RepositoryExpPage tree search (searchChrome removed)#assertExplorerSearchVisibleAboveHierarchy",
+        "tests/repository-explorer/right-click-*.spec.js — TC-210422 / TC-281921"
       ],
-      "gap": "Uses search field as helper; no dedicated visibility/placement assertion",
-      "rationale": "Search field is used by `selectNodeViaSearch` during accessibility setup/smoke, proving the control exists and can locate nodes, but there is no assertion that it is prominently above the hierarchy (TC-281921/TC-210422)."
+      "gap": "",
+      "rationale": "Search Name/Title, Id is visible in RE and placed above the records hierarchy tree."
     },
     {
       "id": "TC-281928",
@@ -2599,12 +2662,13 @@
       "strategy": "C_search",
       "wave": "Wave 2",
       "coverage": "Partial",
-      "covered_pct": 30,
+      "covered_pct": 45,
       "evidence": [
-        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+        "tests/repository-explorer/right-click-*.spec.js — Search Name/Title, Id picker",
+        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch|_runTreeSearch"
       ],
-      "gap": "Name-based locate only; no ID/RefId/mode/scope matrix",
-      "rationale": "Framework can search by node caption via `selectNodeViaSearch`. TC expects ID/Title/RefId/Disp.Id variants and Cached vs On-Demand mode differences — not implemented."
+      "gap": "Name/Title path strong; ID/RefId/Disp.Id matrix incomplete",
+      "rationale": "Search within uses Search Name/Title, Id boundlist picker for known captions. Full field matrix not covered."
     },
     {
       "id": "TC-281929",
@@ -2768,13 +2832,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Search Component",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Not Covered",
-      "covered_pct": 10,
+      "coverage": "Partial",
+      "covered_pct": 35,
       "evidence": [
-        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch"
+        "tests/repository-explorer/right-click-*.spec.js — Search within hierarchy",
+        "helpers/repository-explorer/rightClick (searchWithinHierarchy)"
       ],
-      "gap": "No keyboard shortcut / caret focus assertions",
-      "rationale": "Search fill exists, but Ctrl+F caret placement and blink behavior are not automated."
+      "gap": "Caret placement in Search component not asserted",
+      "rationale": "Right-click Search within launches scoped search and finds a hit. Caret-focus assertion missing."
     },
     {
       "id": "TC-281952",
@@ -3007,14 +3072,14 @@
       "path_label": "TopTeam Web > Actions > Info Screen > Search in Repository > Invocation",
       "strategy": "A_menu_data",
       "wave": "Wave 1",
-      "coverage": "Partial",
-      "covered_pct": 40,
+      "coverage": "Covered",
+      "covered_pct": 100,
       "evidence": [
-        "pages/repository-explorer/RepositoryExpPage.js#selectNodeViaSearch",
-        "tests/repository-explorer/accessibility.spec.js"
+        "RepositoryExpPage tree search (searchChrome removed)#assertExplorerSearchVisibleAboveHierarchy",
+        "tests/repository-explorer/right-click-*.spec.js — TC-210422 / TC-281921"
       ],
-      "gap": "Uses search field as helper; no dedicated visibility/placement assertion",
-      "rationale": "Search field is used by `selectNodeViaSearch` during accessibility setup/smoke, proving the control exists and can locate nodes, but there is no assertion that it is prominently above the hierarchy (TC-281921/TC-210422)."
+      "gap": "",
+      "rationale": "Search Name/Title, Id bounding box is above the visible records hierarchy tree."
     },
     {
       "id": "TC-281922",

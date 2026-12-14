@@ -1,9 +1,18 @@
 /**
- * Detail Editor: open a package in the tree and create a User Story.
+ * Detail Editor: open a package in the tree and create a User Story (full form).
+ * Name-only create (indent / e2e): helpers/repository-explorer/createUserStory.js
+ *
+ * ChangeId : 2026-12-13-15-20-00
+ * Changed Dt : 13-12-2026
+ * Changed by : ShubhamB
+ * Project Name : TopTeam-Automation Repository Explorer
+ * Changes log : Document name-only create lives in createUserStory helper (e2e/indent)
+ *  - _dismissIntro: use shared dismissIntroTourIfPresent (introjs-floating)
+ * Reviewer : SourabhR
+ * Status : Pending
+ * Review Dt :
  */
-const {
-  locators: { INTRO_SKIP_BUTTON },
-} = require('../../shared');
+const { dismissIntroTourIfPresent } = require('../../shared');
 const { TreeNavigator } = require('./TreeNavigator');
 
 class DetailEditorPage {
@@ -27,7 +36,6 @@ class DetailEditorPage {
     this.acceptanceCriteriaEditor = this.acceptanceCriteriaRow.locator(
       '.fr-element',
     );
-    this.introTourButton = page.locator(INTRO_SKIP_BUTTON);
     this.storyPointsInput = page.locator("input[name='ELM_SYS_VAL_ID10']");
     this.opportunityValueInput = page.locator("input[name='ELM_SYS_VAL_ID13']");
     this.urgencyInput = page.locator("input[name='ELM_SYS_VAL_ID11']");
@@ -42,15 +50,7 @@ class DetailEditorPage {
   }
 
   async _dismissIntro() {
-    try {
-      await this.introTourButton.waitFor({ state: 'visible', timeout: 2000 });
-      await this.introTourButton.click();
-      await this.introTourButton
-        .waitFor({ state: 'hidden', timeout: 2000 })
-        .catch(() => {});
-    } catch {
-      // Intro tour not shown
-    }
+    await dismissIntroTourIfPresent(this.page);
   }
 
   async navigateToPackage(packageName) {

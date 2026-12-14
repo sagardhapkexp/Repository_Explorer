@@ -15,6 +15,8 @@ const { dismissScriptErrorIfPresent } = require('./appScriptError');
  * Changes log : Settle after login, dismiss one transient Script Error, ensure project dialog is closed
  *  - Works with saved storageState (skips credential entry when login form is absent)
  *  - Fail-fast when BASE_URL/APPLICATION_URL missing before open
+ *  - Detect project dialog with isOpen/visible instead of waitFor(DIALOG)
+ *  - After credential login: wait for dialog or login form gone; fail if still on login
  * Approver : SagarD
  * Status : Pending
  * Review Dt :
@@ -42,35 +44,51 @@ async function loginAndSelectProject(page, opts = {}) {
     await infoOk.click();
   }
 
+  let didLogin = false;
   if (await loginPage.loginUsername.isVisible().catch(() => false)) {
     const user = opts.username || env.username;
     const pass = opts.password || env.password;
     if (!user || !pass) {
-      throw new Error('TOPTEAM_USERNAME / TOPTEAM_PASSWORD missing - set them in .env');
+      throw new Error(
+        'TOPTEAM_USERNAME / TOPTEAM_PASSWORD missing - set them in .env',
+      );
     }
     await loginPage.login(user, pass);
+    didLogin = true;
   }
 
   // One transient product Script Error during Home settle — close and continue.
   await dismissScriptErrorIfPresent(page);
 
   const projectName = opts.projectName || env.projectName;
-  const searchAppeared = await projectSelectPage.projectSelectSearch
-    .waitFor({ state: 'visible', timeout: Timeouts.DIALOG })
-    .then(() => true)
-    .catch(() => false);
-  const dialogAppeared =
-    searchAppeared ||
-    (await projectSelectPage.projectSelectDialog.isVisible().catch(() => false));
 
-  if (dialogAppeared) {
+  if (didLogin) {
+    // After real login, wait for project dialog or login form to clear.
+    const settled = await Promise.race([
+      projectSelectPage.projectSelectDialog
+        .waitFor({ state: 'visible', timeout: Timeouts.DIALOG })
+        .then(() => 'dialog')
+        .catch(() => null),
+      loginPage.loginUsername
+        .waitFor({ state: 'hidden', timeout: Timeouts.DIALOG })
+        .then(() => 'shell')
+        .catch(() => null),
+    ]);
+    if (!settled && (await loginPage.loginUsername.isVisible().catch(() => false))) {
+      throw new Error(
+        'Login did not leave the login form — check TOPTEAM_USERNAME / TOPTEAM_PASSWORD in .env',
+      );
+    }
+  }
+
+  // Quick check when already authenticated (no DIALOG timeout burn).
+  if (await projectSelectPage.isOpen()) {
     if (!projectName) {
       throw new Error('PROJECT_NAME missing - set it in .env');
     }
     await projectSelectPage.selectProject(projectName);
   }
 
-  // If a late Script Error blocked the shell, dismiss once more and re-check dialog.
   if (await dismissScriptErrorIfPresent(page)) {
     if (await projectSelectPage.isOpen()) {
       if (!projectName) {
@@ -78,6 +96,12 @@ async function loginAndSelectProject(page, opts = {}) {
       }
       await projectSelectPage.selectProject(projectName);
     }
+  }
+
+  if (await loginPage.loginUsername.isVisible().catch(() => false)) {
+    throw new Error(
+      'Still on login form after loginAndSelectProject — check TOPTEAM_USERNAME / TOPTEAM_PASSWORD in .env',
+    );
   }
 
   return { loginPage, projectSelectPage };

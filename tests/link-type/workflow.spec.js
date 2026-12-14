@@ -6,19 +6,16 @@
  * Changed by : ShubhamB
  * Project Name : TopTeam-Automation Link Type
  * Changes log : Use shared env + openEditor for login/project; drop raw process.env
+ *  - Use shared LT fixtures/test.js for fieldsPage + openEditor
  * Reviewer : SourabhR
  * Status : Pending
  * Review Dt :
  */
-const { test, expect } = require('@playwright/test');
-const { LinkTypeFieldsPage } = require('../../pages/link-type/LinkTypeFieldsPage');
+const { test, expect, openEditor } = require('./fixtures/test');
 const { reloadAfterScriptError } = require('../../helpers/link-type/reloadAfterScriptError');
-const { openEditor } = require('./openEditor');
 
-test('Configure Link Type Fields - end-to-end workflow', async ({ page }, testInfo) => {
+test('Configure Link Type Fields - end-to-end workflow', async ({ page, fieldsPage }, testInfo) => {
   test.setTimeout(600000);
-
-  const fieldsPage = new LinkTypeFieldsPage(page);
 
   await test.step('1-2. Login and open Define Fields', async () => {
     await openEditor(page, fieldsPage);
